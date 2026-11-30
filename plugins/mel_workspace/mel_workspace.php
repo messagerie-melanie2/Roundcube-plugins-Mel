@@ -66,6 +66,7 @@ class mel_workspace extends bnum_plugin
     public const KEY_AGENDA = 'calendar';
     public const KEY_DRIVE = 'doc';
     public const KEY_TCHAT = 'tchat';
+    public const string TASK_NAME = 'workspace';
 
     /**
      * @var string
@@ -93,7 +94,7 @@ class mel_workspace extends bnum_plugin
 
         switch ($this->get_current_task()) {
             case 'workspace':
-                $this->register_task('workspace');
+                $this->register_task(self::TASK_NAME);
 
                 if ($this->is_index_action()) {
                     $uid = $this->get_input('_uid', rcube_utils::INPUT_GET);
@@ -122,6 +123,7 @@ class mel_workspace extends bnum_plugin
                 }
 
                 if ($need_button) {
+                    $this->register_task(self::TASK_NAME);
                     $this->add_button([
                         'command' => "workspace",
                         'class'    => 'wsp button-wsp icon-mel-workplace',

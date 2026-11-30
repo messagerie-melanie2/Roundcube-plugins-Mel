@@ -1167,7 +1167,19 @@ export class LinkManager extends MelObject {
       }
 
       // Show the context menu
+      contextMenu.removeClass('link-context-menu-below');
       contextMenu.show();
+
+      //si le menu dépasse du haut du conteneur on l'affiche en dessous du lien
+      const container = $(this).closest('.module-block-content')[0];
+      if (
+        container &&
+        contextMenu[0].getBoundingClientRect().top <
+          container.getBoundingClientRect().top
+      ) {
+        contextMenu.addClass('link-context-menu-below');
+      }
+
       LinkManager.CONTEXTMENUOPENED = contextMenu;
 
       $(document).on('click', function () {

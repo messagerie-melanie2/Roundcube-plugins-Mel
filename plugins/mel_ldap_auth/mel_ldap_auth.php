@@ -96,9 +96,7 @@ class mel_ldap_auth extends rcube_plugin {
     if (in_array($this->rc->task, ['login', 'logout'], true)) return $args;
     if (empty($this->rc->user) || empty($this->rc->user->ID)) return $args;
 
-    if (!$this->check_ldap_password()) return $args;
-
-    $this->check_imap_password();
+    $this->check_ldap_password();
 
     return $args;
   }
@@ -127,46 +125,6 @@ class mel_ldap_auth extends rcube_plugin {
     $this->close_session_for_refused_password('l\'annuaire');
 
     return false;
-  }
-
-  /**
-   * Contrôle le mot de passe de session auprès du serveur IMAP, si le contrôle est dû.
-   *
-   * Le prochain contrôle est planifié avec une variation aléatoire pour ne pas
-   * synchroniser les sessions entre elles (voir {@see mel_ldap_auth::schedule_check()}).
-   */
-  private function check_imap_password(): void {
-    if (!$this->is_imap_check_due()) return;
-
-    $is_valid = $this->get_session_imap_verdict();
-
-    if ($is_valid === false) {
-      $this->close_session_for_refused_password('le serveur IMAP');
-      return;
-    }
-
-    $this->schedule_check(self::SESSION_IMAP_NEXT_CHECK, $is_valid === null ? self::RETRY_INTERVAL : self::RECHECK_INTERVAL);
-  }
-
-  /**
-   * Indique si le contrôle IMAP est dû pour la requête en cours.
-   *
-   * Le contrôle n'est fait que sur une requête du courrier qui utilise de toute
-   * façon l'IMAP : la connexion est alors réutilisée, sans connexion
-   * supplémentaire. Le keep-alive n'y touche jamais, ni les autres tâches.
-   *
-   * @return bool `true` si la requête est éligible et l'échéance dépassée
-   */
-  private function is_imap_check_due(): bool {
-    if ($this->rc->task !== 'mail' || $this->is_keep_alive_request()) return false;
-
-    if (!isset($_SESSION[self::SESSION_IMAP_NEXT_CHECK])) {
-      // Le mot de passe vient d'être validé par le login.
-      $this->schedule_check(self::SESSION_IMAP_NEXT_CHECK, self::RECHECK_INTERVAL);
-      return false;
-    }
-
-    return time() >= $_SESSION[self::SESSION_IMAP_NEXT_CHECK];
   }
 
   /**
@@ -205,48 +163,6 @@ class mel_ldap_auth extends rcube_plugin {
     $this->rc->kill_session();
   }
 
-  /**
-   * Vérifie le mot de passe de la session auprès du serveur IMAP.
-   *
-   * Seul un refus explicite des identifiants (réponse `NO` à l'authentification,
-   * soit `rcube_imap_generic::ERROR_NO`) donne `false`. Une panne réseau, TLS ou
-   * serveur (`ERROR_BAD`, `ERROR_BYE`...) reste indéterminée pour ne jamais
-   * déconnecter l'utilisateur lors d'une indisponibilité.
-   *
-   * En cas de succès la connexion reste ouverte et est réutilisée par la requête
-   * en cours (les propriétés du storage sont déjà posées par `storage_init()`).
-   *
-   * @return bool|null `true` si valide, `false` si refusé, `null` si indéterminé
-   */
-  #[ExtraLog]
-  private function get_session_imap_verdict(): ?bool {
-    if (empty($_SESSION['storage_host']) || empty($_SESSION['username']) || empty($_SESSION['password'])) return null;
-
-    try {
-      $storage = $this->rc->get_storage();
-
-      if ($storage->is_connected()) return true;
-
-      $is_connected = $storage->connect(
-        $_SESSION['storage_host'],
-        $_SESSION['username'],
-        $this->rc->decrypt($_SESSION['password']),
-        $_SESSION['storage_port'],
-        $_SESSION['storage_ssl']
-      );
-
-      if ($is_connected) return true;
-
-      if ($storage->get_error_code() === rcube_imap_generic::ERROR_NO) return false;
-
-      mel_logs::get_instance()->log(LogLevel::Warn, "[mel_ldap_auth] Contrôle IMAP du mot de passe de session indéterminé : " . $storage->get_error_str());
-    } catch (\Throwable $th) {
-      mel_logs::capture($th);
-      mel_logs::get_instance()->log(LogLevel::Error, "[mel_ldap_auth] Erreur inattendue lors du contrôle IMAP du mot de passe de session : " . $th->getMessage());
-    }
-
-    return null;
-  }
 
   /**
    * Indique si le prochain contrôle du mot de passe de session est dû.

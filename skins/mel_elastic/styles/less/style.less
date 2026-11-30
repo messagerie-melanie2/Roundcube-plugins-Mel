@@ -1105,39 +1105,13 @@ a {
     max-width: 300px;
   }
 }
+
 /* 0009207 - Titres de section de l'autocomplétion (ksearch) */
 
 #rcmKSearchpane,
 .select-menu {
   li.ksearch-source-header {
-    pointer-events: none !important;
-    cursor: default !important;
-    user-select: none;
-
-    display: block;
-    padding: 8px 12px 4px !important;
-    margin: 0;
-
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--secondary-text-color);
-    opacity: 0.75;
-
-    background-color: var(--invisible) !important;
-    border-top: solid thin var(--main-border-color-transparent);
-
-    &:first-child {
-      border-top: none;
-      padding-top: 10px !important;
-    }
-
-    &:hover,
-    &.selected {
-      background-color: var(--invisible) !important;
-      color: var(--secondary-text-color) !important;
-    }
+    margin-left: var(--bnum-space-s, 10px);
   }
 }
 
@@ -3859,7 +3833,6 @@ table.messagelist .unread td.subject span.msgicon::before {
 
 a.rcmContactAddress {
   color: var(--dropdown-menu-text-color); /*#96b9e7 */
-  font-weight: lighter;
 }
 /**********************end added**************************/
 

@@ -38,7 +38,7 @@ class mel_ldap_auth extends rcube_plugin {
   private static $expire_cookie = 51840000;
 
   /** Délai minimal (secondes) entre deux contrôles du mot de passe de session. */
-  private const int RECHECK_INTERVAL = 1;
+  private const int RECHECK_INTERVAL = 600;
 
   /** Délai (secondes) avant de retenter un contrôle resté indéterminé (panne LDAP ou IMAP). */
   private const int RETRY_INTERVAL = 300;

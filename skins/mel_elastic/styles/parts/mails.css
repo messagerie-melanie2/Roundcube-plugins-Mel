@@ -130,6 +130,10 @@ table.messagelist tr.unread td.subject span.msgicon.status:hover::before {
 table.messagelist tr.flagged td.flags {
   color: var(--main-text-color);
 }
+html.touch table.messagelist tr.flagged td.flags .flag,
+html.layout-phone table.messagelist tr.flagged td.flags .flag {
+  visibility: visible;
+}
 table.messagelist tr.message.priority td.subject span.subject {
   margin-left: 45px;
 }
@@ -213,36 +217,51 @@ table.messagelist tr .row-actions .sub-action {
 table.messagelist tr .row-actions .delete-action {
   color: red;
 }
-table.messagelist tr:hover .row-actions {
+html.touch table.messagelist tr .row-actions {
+  align-items: flex-start;
+}
+table.messagelist tr:hover .row-actions,
+html.touch table.messagelist tr.selected .row-actions {
   display: flex;
 }
 table.messagelist tr:hover.message .flags,
+html.touch table.messagelist tr.selected.message .flags,
 table.messagelist tr:hover.message .size,
-table.messagelist tr:hover.message .date {
+html.touch table.messagelist tr.selected.message .size,
+table.messagelist tr:hover.message .date,
+html.touch table.messagelist tr.selected.message .date {
   opacity: 0;
 }
-table.messagelist tr:hover .unread-action {
+table.messagelist tr:hover .unread-action,
+html.touch table.messagelist tr.selected .unread-action {
   display: none;
 }
-table.messagelist tr:hover .read-action {
+table.messagelist tr:hover .read-action,
+html.touch table.messagelist tr.selected .read-action {
   display: block;
 }
-table.messagelist tr:hover .flag-action {
+table.messagelist tr:hover .flag-action,
+html.touch table.messagelist tr.selected .flag-action {
   display: none;
 }
-table.messagelist tr:hover .unflag-action {
+table.messagelist tr:hover .unflag-action,
+html.touch table.messagelist tr.selected .unflag-action {
   display: block;
 }
-table.messagelist tr.unread:hover .unread-action {
+table.messagelist tr.unread:hover .unread-action,
+html.touch table.messagelist tr.unread.selected .unread-action {
   display: block;
 }
-table.messagelist tr.unread:hover .read-action {
+table.messagelist tr.unread:hover .read-action,
+html.touch table.messagelist tr.unread.selected .read-action {
   display: none;
 }
-table.messagelist tr.flagged:hover .flag-action {
+table.messagelist tr.flagged:hover .flag-action,
+html.touch table.messagelist tr.flagged.selected .flag-action {
   display: block;
 }
-table.messagelist tr.flagged:hover .unflag-action {
+table.messagelist tr.flagged:hover .unflag-action,
+html.touch table.messagelist tr.flagged.selected .unflag-action {
   display: none;
 }
 #list-toggle-button {
@@ -316,7 +335,6 @@ html.layout-small .popover:not(.select-menu) {
 #layout-sidebar #compose-attachments #attachment-list a.delete:focus {
   background-color: var(--bnum-color-list-hover);
 }
-
 #searchmenu .bnum-search-remember {
   display: flex;
   align-items: center;
@@ -332,7 +350,6 @@ html.layout-small .popover:not(.select-menu) {
   font-size: 1.75rem;
   translate: 0 0.125rem;
 }
-
 #searchmenu .bnum-search-remember-container {
   margin-top: var(--bnum-space-s);
   padding: var(--bnum-space-s) var(--bnum-space-m);
@@ -340,7 +357,6 @@ html.layout-small .popover:not(.select-menu) {
   background-color: var(--bnum-color-surface);
   border-radius: 0 0 5px 5px;
 }
-
 #searchmenu #s_reset_filters {
   --bnum-button-justify-content: flex-end;
   --bnum-button-icon-gap: var(--bnum-space-s);
@@ -357,7 +373,6 @@ html.layout-small .popover:not(.select-menu) {
   --bnum-button-tertiary-active-background-color: var(--bnum-color-in-surface-active);
   font-size: var(--bnum-font-size-s);
 }
-
 html.dark-mode #searchmenu #s_reset_filters,
 html.dark-mode-custom #searchmenu #s_reset_filters {
   --bnum-button-tertiary-hover-text-color: var(--bnum-color-primary-hover);

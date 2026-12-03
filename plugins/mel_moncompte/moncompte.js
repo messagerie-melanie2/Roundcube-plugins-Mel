@@ -1134,7 +1134,7 @@ rcube_webmail.prototype.delete_resource = function () {
 
 rcube_webmail.prototype.calendar_edit = function (calId, data) {
   if (calId && data) {
-    data = JSON.parse(data.replace(/'/g, '"'));
+    data = Array.isArray(data) ? data : JSON.parse(data.replace(/'/g, '"'));
 
     let cal_data = {
       action: 'edit',
@@ -1368,4 +1368,18 @@ rcube_webmail.prototype.mel_force_checkbox_on = function (mbox) {
 $(document).ready(() => {
   rcmail.set_busy(false);
   parent.rcmail.set_busy(false);
+});
+
+// Enregistre le groupe de l'agenda quand le champ change ou quand on clique sur la croix pour le vider
+$(document).on('change', '#calendar-folder', function () {
+  rcmail.command('calendar_edit', this.getAttribute('data-calendar-id'), [
+    'folder',
+    this.value,
+  ]);
+});
+$(document).on('click', '#calendar-folder-clear', function () {
+  const input = $('#calendar-folder');
+  if (input.val() !== '') {
+    input.val('').trigger('change').trigger('focus');
+  }
 });

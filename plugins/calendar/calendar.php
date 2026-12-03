@@ -1274,7 +1274,7 @@ $("#rcmfd_new_category").keypress(function(event) {
         return $ret;
     }
     if ($success) {
-      $this->rc->output->show_message('successfullysaved', 'confirmation');
+      $this->rc->output->show_message('successfullysaved', 'confirmation', null, false);
     } else {
       $error_msg = $this->gettext('errorsaving');
       if (!empty($this->driver->last_error)) {

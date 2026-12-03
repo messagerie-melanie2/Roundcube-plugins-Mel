@@ -1,0 +1,24 @@
+<?php
+/**
+ * Libellés du plugin bnum_pj — langue de référence : fr_FR.
+ */
+
+$labels = [];
+
+// --- Envoi ------------------------------------------------------------------
+$labels['nc_used'] = 'Les pièces jointes ont été converties en liens Nextcloud (lecture seule, valables jusqu\'au $date).';
+$labels['nc_links_intro'] = 'Pièces jointes (liens Nextcloud en lecture seule, valables jusqu\'au $date) :';
+$labels['nc_fallback'] = 'Nextcloud n\'a pas pu être utilisé : le service France Transfert prend le relais.';
+$labels['nc_failed_no_fallback'] = 'Nextcloud n\'a pas pu être utilisé et aucun autre service n\'est disponible : le message est envoyé avec ses pièces jointes.';
+$labels['unmanaged'] = 'Les pièces jointes dépassent le seuil mais aucun service de liens n\'est disponible : le message est envoyé avec ses pièces jointes.';
+
+// --- Lecture : sauvegarde dans Nextcloud et détachement ---------------------
+$labels['detach_button'] = 'Enregistrer les pièces jointes dans Nextcloud';
+$labels['detach_confirm'] = 'Les pièces jointes seront enregistrées dans Nextcloud puis retirées de ce message, où elles seront remplacées par des liens. Continuer ?';
+$labels['detach_success'] = 'Pièces jointes enregistrées dans Nextcloud (dossier « $folder ») et retirées du message.';
+$labels['detach_error'] = 'Impossible d\'enregistrer les pièces jointes dans Nextcloud : le message n\'a pas été modifié.';
+$labels['detached_intro'] = 'Pièces jointes déplacées dans Nextcloud :';
+$labels['detach_reason_no_attachments'] = 'Ce message ne contient aucune pièce jointe à enregistrer.';
+$labels['detach_reason_secured'] = 'Ce message est signé ou chiffré : ses pièces jointes ne peuvent pas être détachées.';
+$labels['detach_reason_excluded_folder'] = 'Les pièces jointes des boîtes partagées, de la corbeille et des indésirables ne peuvent pas être détachées.';
+$labels['detach_reason_quota'] = 'Votre espace Nextcloud est insuffisant pour enregistrer ces pièces jointes.';

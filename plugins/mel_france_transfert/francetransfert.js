@@ -24,20 +24,44 @@ var timer;
 var total_size = 0;
 var ft_error_timeout = 300000;
 
+/**
+ * Lance le parcours France Transfert : test de la taille côté serveur puis,
+ * selon la réponse, envoi par France Transfert ou envoi classique.
+ *
+ * Fonction globale : un autre plugin (ex. bnum_pj) peut l'appeler pour déléguer
+ * l'envoi à France Transfert quand il a désactivé l'interception du bouton
+ * (voir le hook PHP france_transfert_init).
+ */
+function francetransfert_test_and_send() {
+  var lock = rcmail.display_message(rcmail.gettext('loading'), 'loading');
+  rcmail.http_post('plugin.test_francetransfert', {
+    _id : rcmail.env.compose_id
+  }, lock);
+}
+
+/**
+ * Indique si France Transfert doit intercepter le bouton « Envoyer ».
+ * Faux quand un autre plugin a pris la main (hook france_transfert_init).
+ */
+function francetransfert_intercepts_send() {
+  return rcmail.env.francetransfert_intercept_send !== false;
+}
+
 $(document).ready(function() {
   // binds to click event of your input send button
-  $("#toolbar-menu a.send").bind('click', function(event) {
-    var lock = rcmail.display_message(rcmail.gettext('loading'), 'loading');
-    rcmail.http_post('plugin.test_francetransfert', {
-      _id : rcmail.env.compose_id
-    }, lock);
-  });
+  if (francetransfert_intercepts_send()) {
+    $("#toolbar-menu a.send").bind('click', function(event) {
+      francetransfert_test_and_send();
+    });
+  }
 });
 
 if (window.rcmail) {
   rcmail.addEventListener('init', function(evt) {
     // Supprime le onclick des boutons pour intercepter le click
-    $("#toolbar-menu a.send").prop('onclick', null);
+    if (francetransfert_intercepts_send()) {
+      $("#toolbar-menu a.send").prop('onclick', null);
+    }
   });
 
   rcmail.addEventListener('actionbefore', function(evt) {

@@ -1,0 +1,168 @@
+<?php
+declare(strict_types = 1);
+
+/**
+ * Accès Nextcloud du plugin bnum_pj.
+ *
+ * Simple façade du moteur du plugin roundrive (client WebDAV/OCS authentifié,
+ * URL et préfixes déjà configurés) : bnum_pj n'ouvre aucune connexion propre.
+ */
+final class BnumPjNextcloud
+{
+    private ?roundrive_files_engine $engine = null;
+
+    /**
+     * @param rcmail $rc Instance Roundcube
+     */
+    public function __construct(private readonly rcmail $rc)
+    {
+    }
+
+    /**
+     * Indique si Nextcloud est configuré : activé en configuration et plugin roundrive chargé.
+     *
+     * @return bool
+     */
+    public function is_configured(): bool
+    {
+        return (bool) $this->rc->config->get('bnum_pj_nc_enabled', true)
+            && $this->rc->plugins->get_plugin('roundrive') instanceof roundrive;
+    }
+
+    /**
+     * Indique si Nextcloud est utilisable pour l'utilisateur courant.
+     *
+     * @return bool Faux si Nextcloud n'est pas configuré ou si le stockage n'est pas actif pour l'utilisateur
+     */
+    public function is_available(): bool
+    {
+        return $this->is_configured()
+            && class_exists('mel_helper')
+            && mel_helper::stockage_active();
+    }
+
+    /**
+     * Retourne le quota Nextcloud disponible.
+     *
+     * @return int|null Octets disponibles (PHP_INT_MAX si illimité), null si inconnu ou indisponible
+     */
+    public function get_available_quota(): ?int
+    {
+        return $this->get_engine()?->get_quota()['available'];
+    }
+
+    /**
+     * Envoie un fichier local dans le dossier Nextcloud donné (nom unique garanti).
+     *
+     * @param string $folder     Dossier de destination
+     * @param string $filename   Nom du fichier
+     * @param string $local_path Chemin du fichier local
+     *
+     * @return string Chemin final du fichier dans le drive
+     *
+     * @throws RuntimeException Si Nextcloud est indisponible ou si l'envoi échoue
+     */
+    public function store_file(string $folder, string $filename, string $local_path): string
+    {
+        return $this->require_engine()->upload_file($folder, $filename, $local_path, false);
+    }
+
+    /**
+     * Enregistre les pièces jointes d'un message dans Nextcloud (nom unique garanti).
+     *
+     * @param int|string    $uid      UID du message
+     * @param string        $mbox     Dossier IMAP du message
+     * @param string        $folder   Dossier de destination
+     * @param array<string> $mime_ids Identifiants MIME des pièces jointes à enregistrer
+     *
+     * @return array{saved: array<string, string>, errors: array<int, string>} Chemins par identifiant MIME, et erreurs
+     *
+     * @throws RuntimeException Si Nextcloud est indisponible
+     */
+    public function store_message_attachments($uid, string $mbox, string $folder, array $mime_ids): array
+    {
+        return $this->require_engine()->save_message_attachments($uid, $mbox, $folder, $mime_ids, '', false);
+    }
+
+    /**
+     * Crée un lien de partage public (lecture seule, avec expiration).
+     *
+     * @param string $path Chemin du fichier dans le drive
+     * @param int    $days Durée de validité en jours
+     *
+     * @return string URL de partage
+     *
+     * @throws RuntimeException Si Nextcloud refuse le partage
+     */
+    public function share_link(string $path, int $days): string
+    {
+        return $this->require_engine()->create_share_link($path, $days);
+    }
+
+    /**
+     * Construit le lien interne (tâche « stockage » de Roundcube) vers un fichier du drive.
+     *
+     * @param string $path Chemin du fichier dans le drive
+     *
+     * @return string|null URL absolue, null si l'identifiant du fichier est introuvable
+     */
+    public function internal_link(string $path): ?string
+    {
+        $file_id = $this->get_engine()?->get_file_id($path);
+
+        if ($file_id === null) {
+            return null;
+        }
+
+        return $this->rc->url([
+            '_task' => 'stockage',
+            '_params' => '/index.php/f/' . $file_id
+        ], true, true);
+    }
+
+    /**
+     * Supprime des fichiers du drive (meilleur effort, utilisé pour le nettoyage).
+     *
+     * @param array<string> $paths Chemins des fichiers dans le drive
+     *
+     * @return void
+     */
+    public function delete_files(array $paths): void
+    {
+        foreach ($paths as $path) {
+            $this->get_engine()?->delete_file($path);
+        }
+    }
+
+    /**
+     * @return roundrive_files_engine|null Moteur roundrive, null s'il est indisponible
+     */
+    private function get_engine(): ?roundrive_files_engine
+    {
+        if ($this->engine !== null) {
+            return $this->engine;
+        }
+
+        try {
+            $plugin = $this->rc->plugins->get_plugin('roundrive');
+
+            if ($plugin instanceof roundrive) {
+                $this->engine = $plugin->get_engine();
+            }
+        } catch (Throwable $e) {
+            mel_logs::gi()->log(\MelLogs\LogLevel::Error, '[bnum_pj] Moteur roundrive indisponible : ' . $e->getMessage());
+        }
+
+        return $this->engine;
+    }
+
+    /**
+     * @return roundrive_files_engine Moteur roundrive
+     *
+     * @throws RuntimeException Si le moteur est indisponible
+     */
+    private function require_engine(): roundrive_files_engine
+    {
+        return $this->get_engine() ?? throw new RuntimeException('Nextcloud (roundrive) indisponible');
+    }
+}

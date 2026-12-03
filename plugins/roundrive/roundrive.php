@@ -111,6 +111,16 @@ class roundrive extends rcube_plugin
     }
 
     /**
+     * Retourne le moteur de fichiers pour les autres plugins (ex. bnum_pj).
+     *
+     * @return roundrive_files_engine Moteur WebDAV/OCS authentifié
+     */
+    public function get_engine()
+    {
+        return $this->engine();
+    }
+
+    /**
      * Startup hook handler, initializes/enables Files UI
      */
     public function startup($args)

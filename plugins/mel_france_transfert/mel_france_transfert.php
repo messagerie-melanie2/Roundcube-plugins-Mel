@@ -54,9 +54,6 @@ class mel_france_transfert extends rcube_plugin {
       // Load localization and configuration
       $this->add_texts('localization/', true);
 
-      // Load stylesheet
-      $this->include_stylesheet('francetransfert.css');
-
       // Requêtes ajax
       $this->register_action('plugin.test_francetransfert', array(
               $this,
@@ -71,31 +68,17 @@ class mel_france_transfert extends rcube_plugin {
               'updateProgressBar'
       ));
 
-      // Draft hooks
-      $this->add_hook('save_message', array(
-        $this,
-        'save_message'
-      ));
-
-      // PAMELLA
-      // hook attachement_delete
-      $this->add_hook('attachment_delete', $this->hook_attachment_delete(...));
-
-      // Charger le javascript si on est dans l'écriture d'un message
       if ($this->rc->action == 'compose') {
-        $max_attachments_size = $this->rc->config->get('max_attachments_size', 5000000);
-        $sizes_list = $this->rc->config->get('max_attachments_size_user_list', []);
-        $max_attachments_size_label = $max_attachments_size;
-        if (in_array($max_attachments_size, $sizes_list)) {
-          $max_attachments_size_label = array_search($max_attachments_size, $sizes_list);
-        }
-        // Modifier le libéllé
-        $this->rc->gettext(['name' => 'maxuploadsize', 'fr_fr' => str_replace('%%max_attachments_size%%', $max_attachments_size_label, $this->gettext('maxuploadsize'))]);
-        
         $this->require_plugin('jqueryui');
-        $this->include_script('francetransfert.js');
-        $this->rc->output->set_env("max_attachments_size", $max_attachments_size);
       }
+
+      // Le reste de l'initialisation (hooks, styles, javascript) se fait au démarrage,
+      // une fois tous les plugins chargés, pour que le hook france_transfert_init
+      // puisse être écouté quel que soit l'ordre de chargement des plugins.
+      $this->add_hook('startup', array(
+        $this,
+        'startup'
+      ));
     }
     else if ($this->rc->task == 'settings') {
       // Config hooks
@@ -108,6 +91,62 @@ class mel_france_transfert extends rcube_plugin {
               'prefs_save'
       ));
     }
+  }
+
+  /**
+   * Suite de l'initialisation, au démarrage de la requête (hook startup).
+   *
+   * Exécute le hook `france_transfert_init` qui permet à un autre plugin
+   * (ex. bnum_pj) de piloter France Transfert :
+   * - `enabled` (bool, true par défaut) : false désactive complètement
+   *   France Transfert (hooks, styles, javascript) pour cette requête ;
+   * - `intercept_send` (bool, true par défaut) : false charge tout mais ne
+   *   branche pas le javascript sur le bouton « Envoyer ». Le plugin appelant
+   *   déclenche alors le parcours via la fonction JS francetransfert_test_and_send().
+   *
+   * @param array $args Arguments du hook startup
+   *
+   * @return array Arguments (inchangés)
+   */
+  public function startup($args) {
+    $options = $this->rc->plugins->exec_hook('france_transfert_init', array(
+      'enabled' => true,
+      'intercept_send' => true
+    ));
+
+    if (!$options['enabled']) {
+      return $args;
+    }
+
+    $this->include_stylesheet('francetransfert.css');
+
+    // Draft hooks
+    $this->add_hook('save_message', array(
+      $this,
+      'save_message'
+    ));
+
+    // PAMELLA
+    // hook attachement_delete
+    $this->add_hook('attachment_delete', $this->hook_attachment_delete(...));
+
+    // Charger le javascript si on est dans l'écriture d'un message
+    if ($this->rc->action == 'compose') {
+      $max_attachments_size = $this->rc->config->get('max_attachments_size', 5000000);
+      $sizes_list = $this->rc->config->get('max_attachments_size_user_list', []);
+      $max_attachments_size_label = $max_attachments_size;
+      if (in_array($max_attachments_size, $sizes_list)) {
+        $max_attachments_size_label = array_search($max_attachments_size, $sizes_list);
+      }
+      // Modifier le libéllé
+      $this->rc->gettext(['name' => 'maxuploadsize', 'fr_fr' => str_replace('%%max_attachments_size%%', $max_attachments_size_label, $this->gettext('maxuploadsize'))]);
+
+      $this->include_script('francetransfert.js');
+      $this->rc->output->set_env("max_attachments_size", $max_attachments_size);
+      $this->rc->output->set_env("francetransfert_intercept_send", (bool) $options['intercept_send']);
+    }
+
+    return $args;
   }
 
   /**

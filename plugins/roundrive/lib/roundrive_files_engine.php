@@ -82,6 +82,295 @@ class roundrive_files_engine
     }
 
     /**
+     * Enregistre les pièces jointes d'un message dans le drive.
+     *
+     * Les pièces jointes sont envoyées en flux (sans charger le fichier en mémoire).
+     * Chaque pièce jointe est traitée individuellement, même si deux ont le même nom.
+     *
+     * @param int|string        $uid       UID du message
+     * @param string            $mbox      Dossier IMAP du message, vide pour le dossier courant
+     * @param string            $dest      Dossier de destination dans le drive
+     * @param array<string>|null $mime_ids  Identifiants MIME à enregistrer, null pour toutes
+     * @param string            $name      Nom imposé pour le fichier, vide pour le nom d'origine
+     * @param bool              $overwrite Vrai pour écraser un fichier existant, faux pour ajouter un suffixe « (n) »
+     *
+     * @return array{saved: array<string, string>, errors: array<int, string>} Chemins enregistrés indexés par identifiant MIME, et erreurs rencontrées
+     */
+    public function save_message_attachments($uid, string $mbox, string $dest, ?array $mime_ids = null, string $name = '', bool $overwrite = true): array
+    {
+        $temp_dir = unslashify($this->rc->config->get('temp_dir'));
+        $message  = new rcube_message($uid, $mbox === '' ? null : $mbox);
+        $saved    = array();
+        $errors   = array();
+        $wanted   = $mime_ids === null ? null : array_map('strval', $mime_ids);
+
+        foreach ($message->attachments as $attach_prop) {
+            if ($wanted !== null && !in_array((string) $attach_prop->mime_id, $wanted, true)) {
+                continue;
+            }
+
+            $attach_name = strlen($name) ? $name : rcmail_action_mail_index::attachment_name($attach_prop, true);
+            $path        = tempnam($temp_dir, 'rcmAttmnt');
+            $fp          = fopen($path, 'w+');
+
+            if (!$fp) {
+                $errors[] = "Unable to save attachment into file $path";
+                rcube::raise_error(array(
+                    'code' => 500, 'type' => 'php', 'line' => __LINE__, 'file' => __FILE__,
+                    'message' => "Unable to save attachment into file $path"),
+                    true, false);
+                unlink($path);
+                continue;
+            }
+
+            try {
+                $message->get_part_body($attach_prop->mime_id, false, 0, $fp);
+                fclose($fp);
+                $saved[$attach_prop->mime_id] = $this->upload_file($dest, $attach_name, $path, $overwrite);
+            }
+            catch (Exception $e) {
+                $errors[] = $e->getMessage();
+                rcube::raise_error(array(
+                    'code' => 500, 'type' => 'php', 'line' => __LINE__, 'file' => __FILE__,
+                    'message' => $e->getMessage()),
+                    true, false);
+            }
+            finally {
+                unlink($path);
+            }
+        }
+
+        return array('saved' => $saved, 'errors' => $errors);
+    }
+
+    /**
+     * Retourne le quota Nextcloud de l'utilisateur (PROPFIND sur la racine).
+     *
+     * Nextcloud renvoie une valeur négative quand le quota est illimité (-3)
+     * ou inconnu (-1, -2) : l'illimité est converti en PHP_INT_MAX, l'inconnu
+     * (ou une erreur) en null.
+     *
+     * @return array{available: int|null, used: int|null} Octets disponibles et utilisés
+     */
+    public function get_quota(): array
+    {
+        $location = $this->filesystem->getAdapter()->applyPathPrefix('/');
+
+        try {
+            $result = $this->client->propFind($location, array(
+                '{DAV:}quota-available-bytes',
+                '{DAV:}quota-used-bytes'
+            ), 0);
+        } catch (Exception $e) {
+            mel_logs::gi()->log(\MelLogs\LogLevel::Warn, '[roundrive] get_quota() impossible : ' . $e->getMessage());
+            return array('available' => null, 'used' => null);
+        }
+
+        $available = $result['{DAV:}quota-available-bytes'] ?? null;
+        $used = $result['{DAV:}quota-used-bytes'] ?? null;
+
+        if ($available !== null) {
+            $available = (int) $available;
+            $available = $available === -3 ? PHP_INT_MAX : ($available < 0 ? null : $available);
+        }
+
+        return array(
+            'available' => $available,
+            'used' => $used === null ? null : (int) $used
+        );
+    }
+
+    /**
+     * Envoie un fichier local dans le drive, en créant le dossier si besoin.
+     *
+     * Le fichier est envoyé en flux (pas de chargement complet en mémoire).
+     *
+     * @param string $folder     Dossier de destination, relatif à la racine du drive
+     * @param string $filename   Nom du fichier à créer
+     * @param string $local_path Chemin du fichier local à envoyer
+     * @param bool   $overwrite  Vrai pour écraser un fichier existant, faux pour ajouter un suffixe « (n) » au nom
+     *
+     * @return string Chemin final (non encodé) du fichier dans le drive
+     *
+     * @throws RuntimeException Si le fichier local est illisible ou l'envoi échoue
+     */
+    public function upload_file(string $folder, string $filename, string $local_path, bool $overwrite = false): string
+    {
+        $this->ensure_folder($folder);
+
+        $filename = str_replace(array('/', '\\'), '_', $filename);
+        $path = $overwrite ? $this->join_path($folder, $filename) : $this->get_unique_path($folder, $filename);
+        $stream = fopen($local_path, 'rb');
+
+        if ($stream === false) {
+            throw new RuntimeException("Fichier local illisible : $local_path");
+        }
+
+        try {
+            if (!$this->filesystem->putStream($this->encoderawpath($path), $stream)) {
+                throw new RuntimeException("Échec de l'envoi vers le drive : $path");
+            }
+        } finally {
+            fclose($stream);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Crée un lien de partage public en lecture seule avec date d'expiration (API OCS).
+     *
+     * @param string $path Chemin (non encodé) du fichier dans le drive
+     * @param int    $days Nombre de jours avant expiration du lien
+     *
+     * @return string URL du lien de partage
+     *
+     * @throws RuntimeException Si l'URL OCS ne peut être déduite ou si Nextcloud refuse le partage
+     */
+    public function create_share_link(string $path, int $days): string
+    {
+        $expire_date = (new DateTimeImmutable("+$days days"))->format('Y-m-d');
+
+        $response = $this->client->request('POST', $this->get_ocs_share_url(), http_build_query(array(
+            'path' => '/' . ltrim($path, '/'),
+            'shareType' => 3,
+            'permissions' => 1,
+            'expireDate' => $expire_date
+        )), array(
+            'OCS-APIRequest' => 'true',
+            'Accept' => 'application/json',
+            'Content-Type' => 'application/x-www-form-urlencoded'
+        ));
+
+        $data = json_decode((string) ($response['body'] ?? ''), true);
+        $url = $data['ocs']['data']['url'] ?? null;
+
+        if (($response['statusCode'] ?? 500) >= 400 || !is_string($url) || $url === '') {
+            throw new RuntimeException('Création du lien de partage refusée (HTTP ' . ($response['statusCode'] ?? '?') . ')');
+        }
+
+        return $url;
+    }
+
+    /**
+     * Retourne l'identifiant Nextcloud (fileid) d'un fichier du drive.
+     *
+     * @param string $path Chemin (non encodé) du fichier dans le drive
+     *
+     * @return string|null Identifiant, ou null si introuvable
+     */
+    public function get_file_id(string $path): ?string
+    {
+        $location = $this->filesystem->getAdapter()->applyPathPrefix($this->encoderawpath($path));
+
+        try {
+            $result = $this->client->propFind($location, array('{http://owncloud.org/ns}fileid'), 0);
+        } catch (Exception) {
+            return null;
+        }
+
+        return $result['{http://owncloud.org/ns}fileid'] ?? null;
+    }
+
+    /**
+     * Supprime un fichier du drive (nettoyage après un envoi partiellement réussi).
+     *
+     * @param string $path Chemin (non encodé) du fichier dans le drive
+     *
+     * @return bool Vrai si le fichier a été supprimé
+     */
+    public function delete_file(string $path): bool
+    {
+        try {
+            return (bool) $this->filesystem->delete($this->encoderawpath($path));
+        } catch (Exception) {
+            return false;
+        }
+    }
+
+    /**
+     * Crée récursivement un dossier du drive s'il n'existe pas.
+     *
+     * @param string $folder Dossier relatif à la racine du drive
+     *
+     * @return void
+     */
+    private function ensure_folder(string $folder): void
+    {
+        $current = '';
+
+        foreach (explode('/', trim($folder, '/')) as $segment) {
+            if ($segment === '') {
+                continue;
+            }
+
+            $current .= '/' . $segment;
+            $encoded = $this->encoderawpath($current);
+
+            if (!$this->filesystem->has($encoded)) {
+                $this->filesystem->createDir($encoded);
+            }
+        }
+    }
+
+    /**
+     * Assemble un dossier et un nom de fichier en chemin absolu du drive.
+     *
+     * @param string $folder   Dossier relatif à la racine du drive
+     * @param string $filename Nom de fichier
+     *
+     * @return string Chemin non encodé
+     */
+    private function join_path(string $folder, string $filename): string
+    {
+        return '/' . trim($folder, '/') . '/' . $filename;
+    }
+
+    /**
+     * Retourne un chemin libre dans le dossier (ajoute « (n) » avant l'extension si besoin).
+     *
+     * @param string $folder   Dossier relatif à la racine du drive
+     * @param string $filename Nom de fichier souhaité
+     *
+     * @return string Chemin non encodé, inexistant dans le drive
+     */
+    private function get_unique_path(string $folder, string $filename): string
+    {
+        $info = pathinfo($filename);
+        $name = $info['filename'];
+        $extension = isset($info['extension']) ? '.' . $info['extension'] : '';
+
+        $path = $this->join_path($folder, $filename);
+        $i = 1;
+
+        while ($this->filesystem->has($this->encoderawpath($path))) {
+            $path = $this->join_path($folder, "$name ($i)$extension");
+            ++$i;
+        }
+
+        return $path;
+    }
+
+    /**
+     * Déduit l'URL de l'API OCS de partage à partir de l'URL WebDAV configurée.
+     *
+     * @return string URL absolue de l'API de création de partage
+     *
+     * @throws RuntimeException Si l'URL WebDAV ne contient pas « /remote.php »
+     */
+    private function get_ocs_share_url(): string
+    {
+        $webdav_url = (string) $this->rc->config->get('driver_webdav_url');
+        $position = strpos($webdav_url, '/remote.php');
+
+        if ($position === false) {
+            throw new RuntimeException("Impossible de déduire l'URL OCS depuis driver_webdav_url");
+        }
+
+        return substr($webdav_url, 0, $position) . '/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json';
+    }
+
+    /**
      * User interface initialization
      */
     public function ui()
@@ -813,66 +1102,14 @@ class roundrive_files_engine
         $id     = rcube_utils::get_input_value('id', rcube_utils::INPUT_POST);
         $name   = rcube_utils::get_input_value('name', rcube_utils::INPUT_POST);
 
-        $temp_dir = unslashify($this->rc->config->get('temp_dir'));
-        $message  = new rcube_message($uid);
-        $files    = array();
-        $errors   = array();
-        $attachments = array();
+        $dest   = str_replace($this->plugin->gettext('files'), '/', $dest);
+        $result = $this->save_message_attachments($uid, '', $dest, empty($id) ? null : array($id), (string) $name);
 
-        foreach ($message->attachments as $attach_prop) {
-            if (empty($id) || $id == $attach_prop->mime_id) {
-                $filename = strlen($name) ? $name : rcmail_action_mail_index::attachment_name($attach_prop, true);
-                $attachments[$filename] = $attach_prop;
-            }
-        }
-
-        // @TODO: handle error
-        // @TODO: implement file upload using file URI instead of body upload
-
-        foreach ($attachments as $attach_name => $attach_prop) {
-            $path = tempnam($temp_dir, 'rcmAttmnt');
-
-            // save attachment to file
-            if ($fp = fopen($path, 'w+')) {
-                $message->get_part_body($attach_prop->mime_id, false, 0, $fp);
-            }
-            else {
-                $errors[] = true;
-                rcube::raise_error(array(
-                    'code' => 500, 'type' => 'php', 'line' => __LINE__, 'file' => __FILE__,
-                    'message' => "Unable to save attachment into file $path"),
-                    true, false);
-                continue;
-            }
-
-            fclose($fp);
-
-            // send request to the API
-            try {
-              $dest = str_replace($this->plugin->gettext('files'), '/', $dest);
-              $file = $this->encoderawpath($dest .  '/' . $attach_name);
-              $this->filesystem->put($file, file_get_contents($path));
-              $files[] = $attach_name;
-            }
-            catch (Exception $e) {
-                unlink($path);
-                $errors[] = $e->getMessage();
-                rcube::raise_error(array(
-                    'code' => 500, 'type' => 'php', 'line' => __LINE__, 'file' => __FILE__,
-                    'message' => $e->getMessage()),
-                    true, false);
-                continue;
-            }
-
-            // clean up
-            unlink($path);
-        }
-
-        if ($count = count($files)) {
+        if ($count = count($result['saved'])) {
             $msg = $this->plugin->gettext(array('name' => 'saveallnotice', 'vars' => array('n' => $count)));
             $this->rc->output->show_message($msg, 'confirmation');
         }
-        if ($count = count($errors)) {
+        if ($count = count($result['errors'])) {
             $msg = $this->plugin->gettext(array('name' => 'saveallerror', 'vars' => array('n' => $count)));
             $this->rc->output->show_message($msg, 'error');
         }

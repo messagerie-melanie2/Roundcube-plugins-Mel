@@ -1,0 +1,27 @@
+<?php
+/**
+ * Configuration du plugin bnum_pj.
+ *
+ * Copier ce fichier en config.inc.php (jamais versionné) et l'adapter.
+ *
+ * Le seuil de bascule (max_attachments_size), sa liste de choix utilisateur
+ * (max_attachments_size_user_list) et les clés France Transfert restent dans la
+ * configuration de mel_france_transfert : bnum_pj les réutilise sans les dupliquer.
+ *
+ * Nextcloud est utilisé via le plugin roundrive (URL et authentification déjà configurées).
+ */
+
+/** Active ou non l'utilisation de Nextcloud pour les pièces jointes. */
+$config['bnum_pj_nc_enabled'] = true;
+
+/** Plafond par fichier (octets), à l'envoi comme à la sauvegarde d'une pièce jointe reçue. */
+$config['bnum_pj_nc_max_file_size'] = 1000000000;
+
+/** Durée de validité (jours) des liens de partage créés à l'envoi. Liens en lecture seule. */
+$config['bnum_pj_nc_share_days'] = 30;
+
+/** Dossier Nextcloud des pièces jointes envoyées (créé au besoin). */
+$config['bnum_pj_nc_folder_send'] = 'Pièces jointes envoyées';
+
+/** Dossier Nextcloud des pièces jointes sauvegardées depuis les mails reçus (créé au besoin). */
+$config['bnum_pj_nc_folder_received'] = 'Pièces jointes reçues';

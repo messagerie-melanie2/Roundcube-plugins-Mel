@@ -316,7 +316,6 @@ html.layout-small .popover:not(.select-menu) {
 #layout-sidebar #compose-attachments #attachment-list a.delete:focus {
   background-color: var(--bnum-color-list-hover);
 }
-
 #searchmenu .bnum-search-remember {
   display: flex;
   align-items: center;
@@ -332,7 +331,6 @@ html.layout-small .popover:not(.select-menu) {
   font-size: 1.75rem;
   translate: 0 0.125rem;
 }
-
 #searchmenu .bnum-search-remember-container {
   margin-top: var(--bnum-space-s);
   padding: var(--bnum-space-s) var(--bnum-space-m);
@@ -340,7 +338,6 @@ html.layout-small .popover:not(.select-menu) {
   background-color: var(--bnum-color-surface);
   border-radius: 0 0 5px 5px;
 }
-
 #searchmenu #s_reset_filters {
   --bnum-button-justify-content: flex-end;
   --bnum-button-icon-gap: var(--bnum-space-s);
@@ -357,8 +354,193 @@ html.layout-small .popover:not(.select-menu) {
   --bnum-button-tertiary-active-background-color: var(--bnum-color-in-surface-active);
   font-size: var(--bnum-font-size-s);
 }
-
 html.dark-mode #searchmenu #s_reset_filters,
 html.dark-mode-custom #searchmenu #s_reset_filters {
   --bnum-button-tertiary-hover-text-color: var(--bnum-color-primary-hover);
+}
+/* ===== Bloc "Pièces jointes" (vue message) — plugin mel_elastic ===== */
+.bnum-attachments {
+  --bnum-attachments-text-color: var(--body-text-color, #161616);
+  margin-bottom: var(--bnum-space-m, 1rem);
+  background-color: var(--bnum-color-background, #ffffff);
+  border: 1px solid var(--bnum-color-border, #dddddd);
+  border-radius: var(--bnum-radius-s, 4px);
+  color: var(--bnum-attachments-text-color);
+}
+.bnum-attachments__header {
+  display: flex;
+  align-items: center;
+  gap: var(--bnum-space-s, 0.5rem);
+  padding: var(--bnum-space-s, 0.5rem) var(--bnum-space-m, 1rem);
+  background-color: var(--bnum-color-surface, #f6f6f6);
+  border-bottom: 1px solid var(--bnum-color-border, #dddddd);
+  border-radius: var(--bnum-radius-s, 4px) var(--bnum-radius-s, 4px) 0 0;
+}
+.bnum-attachments__title {
+  margin: 0;
+  font-size: var(--bnum-font-size-l, 1rem);
+  font-weight: var(--bnum-font-weight-bold, 700);
+}
+.bnum-attachments__body {
+  padding: var(--bnum-space-m, 1rem);
+}
+.bnum-attachments bnum-menu-button {
+  margin-left: auto;
+}
+/* Grille de 3 cartes ; neutralise le style de liste du core elastic (icône FontAwesome, hauteur fixe) */
+.bnum-attachments .attachmentslist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bnum-space-s, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bnum-attachments .attachmentslist > li {
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: var(--bnum-color-background, #ffffff);
+  border: 1px solid var(--bnum-color-border, #dddddd);
+  border-radius: var(--bnum-radius-s, 4px);
+}
+.bnum-attachments .attachmentslist > li[hidden] {
+  display: none;
+}
+.bnum-attachments .attachmentslist > li::before {
+  content: none;
+}
+@media (max-width: 900px) {
+  .bnum-attachments .attachmentslist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .bnum-attachments .attachmentslist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Anciens liens ajoutés par les plugins, remplacés par le menu "Actions" */
+.bnum-attachments a.filesaveall,
+.bnum-attachments a.removeattachments,
+.bnum-attachments a.zipdownload,
+.bnum-attachments ~ a.removeattachments,
+.bnum-attachments ~ a.zipdownload,
+.bnum-attachments ~ a.filesaveall {
+  display: none;
+}
+.bnum-attachments__more {
+  margin-top: var(--bnum-space-s, 0.5rem);
+}
+.bnum-attachments__more[hidden] {
+  display: none !important;
+}
+/* Ligne de pièce jointe : icône · nom · taille · chevron du menu (bouton ajouté par le core) */
+.bnum-attachments .attachmentslist > li {
+  display: flex;
+  align-items: center;
+  gap: var(--bnum-space-s, 0.5rem);
+  padding: var(--bnum-space-s, 0.5rem) var(--bnum-space-m, 1rem);
+}
+bnum-file-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  order: 0;
+  line-height: 1;
+  color: var(--bnum-color-primary, #000091);
+}
+bnum-file-icon > bnum-icon {
+  display: block;
+  line-height: 1;
+}
+.bnum-attachments .attachmentslist > li > a.filename {
+  display: block;
+  flex: 1;
+  order: 1;
+  min-width: 0;
+  padding: 0;
+  color: var(--bnum-color-primary, #000091);
+  text-decoration: underline;
+  font-weight: var(--bnum-font-weight-medium, 500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bnum-attachments__size {
+  flex: none;
+  order: 2;
+  color: var(--bnum-attachments-text-color);
+  font-size: var(--bnum-font-size-s, 0.875rem);
+  white-space: nowrap;
+}
+.bnum-attachments .attachmentslist > li > a.button.dropdown {
+  flex: none;
+  order: 3;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  color: var(--bnum-attachments-text-color);
+}
+/* Le core dessine son icône avec FontAwesome : on la remplace par un chevron material symbol */
+.bnum-attachments .attachmentslist > li > a.button.dropdown::before {
+  content: 'keyboard_arrow_down' !important;
+  font-family: 'Material Symbols Outlined' !important;
+  font-weight: normal !important;
+  font-size: 24px;
+  line-height: 1;
+  margin: 0;
+}
+bnum-menu-button {
+  position: relative;
+  display: inline-block;
+}
+bnum-menu-item:focus-visible {
+  outline: 2px solid var(--bnum-color-primary, #000091);
+  outline-offset: 2px;
+}
+.bnum-menu-button__menu {
+  position: absolute;
+  right: 0;
+  z-index: 1000;
+  min-width: 18rem;
+  margin-top: var(--bnum-space-xs, 0.25rem);
+  padding: var(--bnum-space-xs, 0.25rem) 0;
+  background: var(--bnum-color-background, #ffffff);
+  border: 1px solid var(--bnum-color-border, #dddddd);
+  border-radius: var(--bnum-radius-s, 4px);
+  box-shadow: var(--bnum-shadow-m, 0 4px 12px rgba(0, 0, 0, 0.15));
+}
+.bnum-menu-button__menu[hidden] {
+  display: none;
+}
+bnum-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--bnum-space-s, 0.5rem);
+  padding: var(--bnum-space-s, 0.5rem) var(--bnum-space-m, 1rem);
+  color: var(--bnum-menu-item-color, var(--bnum-color-primary, #000091));
+  cursor: pointer;
+}
+bnum-menu-item + bnum-menu-item {
+  border-top: 1px solid var(--bnum-color-border, #dddddd);
+}
+bnum-menu-item:hover {
+  background: var(--bnum-color-surface-hover, #eeeeee);
+}
+bnum-menu-item[data-variation='danger'] {
+  color: var(--bnum-menu-item-danger-color, var(--bnum-color-danger, #ce0500));
+}
+bnum-menu-item[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.bnum-menu-item__text {
+  display: flex;
+  flex-direction: column;
+}
+.bnum-menu-item__description {
+  font-size: var(--bnum-font-size-xs, 0.75rem);
 }

@@ -9,6 +9,9 @@ import BNUM_PJ_CONNECTORS from '../connectors.js';
 /** Identifiant du texte qui explique pourquoi le bouton est inactif. */
 const REASON_ID = 'bnum_pj_detach_reason';
 
+/** Commande rcmail déclenchée par l'item du menu « Actions » (skin mel_elastic). */
+const DETACH_COMMAND = 'plugin.bnum_pj.detach';
+
 /** Délai (ms) laissé à l'utilisateur pour lire le message de succès avant le rechargement. */
 const RELOAD_DELAY = 1500;
 
@@ -47,6 +50,13 @@ export class MessageDetacher {
 
     if (!state || !list || state.reason === 'no_attachments') return;
 
+    // Skin mel_elastic : l'action est un item du menu « Actions » du bloc des pièces jointes
+    // (rendu par mel_elastic, état déjà appliqué côté serveur) : pas de bouton dédié.
+    if (list.closest('.bnum-attachments')) {
+      this.#_bindMenuItem();
+      return;
+    }
+
     const disabled = !state.allowed;
 
     const button = document.createElement('button');
@@ -76,9 +86,25 @@ export class MessageDetacher {
   }
 
   /**
+   * Branche l'item « Enregistrer dans Nextcloud » du menu « Actions » sur la commande
+   * `plugin.bnum_pj.detach`, déclenchée par le menu.
+   *
+   * @returns {void}
+   */
+  #_bindMenuItem() {
+    const item = document.querySelector(`bnum-menu-item[data-command="${DETACH_COMMAND}"]`);
+
+    if (!item) return;
+
+    this.#_helper
+      .rcmail()
+      .register_command(DETACH_COMMAND, () => this.#_onClick(item), true);
+  }
+
+  /**
    * Lance l'enregistrement dans Nextcloud puis le détachement.
    *
-   * @param {HTMLButtonElement} button - Bouton cliqué
+   * @param {HTMLElement} button - Bouton (ou item de menu) activé
    * @returns {Promise<void>}
    */
   async #_onClick(button) {

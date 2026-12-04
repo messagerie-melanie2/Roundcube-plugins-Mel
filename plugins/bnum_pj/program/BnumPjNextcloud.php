@@ -150,7 +150,8 @@ final class BnumPjNextcloud
                 $this->engine = $plugin->get_engine();
             }
         } catch (Throwable $e) {
-            mel_logs::gi()->log(\MelLogs\LogLevel::Error, '[bnum_pj] Moteur roundrive indisponible : ' . $e->getMessage());
+            mel_logs::gi()->log(\MelLogs\LogLevel::Error, 'Moteur roundrive indisponible : ' . $e->getMessage());
+            mel_logs::capture($e);
         }
 
         return $this->engine;

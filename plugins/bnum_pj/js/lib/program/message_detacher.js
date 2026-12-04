@@ -5,6 +5,7 @@ import {
 import { BnumConnector } from '../../../../mel_metapage/js/lib/helpers/bnum_connections/bnum_connections.js';
 import { MelObject } from '../../../../mel_metapage/js/lib/mel_object.js';
 import BNUM_PJ_CONNECTORS from '../connectors.js';
+import { choose_folder } from '../folder_chooser.js';
 
 /** Identifiant du texte qui explique pourquoi le bouton est inactif. */
 const REASON_ID = 'bnum_pj_detach_reason';
@@ -102,13 +103,34 @@ export class MessageDetacher {
   }
 
   /**
-   * Lance l'enregistrement dans Nextcloud puis le détachement.
+   * Demande le dossier de destination puis lance l'enregistrement et le détachement.
    *
    * @param {HTMLElement} button - Bouton (ou item de menu) activé
    * @returns {Promise<void>}
    */
   async #_onClick(button) {
     if (button.getAttribute('aria-disabled') === 'true' || this.#_busy) return;
+
+    // Pas de verrou pendant le choix : le dialogue du sélecteur est modal, et une
+    // annulation en lecture ne rappelle pas ce code.
+    const dest = await choose_folder(
+      this.#_helper.get_env('bnum_pj_default_folder'),
+    );
+
+    if (dest === null) return;
+
+    await this.#_detach(button, dest);
+  }
+
+  /**
+   * Enregistre les pièces jointes dans le dossier choisi puis détache le message.
+   *
+   * @param {HTMLElement} button - Bouton (ou item de menu) activé
+   * @param {string} dest - Dossier Nextcloud choisi (vide : défaut du serveur)
+   * @returns {Promise<void>}
+   */
+  async #_detach(button, dest) {
+    if (this.#_busy) return;
 
     const confirm_text = this.#_helper.getLocalization('detach_confirm', {
       plugin: 'bnum_pj',
@@ -127,6 +149,7 @@ export class MessageDetacher {
           params: {
             _uid: this.#_helper.get_env('uid'),
             _mbox: this.#_helper.get_env('mailbox'),
+            _dest: dest,
           },
         },
       );
@@ -164,20 +187,23 @@ export class MessageDetacher {
     setTimeout(() => {
       const rcmail = this.#_helper.rcmail();
 
+      // Aperçu : la liste des messages est dans la fenêtre parente (le rcmail « top » est celui
+      // du shell Bnum, qui ne gère pas la liste). L'UID a changé : on recharge la liste.
       if (this.#_helper.get_env('action') === 'preview' && rcmail.is_framed()) {
-        this.#_helper.rcmail(true).command('list', result.mbox);
+        const list_window = window.parent.rcmail;
+
+        // Roundcube sélectionne (donc ouvre en aperçu) la ligne `list_uid` quand la liste a fini
+        // de se recharger : ouvrir le message avant ce moment serait annulé par le rechargement.
+        list_window.env.list_uid = String(result.new_uid);
+        list_window.list_mailbox(
+          result.mbox,
+          this.#_helper.get_env('current_page'),
+        );
         return;
       }
 
-      rcmail.location_href(
-        {
-          _task: 'mail',
-          _action: 'show',
-          _uid: result.new_uid,
-          _mbox: result.mbox,
-        },
-        window,
-      );
+      // Lecture : on affiche le message réécrit (nouvel UID).
+      rcmail.show_message(result.new_uid);
     }, RELOAD_DELAY);
   }
 

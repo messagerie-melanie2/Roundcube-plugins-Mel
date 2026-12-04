@@ -1,6 +1,8 @@
 <?php
 declare(strict_types = 1);
 
+use MelLogs\ExtraLog;
+
 include_once __DIR__ . '/program/BnumPjPolicy.php';
 include_once __DIR__ . '/program/BnumPjNextcloud.php';
 include_once __DIR__ . '/program/BnumPjDetacher.php';
@@ -23,6 +25,7 @@ include_once __DIR__ . '/program/BnumPjDetacher.php';
  * Hooks utilisés :
  * - startup               : charge le JavaScript quand le plugin est actif (log d'erreur si rien n'est utilisable)
  * - france_transfert_init : retire à France Transfert l'interception du bouton « Envoyer » quand bnum_pj la reprend
+ * - france_transfert_save_message : exempte du contrôle de taille France Transfert la réécriture du message détaché
  * - message_load          : calcule si le détachement est possible pour le message ouvert
  */
 final class bnum_pj extends bnum_plugin
@@ -34,6 +37,10 @@ final class bnum_pj extends bnum_plugin
     private const DEFAULT_THRESHOLD = 5000000;
     private const DEFAULT_MAX_NEXTCLOUD_FILE_SIZE = 1000000000;
     private const DEFAULT_SHARE_DAYS = 30;
+    private const DEFAULT_FOLDER_SEND = 'Pièces jointes envoyées';
+    private const DEFAULT_FOLDER_RECEIVED = 'Pièces jointes reçues';
+    private const PREF_LAST_FOLDER_SEND = 'bnum_pj_last_folder_send';
+    private const PREF_LAST_FOLDER_RECEIVED = 'bnum_pj_last_folder_received';
 
     private ?BnumPjPolicy $policy = null;
     private ?BnumPjNextcloud $nextcloud = null;
@@ -58,7 +65,8 @@ final class bnum_pj extends bnum_plugin
 
         $this->add_hooks([
             'startup' => $this->hook_startup(...),
-            'france_transfert_init' => $this->hook_france_transfert_init(...)
+            'france_transfert_init' => $this->hook_france_transfert_init(...),
+            'france_transfert_save_message' => $this->hook_france_transfert_save_message(...)
         ]);
 
         if (in_array($this->get_current_action(), ['show', 'preview'], true)) {
@@ -92,6 +100,7 @@ final class bnum_pj extends bnum_plugin
 
         if ($action === 'compose') {
             $this->set_env('bnum_pj_ft_available', $this->is_france_transfert_loaded());
+            $this->set_env('bnum_pj_default_folder', $this->get_default_folder(self::PREF_LAST_FOLDER_SEND, 'bnum_pj_nc_folder_send', self::DEFAULT_FOLDER_SEND));
         }
 
         $this->include_module('main.js');
@@ -119,6 +128,26 @@ final class bnum_pj extends bnum_plugin
     }
 
     /**
+     * Exempte du contrôle de taille de France Transfert l'enregistrement du message détaché.
+     *
+     * Ce contrôle vise les brouillons : appliqué à la réécriture d'un message dont les pièces
+     * jointes viennent d'être remplacées par des liens, il la refusait dès que le message
+     * dépassait 4/3 du seuil utilisateur.
+     *
+     * @param array<string, mixed> $args Arguments du hook france_transfert_save_message
+     *
+     * @return array<string, mixed> Arguments (check_size éventuellement désactivé)
+     */
+    private function hook_france_transfert_save_message(array $args): array
+    {
+        if (BnumPjDetacher::is_saving()) {
+            $args['check_size'] = false;
+        }
+
+        return $args;
+    }
+
+    /**
      * Calcule l'état du détachement du message ouvert et l'expose à l'interface.
      *
      * @param array<string, mixed> $args Arguments du hook message_load (clé « object » : rcube_message)
@@ -135,6 +164,7 @@ final class bnum_pj extends bnum_plugin
         $state['message'] = $state['allowed'] ? '' : $this->gettext('detach_reason_' . $state['reason']);
 
         $this->set_env('bnum_pj_detach_state', $state);
+        $this->set_env('bnum_pj_default_folder', $this->get_default_folder(self::PREF_LAST_FOLDER_RECEIVED, 'bnum_pj_nc_folder_received', self::DEFAULT_FOLDER_RECEIVED));
 
         return $args;
     }
@@ -150,6 +180,7 @@ final class bnum_pj extends bnum_plugin
      */
     public function action_test(): void
     {
+
         $this->assert_post_csrf();
         $this->assert_active();
 
@@ -159,16 +190,16 @@ final class bnum_pj extends bnum_plugin
 
         $nc_available = $total > $threshold ? $this->nextcloud()->get_available_quota() : null;
 
-        $this->sendEncodedExit([
-            'service' => $this->policy()->choose_send_service(
-                $total,
-                $largest,
-                $threshold,
-                $nc_available,
-                $this->get_nc_max_file_size(),
-                $this->is_france_transfert_loaded()
-            )
-        ]);
+        $service = $this->policy()->choose_send_service(
+            $total,
+            $largest,
+            $threshold,
+            $nc_available,
+            $this->get_nc_max_file_size(),
+            $this->is_france_transfert_loaded()
+        );
+
+        $this->sendEncodedExit(['service' => $service]);
     }
 
     /**
@@ -188,7 +219,7 @@ final class bnum_pj extends bnum_plugin
         $compose_id = $this->get_input('_id');
         $compose = rcmail_action_mail_compose::get_compose_data($compose_id);
         $days = $this->get_share_days();
-        $folder = (string) $this->get_config('bnum_pj_nc_folder_send', 'Pièces jointes envoyées');
+        $folder = $this->resolve_destination_folder(self::PREF_LAST_FOLDER_SEND, 'bnum_pj_nc_folder_send', self::DEFAULT_FOLDER_SEND);
         $stored_paths = [];
         $links = [];
 
@@ -204,12 +235,14 @@ final class bnum_pj extends bnum_plugin
                 ];
             }
         } catch (Throwable $e) {
-            mel_logs::gi()->log(\MelLogs\LogLevel::Warn, "[bnum_pj] Échec Nextcloud à l'envoi : " . $e->getMessage());
+            $this->capture_exception($e, "Échec Nextcloud à l'envoi des pièces jointes (compose=$compose_id)");
             $this->nextcloud()->delete_files($stored_paths);
 
             $this->sendEncodedExit(['success' => false, 'ft_available' => $this->is_france_transfert_loaded()]);
         }
 
+        mel_logs::gi()->log(\MelLogs\LogLevel::Info, count($links) . " pièce(s) jointe(s) partagée(s) par lien Nextcloud (dossier : $folder)");
+        $this->remember_folder(self::PREF_LAST_FOLDER_SEND, $folder);
         $this->remove_compose_attachments($compose_id, array_column($links, 'id'));
 
         $this->sendEncodedExit([
@@ -242,17 +275,20 @@ final class bnum_pj extends bnum_plugin
         $message = new rcube_message($uid, $mbox);
 
         if (empty($message->headers)) {
+            mel_logs::gi()->log(\MelLogs\LogLevel::Error, "Détachement impossible : message introuvable (uid=$uid)");
             $this->sendEncodedExit(['success' => false, 'error' => $this->gettext('detach_error')]);
         }
 
         $state = $this->compute_detach_state($message);
 
         if (!$state['allowed']) {
+            mel_logs::gi()->log(\MelLogs\LogLevel::Warn, "Détachement refusé (uid=$uid) : " . $state['reason']);
             $this->sendEncodedExit(['success' => false, 'error' => $this->gettext('detach_reason_' . $state['reason'])]);
         }
 
-        $folder = (string) $this->get_config('bnum_pj_nc_folder_received', 'Pièces jointes reçues');
+        $folder = $this->resolve_destination_folder(self::PREF_LAST_FOLDER_RECEIVED, 'bnum_pj_nc_folder_received', self::DEFAULT_FOLDER_RECEIVED);
         $stored_paths = [];
+        $step = 'enregistrement des pièces jointes';
 
         try {
             $mime_ids = array_map(fn($attachment) => (string) $attachment->mime_id, $this->get_detachable_attachments($message));
@@ -263,18 +299,43 @@ final class bnum_pj extends bnum_plugin
                 throw new RuntimeException('Enregistrement Nextcloud incomplet : ' . implode(' | ', $result['errors']));
             }
 
-            $links = $this->build_internal_links($result['saved']);
-            $new_uid = (new BnumPjDetacher($this->rc()))->detach($message, $mbox, $links);
+            $step = 'construction des liens internes';
+            $sizes = [];
+            foreach ($this->get_detachable_attachments($message) as $attachment) {
+                $sizes[(string) $attachment->mime_id] = (int) $attachment->size;
+            }
+
+            $links = $this->build_internal_links($result['saved'], $sizes);
+
+            $step = 'réécriture du message';
+            $detacher = new BnumPjDetacher($this->rc());
+            $new_uid = $detacher->detach($message, $mbox, $links);
 
             if ($new_uid === false) {
                 throw new RuntimeException('Réenregistrement du message impossible');
             }
+
+            // L'original n'est supprimé qu'après relecture du message réécrit : sans les liens,
+            // les pièces jointes seraient perdues pour l'utilisateur.
+            $step = 'vérification du message réécrit';
+            $check = $detacher->verify($new_uid, $mbox, $links);
+
+            if (!$check['ok']) {
+                $detacher->discard($new_uid, $mbox);
+                throw new RuntimeException('Le message réécrit ne contient pas les liens (' . $check['details'] . ')');
+            }
+
+            $step = "suppression de l'original";
+            $detacher->remove_original($uid, $mbox);
         } catch (Throwable $e) {
-            mel_logs::gi()->log(\MelLogs\LogLevel::Error, "[bnum_pj] Détachement impossible (uid=$uid) : " . $e->getMessage());
+            $this->capture_exception($e, "Détachement impossible (uid=$uid, étape : $step)");
             $this->nextcloud()->delete_files($stored_paths);
 
             $this->sendEncodedExit(['success' => false, 'error' => $this->gettext('detach_error')]);
         }
+
+        mel_logs::gi()->log(\MelLogs\LogLevel::Info, count($links) . " pièce(s) jointe(s) détachée(s) vers Nextcloud (uid=$uid, dossier : $folder)");
+        $this->remember_folder(self::PREF_LAST_FOLDER_RECEIVED, $folder);
 
         $this->sendEncodedExit([
             'success' => true,
@@ -286,6 +347,102 @@ final class bnum_pj extends bnum_plugin
     }
 
     // ------------------------------------------------------------------
+    // Journalisation
+    // ------------------------------------------------------------------
+
+    /**
+     * Journalise une exception avec son contexte et la transmet à la capture d'erreurs (GlitchTip).
+     *
+     * Le log local porte le contexte (uid, étape…) ; la capture transmet l'exception complète
+     * (classe, fichier, ligne, trace), que le seul message ne donne pas.
+     *
+     * @param Throwable $e       Exception à journaliser
+     * @param string    $context Contexte de l'échec
+     *
+     * @return void
+     */
+    private function capture_exception(Throwable $e, string $context): void
+    {
+        mel_logs::gi()->log(\MelLogs\LogLevel::Error, $context . ' : ' . $e->getMessage());
+        mel_logs::capture($e);
+    }
+
+    // ------------------------------------------------------------------
+    // Dossier de destination
+    // ------------------------------------------------------------------
+
+    /**
+     * Dossier proposé par défaut : le dernier utilisé (préférence), sinon celui de la configuration.
+     *
+     * @param string $pref_key       Clé de préférence du dernier dossier utilisé
+     * @param string $config_key     Clé de configuration du dossier par défaut
+     * @param string $fallback_value Valeur si rien n'est configuré
+     *
+     * @return string Dossier relatif à la racine du drive
+     */
+    private function get_default_folder(string $pref_key, string $config_key, string $fallback_value): string
+    {
+        $last = $this->normalize_folder((string) $this->rc()->config->get($pref_key, ''));
+
+        return $last !== '' ? $last : (string) $this->get_config($config_key, $fallback_value);
+    }
+
+    /**
+     * Dossier de destination demandé par l'interface (`_dest`), à défaut le dossier par défaut.
+     *
+     * @param string $pref_key       Clé de préférence du dernier dossier utilisé
+     * @param string $config_key     Clé de configuration du dossier par défaut
+     * @param string $fallback_value Valeur si rien n'est configuré
+     *
+     * @return string Dossier relatif à la racine du drive
+     */
+    private function resolve_destination_folder(string $pref_key, string $config_key, string $fallback_value): string
+    {
+        $requested = $this->normalize_folder((string) $this->get_input_post('_dest'));
+
+        $folder = $requested !== '' ? $requested : $this->get_default_folder($pref_key, $config_key, $fallback_value);
+
+        return $folder;
+    }
+
+    /**
+     * Nettoie un dossier venant du client : retire le libellé racine de roundrive, les « / » de tête
+     * et refuse toute remontée de répertoire (« .. »).
+     *
+     * @param string $folder Dossier brut
+     *
+     * @return string Dossier propre, vide si invalide
+     */
+    private function normalize_folder(string $folder): string
+    {
+        $root_label = $this->rc()->gettext('roundrive.files');
+
+        if ($root_label !== '' && !str_starts_with($root_label, '[')) {
+            $folder = str_replace($root_label, '/', $folder);
+        }
+
+        $segments = array_values(array_filter(explode('/', $folder), static fn(string $segment): bool => $segment !== '' && $segment !== '.'));
+
+        return in_array('..', $segments, true) ? '' : implode('/', $segments);
+    }
+
+    /**
+     * Mémorise le dossier utilisé pour le proposer la prochaine fois (préférence utilisateur Roundcube).
+     *
+     * @param string $pref_key Clé de préférence
+     * @param string $folder   Dossier utilisé avec succès
+     *
+     * @return void
+     */
+    #[ExtraLog()]
+    private function remember_folder(string $pref_key, string $folder): void
+    {
+        if (!$this->rc()->user->save_prefs([$pref_key => $folder])) {
+            mel_logs::gi()->log(\MelLogs\LogLevel::Warn, "Dernier dossier non mémorisé ($pref_key)");
+        }
+    }
+
+    // ------------------------------------------------------------------
     // Logique interne
     // ------------------------------------------------------------------
 
@@ -293,12 +450,13 @@ final class bnum_pj extends bnum_plugin
      * Construit les liens internes vers les fichiers enregistrés dans Nextcloud.
      *
      * @param array<string, string> $saved Chemins Nextcloud indexés par identifiant MIME
+     * @param array<string, int>    $sizes Tailles (octets) indexées par identifiant MIME
      *
-     * @return array<string, array{name: string, url: string}> Liens indexés par identifiant MIME
+     * @return array<string, array{name: string, url: string, size?: int}> Liens indexés par identifiant MIME
      *
      * @throws RuntimeException Si le lien interne d'un fichier est introuvable
      */
-    private function build_internal_links(array $saved): array
+    private function build_internal_links(array $saved, array $sizes = []): array
     {
         $links = [];
 
@@ -310,6 +468,10 @@ final class bnum_pj extends bnum_plugin
             }
 
             $links[(string) $mime_id] = ['name' => basename($path), 'url' => $url];
+
+            if (isset($sizes[(string) $mime_id])) {
+                $links[(string) $mime_id]['size'] = $sizes[(string) $mime_id];
+            }
         }
 
         return $links;
@@ -442,10 +604,11 @@ final class bnum_pj extends bnum_plugin
      *
      * @return void
      */
+    #[ExtraLog()]
     private function log_if_nothing_usable(): void
     {
         if (!$this->nextcloud()->is_configured() && !$this->is_france_transfert_loaded()) {
-            mel_logs::gi()->log(\MelLogs\LogLevel::Error, '[bnum_pj] Ni Nextcloud ni France Transfert ne sont disponibles : le plugin est inactif');
+            mel_logs::gi()->log(\MelLogs\LogLevel::Error, 'Ni Nextcloud ni France Transfert ne sont disponibles : le plugin bnum_pj est inactif');
         }
     }
 

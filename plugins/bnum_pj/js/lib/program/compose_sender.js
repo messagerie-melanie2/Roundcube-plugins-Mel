@@ -5,6 +5,7 @@ import {
 import { BnumConnector } from '../../../../mel_metapage/js/lib/helpers/bnum_connections/bnum_connections.js';
 import { MelObject } from '../../../../mel_metapage/js/lib/mel_object.js';
 import BNUM_PJ_CONNECTORS from '../connectors.js';
+import { choose_folder } from '../folder_chooser.js';
 
 /**
  * Services d'envoi possibles (miroir de BnumPjPolicy côté PHP).
@@ -17,6 +18,13 @@ const SERVICE = Object.freeze({
   FRANCE_TRANSFERT: 'francetransfert',
   UNMANAGED: 'unmanaged',
 });
+
+/** Boutons « Envoyer » de la rédaction (barre d'outils, et bas du formulaire sous mel_elastic). */
+const SEND_BUTTON_SELECTOR =
+  '#toolbar-menu .send, #compose-toolbar .send, .formbuttons .send';
+
+/** Délai (ms) laissé à l'utilisateur pour lire le message avant l'envoi natif. */
+const SEND_DELAY = 1500;
 
 /**
  * Intercepte le bouton « Envoyer » de la rédaction pour convertir les pièces
@@ -42,31 +50,31 @@ export class ComposeSender {
   }
 
   /**
-   * Remplace le comportement natif du bouton « Envoyer ».
+   * Remplace le comportement natif des boutons « Envoyer ».
+   *
+   * Interception par délégation, en phase de capture sur le document : les boutons sont
+   * créés après le chargement de ce module (la skin elastic construit `#toolbar-menu` au
+   * démarrage), et la rédaction en compte deux (barre d'outils et bas du formulaire).
+   * Le clic est arrêté avant le `onclick` natif et les gestionnaires jQuery éventuels.
    *
    * @returns {void}
    */
   #_interceptSendButton() {
-    const button = document.querySelector('#toolbar-menu a.send');
+    document.addEventListener(
+      'click',
+      (event) => {
+        const button = event.target.closest?.(SEND_BUTTON_SELECTOR);
 
-    if (!button) return;
+        if (!button || button.classList.contains('disabled')) return;
 
-    this.#_sendButton = button;
+        event.preventDefault();
+        event.stopImmediatePropagation();
 
-    // Retire le onclick natif, maintenant et à l'initialisation de rcmail
-    // (qui peut se terminer après le chargement de ce module).
-    const release_native_send = () => {
-      button.removeAttribute('onclick');
-      button.onclick = null;
-    };
-
-    release_native_send();
-    this.#_helper.listen('init', release_native_send);
-
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      this.#_onSendClick(event);
-    });
+        this.#_sendButton = button;
+        this.#_onSendClick(event);
+      },
+      true,
+    );
   }
 
   /**
@@ -93,7 +101,13 @@ export class ComposeSender {
 
       await this.#_dispatch(response.datas.service, event);
     } catch (error) {
+      // Jamais d'envoi silencieux : l'utilisateur est prévenu que la gestion des pièces jointes a échoué.
       console.error('###[bnum_pj] envoi', error);
+      BnumMessage.StopBusyLoading();
+      BnumMessage.DisplayMessage(
+        this.#_helper.getLocalization('test_failed', { plugin: 'bnum_pj' }),
+        eMessageType.Error,
+      );
       this.#_sendNormally(event);
     } finally {
       BnumMessage.StopBusyLoading();
@@ -141,8 +155,20 @@ export class ComposeSender {
    * @returns {Promise<void>}
    */
   async #_sendWithNextcloud(event) {
+    // Le message de chargement ne doit pas rester affiché pendant le choix
+    BnumMessage.StopBusyLoading();
+
+    const dest = await choose_folder(
+      this.#_helper.get_env('bnum_pj_default_folder'),
+    );
+
+    BnumMessage.SetBusyLoading();
+
+    // Annulation : retour à la rédaction, rien n'est envoyé ni modifié
+    if (dest === null) return;
+
     const response = await BnumConnector.connect(BNUM_PJ_CONNECTORS.share, {
-      params: { _id: this.#_helper.get_env('compose_id') },
+      params: { _id: this.#_helper.get_env('compose_id'), _dest: dest },
     });
 
     // Une erreur de transport est traitée comme un échec Nextcloud (repli)
@@ -164,6 +190,8 @@ export class ComposeSender {
       this.#_helper.rcmail().remove_from_attachment_list('rcmfile' + link.id);
     }
 
+    // Le message de chargement occupe la même zone : on le retire avant d'afficher le nôtre.
+    BnumMessage.StopBusyLoading();
     BnumMessage.DisplayMessage(
       this.#_helper.getLocalization('nc_used', {
         plugin: 'bnum_pj',
@@ -171,6 +199,9 @@ export class ComposeSender {
       }),
       eMessageType.Confirmation,
     );
+
+    // Le circuit d'envoi natif remplace les messages affichés : on laisse le temps de lire.
+    await new Promise((resolve) => setTimeout(resolve, SEND_DELAY));
 
     this.#_sendNormally(event);
   }
@@ -206,6 +237,12 @@ export class ComposeSender {
    * @returns {void}
    */
   #_delegateToFranceTransfert() {
+    if (typeof window.francetransfert_test_and_send !== 'function') {
+      throw new Error(
+        'francetransfert_test_and_send() indisponible : le script de mel_france_transfert n\'est pas chargé (cache navigateur ?)',
+      );
+    }
+
     window.francetransfert_test_and_send();
   }
 
@@ -222,7 +259,7 @@ export class ComposeSender {
   }
 
   /**
-   * Ajoute au corps du message le bloc de liens Nextcloud.
+   * Ajoute le bloc de liens Nextcloud au début du corps du message (avant le texte, la citation et la signature).
    *
    * @param {Array<{name: string, size: number, url: string}>} links - Liens de partage
    * @param {string} expiration - Date d'expiration affichée
@@ -239,20 +276,20 @@ export class ComposeSender {
       const items = links
         .map(
           (link) =>
-            `<li><a href="${escape_html(link.url)}">${escape_html(link.name)}</a> (${format_size(link.size)})</li>`,
+            `<li style="margin:4px 0"><a href="${escape_html(link.url)}">${escape_html(link.name)}</a> <span style="color:#505050">(${format_size(link.size)})</span></li>`,
         )
         .join('');
 
       editor.set_content(
-        `${editor.get_content({ refresh: false, format: 'html' })}<hr><p>${escape_html(intro)}</p><ul>${items}</ul>`,
+        `<div style="border:1px solid #c5ccd3;border-radius:6px;background:#f5f7f9;padding:12px 16px;margin:0 0 16px 0"><p style="margin:0 0 8px 0"><strong>${escape_html(intro)}</strong></p><ul style="margin:0;padding-left:20px">${items}</ul></div><p></p>${editor.get_content({ refresh: false, format: 'html' })}`,
       );
     } else {
       const lines = links
-        .map((link) => `${link.name} (${format_size(link.size)}) : ${link.url}`)
+        .map((link) => `- ${link.name} (${format_size(link.size)}) : ${link.url}`)
         .join('\n');
 
       editor.set_content(
-        `${editor.get_content({ refresh: false, format: 'text' })}\n\n-- \n${intro}\n${lines}\n`,
+        `${intro}\n${lines}\n\n----------\n\n${editor.get_content({ refresh: false, format: 'text' })}`,
       );
     }
   }

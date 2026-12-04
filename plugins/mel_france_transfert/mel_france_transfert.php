@@ -208,8 +208,26 @@ class mel_france_transfert extends rcube_plugin {
 
   /**
    * Gestion des brouillons
+   *
+   * Refuse l'enregistrement d'un message dépassant 4/3 du seuil de pièces jointes.
+   * Un autre plugin peut exempter une sauvegarde qu'il pilote (ex. bnum_pj qui réécrit
+   * un message en y remplaçant les pièces jointes par des liens) via le hook
+   * `france_transfert_save_message` : `check_size` à false désactive le contrôle.
+   *
+   * @param array $args Arguments du hook save_message
+   *
+   * @return array Arguments (abort/return modifiés si le message est trop gros)
    */
   public function save_message($args) {
+    $options = $this->rc->plugins->exec_hook('france_transfert_save_message', array(
+      'folder' => $args['folder'],
+      'check_size' => true
+    ));
+
+    if (!$options['check_size']) {
+      return $args;
+    }
+
     $max_message_size = intval(4/3*intval($this->rc->config->get('max_attachments_size', 5000000)));
 
     if ($args['is_file']) {

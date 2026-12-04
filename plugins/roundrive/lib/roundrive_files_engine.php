@@ -162,7 +162,8 @@ class roundrive_files_engine
                 '{DAV:}quota-used-bytes'
             ), 0);
         } catch (Exception $e) {
-            mel_logs::gi()->log(\MelLogs\LogLevel::Warn, '[roundrive] get_quota() impossible : ' . $e->getMessage());
+            mel_logs::gi()->log(\MelLogs\LogLevel::Warn, 'get_quota() impossible : ' . $e->getMessage());
+            mel_logs::capture($e);
             return array('available' => null, 'used' => null);
         }
 

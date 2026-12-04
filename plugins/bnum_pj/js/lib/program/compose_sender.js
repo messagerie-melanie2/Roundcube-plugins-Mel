@@ -5,6 +5,7 @@ import {
 import { BnumConnector } from '../../../../mel_metapage/js/lib/helpers/bnum_connections/bnum_connections.js';
 import { MelObject } from '../../../../mel_metapage/js/lib/mel_object.js';
 import BNUM_PJ_CONNECTORS from '../connectors.js';
+import { escape_html } from '../escape_html.js';
 import { choose_folder } from '../folder_chooser.js';
 
 /**
@@ -293,18 +294,6 @@ export class ComposeSender {
       );
     }
   }
-}
-
-/**
- * Échappe une chaîne pour l'insérer dans du HTML.
- *
- * @param {string} text - Texte brut
- * @returns {string} Texte échappé
- */
-function escape_html(text) {
-  const element = document.createElement('div');
-  element.textContent = text;
-  return element.innerHTML.replaceAll('"', '&quot;');
 }
 
 /**

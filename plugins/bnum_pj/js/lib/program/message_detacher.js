@@ -5,6 +5,7 @@ import {
 import { BnumConnector } from '../../../../mel_metapage/js/lib/helpers/bnum_connections/bnum_connections.js';
 import { MelObject } from '../../../../mel_metapage/js/lib/mel_object.js';
 import BNUM_PJ_CONNECTORS from '../connectors.js';
+import { escape_html } from '../escape_html.js';
 import { choose_folder } from '../folder_chooser.js';
 
 /** Identifiant du texte qui explique pourquoi le bouton est inactif. */
@@ -179,7 +180,8 @@ export class MessageDetacher {
     BnumMessage.DisplayMessage(
       this.#_helper.getLocalization('detach_success', {
         plugin: 'bnum_pj',
-        variables: { folder: result.folder },
+        // display_message() interprète le HTML et le nom du dossier n'est pas un libellé de confiance
+        variables: { folder: escape_html(result.folder) },
       }),
       eMessageType.Confirmation,
     );

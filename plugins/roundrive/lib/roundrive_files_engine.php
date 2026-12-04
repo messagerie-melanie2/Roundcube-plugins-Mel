@@ -197,9 +197,13 @@ class roundrive_files_engine
      */
     public function upload_file(string $folder, string $filename, string $local_path, bool $overwrite = false): string
     {
+        if (in_array('..', explode('/', str_replace('\\', '/', $folder)), true)) {
+            throw new RuntimeException('Dossier de destination invalide');
+        }
+
         $this->ensure_folder($folder);
 
-        $filename = str_replace(array('/', '\\'), '_', $filename);
+        $filename = $this->sanitize_filename($filename);
         $path = $overwrite ? $this->join_path($folder, $filename) : $this->get_unique_path($folder, $filename);
         $stream = fopen($local_path, 'rb');
 
@@ -246,7 +250,15 @@ class roundrive_files_engine
         $data = json_decode((string) ($response['body'] ?? ''), true);
         $url = $data['ocs']['data']['url'] ?? null;
 
-        if (($response['statusCode'] ?? 500) >= 400 || !is_string($url) || $url === '') {
+        // L'URL est insérée dans un message envoyé aux destinataires : on n'accepte que http(s)
+        if (is_string($url) && $url !== '' && preg_match('#^https?://#i', $url) !== 1) {
+            mel_logs::suspect(
+                \MelLogs\LogLevel::Warn,
+                'URL de partage refusée, schéma non autorisé : ' . (string) parse_url($url, PHP_URL_SCHEME) . ' (HTTP ' . ($response['statusCode'] ?? '?') . ')'
+            );
+        }
+
+        if (($response['statusCode'] ?? 500) >= 400 || !is_string($url) || preg_match('#^https?://#i', $url) !== 1) {
             throw new RuntimeException('Création du lien de partage refusée (HTTP ' . ($response['statusCode'] ?? '?') . ')');
         }
 
@@ -287,6 +299,55 @@ class roundrive_files_engine
         } catch (Exception) {
             return false;
         }
+    }
+
+    /**
+     * Nettoie un nom de fichier venant d'un tiers (ex. nom d'une pièce jointe d'un message reçu).
+     *
+     * Retire les séparateurs de chemin et les caractères de contrôle, remplace les noms « . » et
+     * « .. » (qui désigneraient un dossier) et limite la longueur en conservant l'extension.
+     *
+     * @param string $filename Nom brut
+     *
+     * @return string Nom utilisable dans le drive, jamais vide
+     */
+    private function sanitize_filename(string $filename): string
+    {
+        $raw = $filename;
+        $reasons = array();
+
+        $filename = str_replace(array('/', '\\'), '_', $filename);
+        if ($filename !== $raw) {
+            $reasons[] = 'path_separator';
+        }
+
+        $without_control = (string) preg_replace('/[\x00-\x1F\x7F]/', '', $filename);
+        if ($without_control !== $filename) {
+            $reasons[] = 'control_chars';
+        }
+
+        $filename = trim($without_control);
+
+        if ($filename === '' || $filename === '.' || $filename === '..') {
+            $reasons[] = 'dot_or_empty_name';
+            $filename = 'fichier';
+        }
+        elseif (mb_strlen($filename) > 200) {
+            $reasons[] = 'too_long';
+            $info = pathinfo($filename);
+            $extension = isset($info['extension']) ? '.' . mb_substr($info['extension'], 0, 20) : '';
+            $filename = mb_substr($info['filename'], 0, 200 - mb_strlen($extension)) . $extension;
+        }
+
+        // Le nom vient d'un tiers (expéditeur d'un mail, fichier envoyé) : un nom piégé est à surveiller
+        if ($reasons) {
+            mel_logs::suspect(
+                \MelLogs\LogLevel::Warn,
+                'Nom de fichier assaini avant envoi vers le drive : ' . implode(', ', $reasons) . ' (longueur ' . strlen($raw) . ', valeur ' . json_encode(mb_substr($raw, 0, 100)) . ')'
+            );
+        }
+
+        return $filename;
     }
 
     /**

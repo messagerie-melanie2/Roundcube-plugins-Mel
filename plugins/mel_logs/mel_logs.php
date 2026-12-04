@@ -569,6 +569,29 @@ class mel_logs extends rcube_plugin
 		self::get_instance()->log($level, $message, $data);
 	}
 
+	/**
+	 * Log relayé aux autres systèmes (ex. GlitchTip) avec l'IP et l'identifiant de l'utilisateur en contexte.
+	 *
+	 * Pour les événements anormaux ou à valeur de sécurité, sans avoir à poser l'attribut
+	 * {@see \MelLogs\ExtraLog} sur la méthode appelante. L'IP et l'uid ne vont que dans le contexte
+	 * transmis : le fichier de log les écrit déjà lui-même, le message n'est donc pas alourdi.
+	 * Le log est aussi écrit localement (`onlyExtraLog` à faux).
+	 *
+	 * @param LogLevel $level Niveau de log
+	 * @param string $message Message à journaliser
+	 * @param array<string, mixed> $context Détails additionnels (ex. dossier, raison du refus)
+	 * @param int $offset Frames supplémentaires à sauter pour retrouver l'appelant (si l'appel est encapsulé)
+	 */
+	public static function suspect(LogLevel $level, string $message, array $context = [], int $offset = 0): void {
+		$uid = (string) driver_mel::gi()?->user()?->uid ?? rcmail::get_instance()->get_user_name();
+		$ip = rcube_utils::remote_addr();
+
+		$log = self::get_instance();
+
+		$log->log($level, $message);
+		$log->log_extra($level, "$uid<$ip> : $message", onlyExtra:true);
+	}
+
 	public function captureError(\Throwable $th, $writeLogs = false): void {
 		$this->_execHook('log_capture_error', ['error' => $th]);
 

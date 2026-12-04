@@ -2175,8 +2175,9 @@ function rcube_calendar_ui(settings) {
           '" class="boxtitle date' +
           format_date(curdate, 'DDMMYYYY') +
           '">' +
+          '<span style="position: sticky; left: 0; display: inline-block; padding: 0 .5rem;">' +
           Q(datestr) +
-          '</th>';
+          '</span></th>';
         lastdate = datestr;
       }
 

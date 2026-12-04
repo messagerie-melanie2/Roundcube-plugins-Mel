@@ -104,7 +104,20 @@ window.rcmail &&
       else if (rcmail.env.action == 'show' || rcmail.env.action == 'preview') {
         var attachment_list = $('#attachment-list');
 
-        if ($('li', attachment_list).length) {
+        // Commande appelée par le menu « Actions » du bloc des pièces jointes (skin mel_elastic)
+        rcmail.register_command(
+          'plugin.roundrive.saveall',
+          function () {
+            roundrive_directory_selector_dialog();
+          },
+          true
+        );
+
+        // Sous mel_elastic, l'action est proposée dans le menu « Actions » : pas de lien dédié
+        if (
+          $('li', attachment_list).length &&
+          !attachment_list.closest('.bnum-attachments').length
+        ) {
           var link = $('<a href="#" class="button filesaveall">')
             .text(rcmail.gettext('roundrive.saveall'))
             .click(function () {

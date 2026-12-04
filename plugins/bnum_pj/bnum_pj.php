@@ -39,6 +39,10 @@ final class bnum_pj extends bnum_plugin
     private const DEFAULT_SHARE_DAYS = 30;
     private const DEFAULT_FOLDER_SEND = 'Pièces jointes envoyées';
     private const DEFAULT_FOLDER_RECEIVED = 'Pièces jointes reçues';
+    private const SESSION_FAILURES = 'bnum_pj_failures';
+    private const FAILURE_ALERT_THRESHOLD = 3;
+    private const MAX_FOLDER_LENGTH = 255;
+    private const MAX_FOLDER_DEPTH = 10;
     private const PREF_LAST_FOLDER_SEND = 'bnum_pj_last_folder_send';
     private const PREF_LAST_FOLDER_RECEIVED = 'bnum_pj_last_folder_received';
 
@@ -242,6 +246,7 @@ final class bnum_pj extends bnum_plugin
         }
 
         mel_logs::gi()->log(\MelLogs\LogLevel::Info, count($links) . " pièce(s) jointe(s) partagée(s) par lien Nextcloud (dossier : $folder)");
+        $this->reset_failures();
         $this->remember_folder(self::PREF_LAST_FOLDER_SEND, $folder);
         $this->remove_compose_attachments($compose_id, array_column($links, 'id'));
 
@@ -282,7 +287,8 @@ final class bnum_pj extends bnum_plugin
         $state = $this->compute_detach_state($message);
 
         if (!$state['allowed']) {
-            mel_logs::gi()->log(\MelLogs\LogLevel::Warn, "Détachement refusé (uid=$uid) : " . $state['reason']);
+            // L'interface ne propose pas l'action dans ces cas : un appel direct est à surveiller
+            mel_logs::suspect(\MelLogs\LogLevel::Warn, "Détachement refusé côté serveur : {$state['reason']} (message uid=$uid, mbox=$mbox)");
             $this->sendEncodedExit(['success' => false, 'error' => $this->gettext('detach_reason_' . $state['reason'])]);
         }
 
@@ -335,6 +341,7 @@ final class bnum_pj extends bnum_plugin
         }
 
         mel_logs::gi()->log(\MelLogs\LogLevel::Info, count($links) . " pièce(s) jointe(s) détachée(s) vers Nextcloud (uid=$uid, dossier : $folder)");
+        $this->reset_failures();
         $this->remember_folder(self::PREF_LAST_FOLDER_RECEIVED, $folder);
 
         $this->sendEncodedExit([
@@ -351,6 +358,36 @@ final class bnum_pj extends bnum_plugin
     // ------------------------------------------------------------------
 
     /**
+     * Compte les échecs de la session et alerte (GlitchTip) quand ils se répètent.
+     *
+     * Plusieurs échecs d'affilée peuvent signaler un abus ou une panne Nextcloud. L'alerte n'est
+     * émise qu'une fois, au seuil. Le compteur est remis à zéro par {@see reset_failures()}.
+     *
+     * @param string $context Contexte du dernier échec
+     *
+     * @return void
+     */
+    private function register_failure(string $context): void
+    {
+        $count = ((int) ($_SESSION[self::SESSION_FAILURES] ?? 0)) + 1;
+        $_SESSION[self::SESSION_FAILURES] = $count;
+
+        if ($count === self::FAILURE_ALERT_THRESHOLD) {
+            mel_logs::suspect(\MelLogs\LogLevel::Warn, "Échecs répétés du plugin ($count à la suite), dernier échec : $context");
+        }
+    }
+
+    /**
+     * Remet à zéro le compteur d'échecs (après une opération réussie).
+     *
+     * @return void
+     */
+    private function reset_failures(): void
+    {
+        unset($_SESSION[self::SESSION_FAILURES]);
+    }
+
+    /**
      * Journalise une exception avec son contexte et la transmet à la capture d'erreurs (GlitchTip).
      *
      * Le log local porte le contexte (uid, étape…) ; la capture transmet l'exception complète
@@ -365,6 +402,7 @@ final class bnum_pj extends bnum_plugin
     {
         mel_logs::gi()->log(\MelLogs\LogLevel::Error, $context . ' : ' . $e->getMessage());
         mel_logs::capture($e);
+        $this->register_failure($context);
     }
 
     // ------------------------------------------------------------------
@@ -382,7 +420,7 @@ final class bnum_pj extends bnum_plugin
      */
     private function get_default_folder(string $pref_key, string $config_key, string $fallback_value): string
     {
-        $last = $this->normalize_folder((string) $this->rc()->config->get($pref_key, ''));
+        $last = $this->normalize_folder((string) $this->rc()->config->get($pref_key, ''), false);
 
         return $last !== '' ? $last : (string) $this->get_config($config_key, $fallback_value);
     }
@@ -410,11 +448,13 @@ final class bnum_pj extends bnum_plugin
      * et refuse toute remontée de répertoire (« .. »).
      *
      * @param string $folder Dossier brut
+     * @param bool   $report Journalise (GlitchTip) un dossier refusé : à désactiver pour une valeur déjà mémorisée
      *
      * @return string Dossier propre, vide si invalide
      */
-    private function normalize_folder(string $folder): string
+    private function normalize_folder(string $folder, bool $report = true): string
     {
+        $raw = $folder;
         $root_label = $this->rc()->gettext('roundrive.files');
 
         if ($root_label !== '' && !str_starts_with($root_label, '[')) {
@@ -422,8 +462,29 @@ final class bnum_pj extends bnum_plugin
         }
 
         $segments = array_values(array_filter(explode('/', $folder), static fn(string $segment): bool => $segment !== '' && $segment !== '.'));
+        $normalized = implode('/', $segments);
 
-        return in_array('..', $segments, true) ? '' : implode('/', $segments);
+        // Borne la taille : la valeur est mémorisée dans les préférences utilisateur
+        $reason = match (true) {
+            in_array('..', $segments, true) => 'parent_directory',
+            strlen($normalized) > self::MAX_FOLDER_LENGTH => 'too_long',
+            count($segments) > self::MAX_FOLDER_DEPTH => 'too_deep',
+            default => null
+        };
+
+        if ($reason === null) {
+            return $normalized;
+        }
+
+        // Un client normal ne peut pas produire ces valeurs : la requête a été forgée
+        if ($report) {
+            mel_logs::suspect(
+                \MelLogs\LogLevel::Warn,
+                "Dossier de destination refusé : $reason (longueur " . strlen($raw) . ', valeur ' . json_encode(mb_substr($raw, 0, 100)) . ')'
+            );
+        }
+
+        return '';
     }
 
     /**

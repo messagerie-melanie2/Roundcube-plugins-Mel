@@ -69,11 +69,15 @@ class mel_attachments_renderer
 
         $count = count($items['ids']);
 
-        return html::tag('section', ['class' => 'bnum-attachments', 'aria-labelledby' => 'bnum-attachments-title'],
+        $collapsible = $count > self::VISIBLE_COUNT;
+
+        return html::tag('section', [
+                'class' => 'bnum-attachments' . ($collapsible ? ' bnum-attachments--collapsible' : ''),
+                'aria-labelledby' => 'bnum-attachments-title',
+            ],
             $this->render_header($count, $this->total_size_label($items))
-            . html::div('bnum-attachments__body',
-                $list[1] . $items['html'] . '</ul>' . $list[3] . $this->render_more_button($count)
-            )
+            . html::div('bnum-attachments__body', $list[1] . $items['html'] . '</ul>' . $list[3])
+            . $this->render_more_button($count)
         );
     }
 
@@ -168,18 +172,25 @@ class mel_attachments_renderer
             return '';
         }
 
-        $label_more = $this->rc->gettext(['name' => 'mel_elastic.attachments_show_more', 'vars' => ['n' => $count - self::VISIBLE_COUNT]]);
+        $vars = ['n' => $count - self::VISIBLE_COUNT];
+        $label_more = $this->rc->gettext(['name' => 'mel_elastic.attachments_show_more', 'vars' => $vars]);
 
-        return html::tag('bnum-tertiary-button', [
+        // Pastille centrée sur le trait du bas. Le nom accessible contient le texte visible (RGAA)
+        // et reste fourni quand le bouton n'affiche plus que son icône (état déplié).
+        return html::tag('bnum-secondary-button', [
             'class' => 'bnum-attachments__more',
             'hidden' => true,
+            'rounded' => 'rounded',
             'data-icon' => 'keyboard_arrow_down',
-            'data-icon-pos' => 'left',
+            'data-icon-pos' => 'right',
             'aria-expanded' => 'false',
             'aria-controls' => 'attachment-list',
+            'aria-label' => $this->rc->gettext(['name' => 'mel_elastic.attachments_show_more_title', 'vars' => $vars]),
             'data-visible' => self::VISIBLE_COUNT,
             'data-label-more' => $label_more,
-            'data-label-less' => $this->rc->gettext('mel_elastic.attachments_show_less'),
+            'data-label-less' => '',
+            'data-aria-more' => $this->rc->gettext(['name' => 'mel_elastic.attachments_show_more_title', 'vars' => $vars]),
+            'data-aria-less' => $this->rc->gettext('mel_elastic.attachments_show_less_title'),
         ], rcube::Q($label_more));
     }
 
@@ -191,17 +202,15 @@ class mel_attachments_renderer
      */
     private function render_header(int $count, string $size): string
     {
-        $count_label = $this->rc->gettext(['name' => 'mel_elastic.attachments_count', 'vars' => ['n' => $count]]);
-        // Écrit à la main : html::tag() auto-fermerait un élément vide (`<bnum-badge />`), invalide en HTML.
-        $badge = '<bnum-badge' . html::attrib_string([
-            'data-variation' => 'secondary',
-            'data-value' => $count_label . ($size !== '' ? ' · ' . $size : ''),
-        ]) . '></bnum-badge>';
+        $count_label = $this->rc->gettext($count === 1
+            ? 'mel_elastic.attachments_count_one'
+            : ['name' => 'mel_elastic.attachments_count', 'vars' => ['n' => $count]]);
 
         return html::div('bnum-attachments__header',
-            html::tag('h2', ['id' => 'bnum-attachments-title', 'class' => 'bnum-attachments__title'],
-                rcube::Q($this->rc->gettext('attachments'))
-            ) . $badge . $this->render_actions_menu($count)
+            '<bnum-icon aria-hidden="true">attach_file</bnum-icon>'
+            . html::tag('h2', ['id' => 'bnum-attachments-title', 'class' => 'bnum-attachments__title'], rcube::Q($count_label))
+            . ($size !== '' ? html::span('bnum-attachments__total', '· ' . rcube::Q($size)) : '')
+            . $this->render_actions_menu($count)
         );
     }
 

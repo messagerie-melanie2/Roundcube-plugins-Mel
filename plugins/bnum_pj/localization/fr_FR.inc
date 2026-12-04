@@ -10,6 +10,7 @@ $labels['nc_used'] = 'Les pièces jointes ont été converties en liens de stock
 $labels['nc_links_intro'] = 'Pièces jointes (liens de stockage en lecture seule, valables jusqu\'au $date) :';
 $labels['nc_fallback'] = 'Le stockage n\'a pas pu être utilisé : le service France Transfert prend le relais.';
 $labels['nc_failed_no_fallback'] = 'Le stockage n\'a pas pu être utilisé et aucun autre service n\'est disponible : le message est envoyé avec ses pièces jointes.';
+$labels['test_failed'] = 'La gestion des pièces jointes volumineuses a échoué : le message est envoyé avec ses pièces jointes.';
 $labels['unmanaged'] = 'Les pièces jointes dépassent le seuil mais aucun service de liens n\'est disponible : le message est envoyé avec ses pièces jointes.';
 
 // --- Lecture : sauvegarde dans stockage et détachement ---------------------

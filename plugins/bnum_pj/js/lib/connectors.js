@@ -23,23 +23,25 @@ const BNUM_PJ_CONNECTORS = {
   }),
   /**
    * Envoie les pièces jointes dans Nextcloud et récupère les liens de partage.
-   * @type {Connector<{_id: string}, {success: boolean, ft_available?: boolean, links?: Array<{id: string, name: string, size: number, url: string}>, expiration?: string}>}
+   * @type {Connector<{_id: string, _dest: string}, {success: boolean, ft_available?: boolean, links?: Array<{id: string, name: string, size: number, url: string}>, expiration?: string}>}
    */
   share: Connector.Create('mail', 'plugin.bnum_pj_share', {
     type: Connector.enums.type.post,
     needed: {
       _id: EMPTY_STRING,
+      _dest: EMPTY_STRING,
     },
   }),
   /**
    * Enregistre les pièces jointes d'un message dans Nextcloud puis les détache.
-   * @type {Connector<{_uid: number|string, _mbox: string}, {success: boolean, error?: string, new_uid?: number, mbox?: string, count?: number, folder?: string}>}
+   * @type {Connector<{_uid: number|string, _mbox: string, _dest: string}, {success: boolean, error?: string, new_uid?: number, mbox?: string, count?: number, folder?: string}>}
    */
   save_attachments: Connector.Create('mail', 'plugin.bnum_pj_save_attachments', {
     type: Connector.enums.type.post,
     needed: {
       _uid: EMPTY_STRING,
       _mbox: EMPTY_STRING,
+      _dest: EMPTY_STRING,
     },
   }),
 };

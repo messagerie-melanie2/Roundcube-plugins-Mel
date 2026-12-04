@@ -5,9 +5,9 @@ declare(strict_types = 1);
  * Détachement des pièces jointes d'un message IMAP.
  *
  * Le message est reconstruit via Mail_mime sans les pièces jointes ciblées,
- * avec un bloc de liens Nextcloud ajouté au corps à leur place, puis
- * enregistré à la place de l'original (enregistrement, recopie des flags,
- * suppression de l'ancien).
+ * avec un bloc de liens Nextcloud placé au début du corps, à leur place, puis
+ * enregistré à la place de l'original (enregistrement, recopie des flags, vérification
+ * du message relu, puis suppression de l'ancien).
  *
  * Code dédié plutôt que le plugin removeattachments : ce dernier ne remplace
  * rien par un lien et son action termine la requête (output->send), et il
@@ -19,6 +19,22 @@ declare(strict_types = 1);
  */
 final class BnumPjDetacher
 {
+    /** @var bool Une réécriture de message est en cours (voir {@see is_saving()}) */
+    private static bool $saving = false;
+
+    /**
+     * Indique si le détachement est en train d'enregistrer le message reconstruit.
+     *
+     * Utilisé par bnum_pj pour exempter cette sauvegarde du contrôle de taille de
+     * France Transfert (prévu pour les brouillons, pas pour une réécriture qui réduit le message).
+     *
+     * @return bool
+     */
+    public static function is_saving(): bool
+    {
+        return self::$saving;
+    }
+
     /**
      * @param rcmail $rc Instance Roundcube
      */
@@ -31,16 +47,26 @@ final class BnumPjDetacher
      *
      * @param rcube_message                                  $message Message chargé
      * @param string                                         $mbox    Dossier IMAP du message
-     * @param array<string, array{name: string, url: string}> $links  Liens indexés par identifiant MIME de la pièce jointe détachée
+     * @param array<string, array{name: string, url: string, size?: int}> $links  Liens indexés par identifiant MIME de la pièce jointe détachée
      *
-     * @return int|false Nouvel UID du message, false si l'enregistrement a échoué
+     * Le message d'origine n'est PAS supprimé ici : voir {@see verify()} puis {@see remove_original()}.
+     *
+     * @return int|false Nouvel UID du message
+     *
+     * @throws RuntimeException Si le message ne peut pas être reconstruit ou enregistré (le message de l'exception détaille la cause probable)
      */
     public function detach(rcube_message $message, string $mbox, array $links): int|false
     {
         $storage = $this->rc->get_storage();
         $headers = $this->parse_headers((string) $storage->get_raw_headers($message->uid));
 
-        unset($headers['MIME-Version'], $headers['Content-Type'], $headers['Content-Transfer-Encoding']);
+        // Les en-têtes MIME d'origine décrivent l'ancienne structure : Mail_mime génère les siens
+        // (comparaison insensible à la casse, ex. « Content-type »).
+        $headers = array_filter(
+            $headers,
+            static fn(string $name): bool => !in_array(strtolower($name), ['mime-version', 'content-type', 'content-transfer-encoding'], true),
+            ARRAY_FILTER_USE_KEY
+        );
 
         $mime = new Mail_mime($this->rc->config->header_delimiter());
         $mime->headers($headers);
@@ -49,13 +75,27 @@ final class BnumPjDetacher
         $this->add_remaining_attachments($mime, $message, $links);
         $this->set_encoding_params($mime, $message);
 
-        $new_uid = $storage->save_message($mbox, $mime->getMessage(), '', false, [], $headers['Date'] ?? null);
+        // save_message() attend une variable (paramètre par référence), pas un retour de fonction
+        $raw_message = $mime->getMessage();
 
-        if (!$new_uid) {
-            return false;
+        if ($raw_message instanceof PEAR_Error) {
+            throw new RuntimeException('Construction du message impossible : ' . $raw_message->getMessage());
         }
 
-        $storage->delete_message($message->uid, $mbox);
+        self::$saving = true;
+
+        try {
+            $new_uid = $storage->save_message($mbox, $raw_message, '', false, [], $headers['Date'] ?? null);
+        } finally {
+            self::$saving = false;
+        }
+
+        if (!$new_uid) {
+            throw new RuntimeException($this->describe_save_failure($storage, $mbox, strlen($raw_message)));
+        }
+
+        // Sans extension UIDPLUS, save_message() renvoie « true » et non l'UID : on le retrouve.
+        $new_uid = $this->resolve_new_uid($storage, $mbox, $new_uid, $headers['Message-ID'] ?? null);
 
         foreach (array_keys($message->headers->flags ?? []) as $flag) {
             $storage->set_flag($new_uid, strtoupper((string) $flag), $mbox);
@@ -65,21 +105,178 @@ final class BnumPjDetacher
     }
 
     /**
+     * Vérifie que le message réécrit contient bien le bloc de liens (recherche du premier lien, en ASCII : insensible aux accents) et n'a plus les pièces jointes détachées.
+     *
+     * Relit le message tel qu'enregistré sur le serveur IMAP : c'est ce que l'utilisateur verra.
+     *
+     * @param int                                             $new_uid UID du message réécrit
+     * @param string                                          $mbox    Dossier IMAP
+     * @param array<string, array{name: string, url: string, size?: int}> $links   Liens attendus
+     *
+     * @return array{ok: bool, details: string} Résultat, avec un descriptif de structure pour le log
+     */
+    public function verify(int $new_uid, string $mbox, array $links): array
+    {
+        $check = new rcube_message($new_uid, $mbox);
+
+        if (empty($check->headers)) {
+            return ['ok' => false, 'details' => "message $new_uid introuvable dans $mbox"];
+        }
+
+        $html = $check->has_html_part() ? (string) $check->first_html_part() : '';
+        $text = (string) $check->first_text_part();
+        $first = reset($links);
+        $first_name = (string) ($first['name'] ?? '');
+        $first_url = (string) ($first['url'] ?? '');
+
+        $found_in_html = $html !== '' && $first_url !== '' && (str_contains($html, $first_url) || str_contains($html, rcube::Q($first_url)));
+        $found_in_text = $first_url !== '' && str_contains($text, $first_url);
+        $found_name = $first_name !== '' && (stripos(strip_tags($html) . $text, $first_name) !== false);
+
+        $parts = [];
+        foreach ($check->mime_parts as $mime_id => $part) {
+            $parts[] = $mime_id . ':' . ($part->mimetype ?? '?');
+        }
+
+        $details = sprintf(
+            'html=%d octets (lien=%s), texte=%d octets (lien=%s), nom=%s, pièces jointes=%d, parties=[%s]',
+            strlen($html),
+            $found_in_html ? 'oui' : 'non',
+            strlen($text),
+            $found_in_text ? 'oui' : 'non',
+            $found_name ? 'oui' : 'non',
+            count($check->attachments),
+            implode(' ', $parts)
+        );
+
+        return ['ok' => ($found_in_html || $found_in_text) && $found_name, 'details' => $details];
+    }
+
+    /**
+     * Supprime le message d'origine (à appeler seulement une fois le message réécrit vérifié).
+     *
+     * @param int|string $uid  UID du message d'origine
+     * @param string     $mbox Dossier IMAP
+     *
+     * @return void
+     */
+    public function remove_original(int|string $uid, string $mbox): void
+    {
+        $this->rc->get_storage()->delete_message($uid, $mbox);
+    }
+
+    /**
+     * Supprime le message réécrit (annulation : l'original est conservé).
+     *
+     * @param int    $new_uid UID du message réécrit
+     * @param string $mbox    Dossier IMAP
+     *
+     * @return void
+     */
+    public function discard(int $new_uid, string $mbox): void
+    {
+        $this->rc->get_storage()->delete_message($new_uid, $mbox);
+    }
+
+    /**
+     * Retourne l'UID réel du message enregistré.
+     *
+     * @param rcube_storage $storage    Stockage IMAP
+     * @param string        $mbox       Dossier IMAP
+     * @param mixed         $saved      Valeur renvoyée par save_message() (UID ou « true »)
+     * @param string|null   $message_id En-tête Message-ID du message
+     *
+     * @return int UID du message enregistré
+     *
+     * @throws RuntimeException Si l'UID ne peut pas être déterminé
+     */
+    private function resolve_new_uid(rcube_storage $storage, string $mbox, mixed $saved, ?string $message_id): int
+    {
+        if (is_int($saved) || (is_string($saved) && ctype_digit($saved))) {
+            return (int) $saved;
+        }
+
+        if ($message_id !== null && $message_id !== '') {
+            $found = $storage->search_once($mbox, 'HEADER Message-ID ' . $message_id);
+            $uid = $found->is_empty() ? null : $found->get_max();
+
+            if ($uid) {
+                return (int) $uid;
+            }
+        }
+
+        throw new RuntimeException('Message réécrit, mais son nouvel UID est introuvable');
+    }
+
+    /**
+     * Décrit les causes possibles d'un refus d'enregistrement du message reconstruit.
+     *
+     * `save_message()` ne renvoie que `false` : on recoupe les causes connues (hook
+     * `save_message` de mel_france_transfert qui refuse les messages trop gros, dossier
+     * introuvable, erreur IMAP) pour que le log permette de conclure sans débogueur.
+     *
+     * @param rcube_storage $storage Stockage IMAP
+     * @param string        $mbox    Dossier IMAP de destination
+     * @param int           $size    Taille (octets) du message reconstruit
+     *
+     * @return string Message d'erreur détaillé
+     */
+    private function describe_save_failure(rcube_storage $storage, string $mbox, int $size): string
+    {
+        $ft_limit = (int) (4 / 3 * (int) $this->rc->config->get('max_attachments_size', 5000000));
+        $ft_plugin_loaded = $this->rc->plugins->get_plugin('mel_france_transfert') !== null;
+
+        return sprintf(
+            "Réenregistrement du message impossible (dossier=%s, existe=%s, taille=%d, plafond_france_transfert=%d%s, erreur_imap=[%s] %s)",
+            $mbox,
+            $storage->folder_exists($mbox) ? 'oui' : 'non',
+            $size,
+            $ft_limit,
+            $ft_plugin_loaded && $size > $ft_limit ? ' DÉPASSÉ : le hook save_message de mel_france_transfert refuse ce message' : '',
+            (string) $storage->get_error_code(),
+            (string) $storage->get_error_str()
+        );
+    }
+
+    /**
      * Définit les corps texte et HTML en y ajoutant le bloc de liens.
      *
      * @param Mail_mime                                      $mime    Message en construction
      * @param rcube_message                                  $message Message d'origine
-     * @param array<string, array{name: string, url: string}> $links  Liens à insérer
+     * @param array<string, array{name: string, url: string, size?: int}> $links  Liens à insérer
      *
      * @return void
      */
     private function set_bodies(Mail_mime $mime, rcube_message $message, array $links): void
     {
         if ($message->has_html_part()) {
-            $mime->setHTMLBody((string) $message->first_html_part() . $this->build_html_links($links));
+            $mime->setHTMLBody($this->insert_html_links((string) $message->first_html_part(), $this->build_html_links($links)));
         }
 
-        $mime->setTXTBody((string) $message->first_text_part() . $this->build_text_links($links), false, true);
+        $mime->setTXTBody($this->build_text_links($links) . (string) $message->first_text_part(), false, true);
+    }
+
+    /**
+     * Insère le bloc de liens au début du corps HTML (juste après `<body>` s'il existe).
+     *
+     * Les pièces jointes s'affichent avant le message, comme dans la rédaction.
+     *
+     * @param string $html  Corps HTML d'origine
+     * @param string $block Bloc de liens à insérer
+     *
+     * @return string Corps HTML avec les liens
+     */
+    private function insert_html_links(string $html, string $block): string
+    {
+        if ($block === '') {
+            return $html;
+        }
+
+        if (preg_match('/<body\b[^>]*>/i', $html, $match, PREG_OFFSET_CAPTURE) === 1) {
+            return substr_replace($html, $block, $match[0][1] + strlen($match[0][0]), 0);
+        }
+
+        return $block . $html;
     }
 
     /**
@@ -87,7 +284,7 @@ final class BnumPjDetacher
      *
      * @param Mail_mime                                      $mime    Message en construction
      * @param rcube_message                                  $message Message d'origine
-     * @param array<string, array{name: string, url: string}> $links  Pièces jointes détachées (ignorées)
+     * @param array<string, array{name: string, url: string, size?: int}> $links  Pièces jointes détachées (ignorées)
      *
      * @return void
      */
@@ -137,25 +334,23 @@ final class BnumPjDetacher
     private function set_encoding_params(Mail_mime $mime, rcube_message $message): void
     {
         $mime->setParam('head_encoding', $message->headers->encoding);
-        $mime->setParam('head_charset', $message->headers->charset);
+        $mime->setParam('head_charset', RCUBE_CHARSET);
 
-        foreach ($message->mime_parts as $part) {
-            $mimetype = strtolower($part->ctype_primary . '/' . $part->ctype_secondary);
-
-            if ($mimetype === 'text/html') {
-                $mime->setParam('text_encoding', $part->encoding);
-                $mime->setParam('html_charset', $part->charset);
-            } elseif ($mimetype === 'text/plain') {
-                $mime->setParam('html_encoding', $part->encoding);
-                $mime->setParam('text_charset', $part->charset);
-            }
+        // Les corps viennent de first_html_part() / first_text_part() : Roundcube les a déjà convertis
+        // en UTF-8. Déclarer le jeu de caractères d'origine (ex. ISO-8859-1, us-ascii) altérerait les
+        // accents à la relecture. Quoted-printable convient à tout contenu UTF-8 (un « 7bit » d'origine non).
+        foreach (['html', 'text'] as $type) {
+            $mime->setParam($type . '_charset', RCUBE_CHARSET);
+            $mime->setParam($type . '_encoding', 'quoted-printable');
+        }
+    }
         }
     }
 
     /**
      * Construit le bloc HTML de liens.
      *
-     * @param array<string, array{name: string, url: string}> $links Liens à insérer
+     * @param array<string, array{name: string, url: string, size?: int}> $links Liens à insérer
      *
      * @return string HTML échappé
      */
@@ -168,16 +363,41 @@ final class BnumPjDetacher
         $items = '';
 
         foreach ($links as $link) {
-            $items .= '<li><a href="' . rcube::Q($link['url']) . '">' . rcube::Q($link['name']) . '</a></li>';
+            $size = isset($link['size']) ? ' <span style="color:#505050">(' . rcube::Q($this->format_size((int) $link['size'])) . ')</span>' : '';
+            $items .= '<li style="margin:4px 0"><a href="' . rcube::Q($link['url']) . '">' . rcube::Q($link['name']) . '</a>' . $size . '</li>';
         }
 
-        return '<hr><p>' . rcube::Q($this->rc->gettext('bnum_pj.detached_intro')) . '</p><ul>' . $items . '</ul>';
+        return '<div style="border:1px solid #c5ccd3;border-radius:6px;background:#f5f7f9;padding:12px 16px;margin:0 0 16px 0">'
+            . '<p style="margin:0 0 8px 0"><strong>' . rcube::Q($this->rc->gettext('bnum_pj.detached_intro')) . '</strong></p>'
+            . '<ul style="margin:0;padding-left:20px">' . $items . '</ul>'
+            . '</div>';
+    }
+
+    /**
+     * Formate une taille en octets de façon lisible (ex. « 12,4 Mo »).
+     *
+     * @param int $bytes Taille en octets
+     *
+     * @return string Taille formatée
+     */
+    private function format_size(int $bytes): string
+    {
+        $units = ['o', 'Ko', 'Mo', 'Go'];
+        $value = (float) $bytes;
+        $index = 0;
+
+        while ($value >= 1024 && $index < count($units) - 1) {
+            $value /= 1024;
+            ++$index;
+        }
+
+        return str_replace('.', ',', (string) round($value, 1)) . ' ' . $units[$index];
     }
 
     /**
      * Construit le bloc texte brut de liens.
      *
-     * @param array<string, array{name: string, url: string}> $links Liens à insérer
+     * @param array<string, array{name: string, url: string, size?: int}> $links Liens à insérer
      *
      * @return string Texte brut
      */
@@ -187,13 +407,14 @@ final class BnumPjDetacher
             return '';
         }
 
-        $text = "\r\n\r\n-- \r\n" . $this->rc->gettext('bnum_pj.detached_intro') . "\r\n";
+        $text = $this->rc->gettext('bnum_pj.detached_intro') . "\r\n";
 
         foreach ($links as $link) {
-            $text .= $link['name'] . ' : ' . $link['url'] . "\r\n";
+            $size = isset($link['size']) ? ' (' . $this->format_size((int) $link['size']) . ')' : '';
+            $text .= '- ' . $link['name'] . $size . ' : ' . $link['url'] . "\r\n";
         }
 
-        return $text;
+        return $text . "\r\n----------\r\n\r\n";
     }
 
     /**

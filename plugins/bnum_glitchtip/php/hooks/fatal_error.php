@@ -21,10 +21,21 @@ return static function (scope $plugin, array $args): array {
 
     try {
         $plugin->_ensureGlitchtipIsInitialized();
-        Glitchtip::Instance()->captureFatalError();
+        Glitchtip::Instance()->captureFatalError($error);
+        // Indique au core que l'erreur est traitée : sinon il déclenche le fallback autonome.
+        $args['handled'] = true;
     } catch (\Throwable $e) {
-        // On ne relance jamais depuis ce handler : le core est déjà en train de
-        // terminer le script suite à une erreur fatale.
+        $message = sprintf('[bnum_glitchtip] échec de la remontée de l\'erreur fatale : %s', $e->getMessage());
+        if (class_exists('mel_logs')) {
+            mel_logs::l(
+                \MelLogs\LogLevel::Error,
+                $message
+            );
+        }
+        else {
+            Glitchtip::Instance()->log(\LogLevel::Error->value, $message);
+            Glitchtip::Instance()->flush();
+        }
     }
 
     return $args;

@@ -344,8 +344,6 @@ final class BnumPjDetacher
             $mime->setParam($type . '_encoding', 'quoted-printable');
         }
     }
-        }
-    }
 
     /**
      * Construit le bloc HTML de liens.

@@ -1,5 +1,6 @@
 import { MelObject } from '../../../mel_metapage/js/lib/mel_object.js';
 import { ComposeSender } from './program/compose_sender.js';
+import { ListRefresher } from './program/list_refresher.js';
 import { MessageDetacher } from './program/message_detacher.js';
 
 /**
@@ -38,6 +39,13 @@ export class BnumPj extends MelObject {
       case 'show':
       case 'preview':
         new MessageDetacher();
+        break;
+
+      // Liste des messages : reçoit la demande de rafraîchissement de l'aperçu
+      case '':
+      case 'index':
+      case undefined:
+        new ListRefresher();
         break;
 
       default:

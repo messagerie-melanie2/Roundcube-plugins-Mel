@@ -136,11 +136,37 @@ final class Glitchtip
      * de rcmail_fatal_error() — le flush différé habituel ({@see __destruct()}) n'aurait
      * pas le temps de s'exécuter dans ce contexte.
      *
+     * Le SDK Sentry n'a jamais vu cette erreur (son shutdown handler passe après l'exit()
+     * du core) : l'événement est donc construit ici à partir de `error_get_last()`.
+     *
+     * @param array{type: int, message: string, file: string, line: int} $error Résultat de error_get_last().
      * @return void
      */
-    public function captureFatalError(): void {
+    public function captureFatalError(array $error): void {
         if (!$this->initialized) return;
 
+        $exception = new \ErrorException(
+            (string) ($error['message'] ?? 'Erreur fatale PHP'),
+            0,
+            (int) ($error['type'] ?? E_ERROR),
+            (string) ($error['file'] ?? ''),
+            (int) ($error['line'] ?? 0)
+        );
+
+        $this->captureException(
+            $exception,
+            ['php_error_type' => $error['type'] ?? E_ERROR],
+            ['fatal' => 'true'],
+            \Sentry\Severity::fatal()
+        );
+
+        $this->log(
+            LogLevel::Fatal->value,
+            sprintf('%s dans %s:%d', $exception->getMessage(), $exception->getFile(), $exception->getLine()),
+            attributes: ['caller' => __METHOD__]
+        );
+
+        $this->finishTransaction();
         $this->flush();
     }
 
@@ -155,15 +181,17 @@ final class Glitchtip
      * @param \Throwable            $throwable Exception à remonter.
      * @param array<string, mixed>  $extra     Données de contexte (onglet "Additional data").
      * @param array<string, string> $tags      Tags indexés, filtrables dans Glitchtip.
+     * @param \Sentry\Severity|null $level     Sévérité forcée de l'événement (celle du SDK si `null`).
      * @return string|null Identifiant de l'événement, ou `null` s'il n'a pas été envoyé.
      */
-    public function captureException(\Throwable $throwable, array $extra = [], array $tags = []): ?string {
+    public function captureException(\Throwable $throwable, array $extra = [], array $tags = [], ?\Sentry\Severity $level = null): ?string {
         if (!$this->initialized) return null;
         if ($this->isThrottled($throwable)) return null;
 
-        $event_id = \Sentry\withScope(function (\Sentry\State\Scope $scope) use ($throwable, $extra, $tags) {
+        $event_id = \Sentry\withScope(function (\Sentry\State\Scope $scope) use ($throwable, $extra, $tags, $level) {
             $scope->setExtras($extra);
             $scope->setTags($tags + ['service.name' => $this->env]);
+            if ($level !== null) $scope->setLevel($level);
 
             return \Sentry\captureException($throwable);
         });

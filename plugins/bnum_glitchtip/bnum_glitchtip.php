@@ -51,6 +51,11 @@ final class bnum_glitchtip extends bnum_plugin implements \bnum_glitchtip\types\
          * pendant le hook `startup`) n'aurait pas le temps de s'exécuter avant l'exit()
          * du core.
          *
+         * ⚠️ Le hook n'est enregistré que dans `init()` : une erreur fatale survenant au
+         * chargement d'un plugin placé AVANT `bnum_glitchtip` dans `$config['plugins']`
+         * (ex : parse error d'un fichier inclus au niveau fichier) n'est pas remontée.
+         * `bnum_glitchtip` doit donc être chargé le plus tôt possible, juste après `bnum`.
+         *
          * @see php/hooks/fatal_error.php Implémentation du hook.
          **/
     private function hook_fatal_error(array $args): array {

@@ -114,10 +114,15 @@ final class BnumPjNextcloud
             return null;
         }
 
-        return $this->rc->url([
+        // « /f/<id> » : même forme que les liens de fichiers déjà générés par roundrive (attach-link) ;
+        // mel_nextcloud l'ajoute à l'URL Nextcloud configurée, qui porte déjà le préfixe d'application.
+        $url = $this->rc->url([
             '_task' => 'stockage',
-            '_params' => '/index.php/f/' . $file_id
+            '_params' => '/f/' . $file_id
         ], true, true);
+
+        // L'URL absolue de rcmail peut contenir « // » dans le chemin (…/recette//?_task=…) : on le normalise
+        return preg_replace('#(?<!:)/{2,}#', '/', $url) ?? $url;
     }
 
     /**

@@ -7,6 +7,7 @@ import { MelObject } from '../../../../mel_metapage/js/lib/mel_object.js';
 import BNUM_PJ_CONNECTORS from '../connectors.js';
 import { escape_html } from '../escape_html.js';
 import { choose_folder } from '../folder_chooser.js';
+import { RELOAD_METHOD } from './list_refresher.js';
 
 /** Identifiant du texte qui explique pourquoi le bouton est inactif. */
 const REASON_ID = 'bnum_pj_detach_reason';
@@ -192,21 +193,38 @@ export class MessageDetacher {
       // Aperçu : la liste des messages est dans la fenêtre parente (le rcmail « top » est celui
       // du shell Bnum, qui ne gère pas la liste). L'UID a changé : on recharge la liste.
       if (this.#_helper.get_env('action') === 'preview' && rcmail.is_framed()) {
-        const list_window = window.parent.rcmail;
-
-        // Roundcube sélectionne (donc ouvre en aperçu) la ligne `list_uid` quand la liste a fini
-        // de se recharger : ouvrir le message avant ce moment serait annulé par le rechargement.
-        list_window.env.list_uid = String(result.new_uid);
-        list_window.list_mailbox(
-          result.mbox,
-          this.#_helper.get_env('current_page'),
-        );
+        this.#_refreshList(result.mbox, String(result.new_uid));
         return;
       }
 
       // Lecture : on affiche le message réécrit (nouvel UID).
       rcmail.show_message(result.new_uid);
     }, RELOAD_DELAY);
+  }
+
+  /**
+   * Demande à la fenêtre de la liste de se recharger puis d'ouvrir le message réécrit.
+   *
+   * La logique vit dans la fenêtre de la liste (voir {@link ListRefresher}) : le rechargement vide
+   * cet aperçu et détruit son contexte JS, donc aucune fonction créée ici ne doit lui être confiée.
+   * Le rcmail « top » est celui du shell Bnum, qui ne gère pas la liste : on passe par le parent.
+   *
+   * @param {string} mbox - Dossier IMAP du message
+   * @param {string} uid - Nouvel UID du message réécrit
+   * @returns {void}
+   */
+  #_refreshList(mbox, uid) {
+    const list_window = window.parent.rcmail;
+    const page = this.#_helper.get_env('current_page');
+
+    if (typeof list_window[RELOAD_METHOD] === 'function') {
+      list_window[RELOAD_METHOD](mbox, uid, page);
+      return;
+    }
+
+    // Module absent de la liste : rechargement simple, sans ouverture automatique
+    list_window.env.list_uid = uid;
+    list_window.list_mailbox(mbox, page);
   }
 
   /**

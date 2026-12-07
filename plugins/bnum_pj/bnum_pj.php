@@ -92,13 +92,18 @@ final class bnum_pj extends bnum_plugin
     private function hook_startup(array $args): array
     {
         $action = $this->get_current_action();
+        $is_list = $this->get_current_task() === 'mail' && $this->is_index_action();
 
-        if (!in_array($action, ['compose', 'show', 'preview'], true)) {
+        if (!$is_list && !in_array($action, ['compose', 'show', 'preview'], true)) {
             return $args;
         }
 
         if (!$this->is_active()) {
-            $this->log_if_nothing_usable();
+            // La liste est chargée en permanence : pas de journal à chaque affichage
+            if (!$is_list) {
+                $this->log_if_nothing_usable();
+            }
+
             return $args;
         }
 

@@ -10,6 +10,20 @@ $config['acl_advanced_mode'] = false;
 // or complete addressbook configuration array.
 $config['acl_users_source'] = '';
 
+// Rights that may be granted when sharing a mailbox. The first key is the
+// beneficiary category, the second is the mailbox category being shared.
+// g = gestion, c = émission, e = écriture, l = lecture (mel_acl form values).
+$config['acl_mailbox_share_policy'] = array(
+    'BALI' => array(
+        'BALI' => array('c', 'e', 'l'),
+        'BALF' => array('g', 'c', 'e', 'l'),
+    ),
+    'BALF' => array(
+        'BALI' => array(),
+        'BALF' => array(),
+    ),
+);
+
 // The LDAP attribute which will be used as ACL user identifier
 $config['acl_users_field'] = 'uid';
 

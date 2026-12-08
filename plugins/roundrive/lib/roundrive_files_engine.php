@@ -498,7 +498,7 @@ class roundrive_files_engine
                 'will_be_created_in', 'location', 'folder_name', 'folder_name_hint',
                 'folder_error_empty', 'folder_error_invalid_char', 'folder_error_duplicate',
                 'folder_error_server', 'folder_created_selected', 'attach_title', 'folder_empty',
-                'select_all', 'files_selected_none', 'files_selected_one', 'files_selected_many', 'save_title_all', 'save_title_one', 'arialabelfoldertree', 'arialabelfilelist'
+                'select_all', 'files_selected_none', 'files_selected_one', 'files_selected_many', 'save_title_all', 'save_title_one', 'arialabelfoldertree', 'arialabelfilelist', 'loading_files'
             );
         }
         else if ($this->rc->task == 'roundrive' && $this->rc->config->get('show_drive_task', true)) {

@@ -541,6 +541,41 @@ html.layout-small #files-compose-dialog .header {
   padding-right: var(--bnum-space-s, 0.5rem);
 }
 
+.roundrive-attach__files {
+  min-height: 18rem;
+}
+
+/* Lignes skeleton : même rythme que les lignes de la liste, évite le saut de hauteur */
+.roundrive-attach__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bnum-space-s, 0.5rem);
+  padding: var(--bnum-space-s, 0.5rem);
+}
+
+.roundrive-attach__loading bnum-skeleton {
+  --bnum-skeleton-height: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roundrive-attach__loading bnum-skeleton {
+    --bnum-skeleton-animation-state: paused;
+  }
+}
+
+/* Texte réservé aux technologies d'assistance */
+.roundrive-attach__sr-only {
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .roundrive-attach__footer {
   align-items: center;
   display: flex;

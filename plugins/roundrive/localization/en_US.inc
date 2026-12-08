@@ -133,4 +133,5 @@ $labels['save_title_all'] = 'Save all to storage';
 $labels['save_title_one'] = 'Save to storage';
 $labels['arialabelfoldertree'] = 'Folder tree';
 $labels['arialabelfilelist'] = 'Folder files';
+$labels['loading_files'] = 'Loading files…';
 ?>

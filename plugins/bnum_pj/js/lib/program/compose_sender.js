@@ -161,6 +161,14 @@ export class ComposeSender {
 
     const dest = await choose_folder(
       this.#_helper.get_env('bnum_pj_default_folder'),
+      {
+        title: this.#_helper.getLocalization('oversize_title', {
+          plugin: 'bnum_pj',
+        }),
+        help: this.#_helper.getLocalization('oversize_help', {
+          plugin: 'bnum_pj',
+        }),
+      },
     );
 
     BnumMessage.SetBusyLoading();

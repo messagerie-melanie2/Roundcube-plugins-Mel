@@ -2,9 +2,10 @@ import {
   HTMLBnumModal,
   HTMLBnumSelectList,
   HTMLBnumSelectListItem,
+  HTMLBnumSkeleton,
 } from '../../../../../skins/mel_elastic/design-system/ds-module-bnum.js';
 import { attach_files, get_file_links, list_files } from '../connectors.js';
-import { get_extension, get_file_icon } from './file_icons.js';
+import { get_file_icon } from './file_icons.js';
 import { FolderTree } from './folder_tree.js';
 import { format_path } from './folder_name_rules.js';
 import { insert_links } from './link_inserter.js';
@@ -15,6 +16,9 @@ import {
   create_icon,
   create_title,
 } from './ui_builders.js';
+
+/** Nombre de lignes skeleton affichées pendant le chargement d'un dossier. */
+const SKELETON_ROWS = 6;
 
 /**
  * Modale « Joindre des fichiers depuis le stockage » : arbre des dossiers à gauche,
@@ -162,6 +166,9 @@ export class AttachDialog {
   async #_showFiles(path) {
     const request = ++this.#_last_request;
 
+    this.#_showSkeleton(this.#_options.t('loading_files'));
+    this.#_updateSelectionState();
+
     let files = [];
     try {
       files = await list_files(path);
@@ -171,8 +178,7 @@ export class AttachDialog {
 
     if (request !== this.#_last_request) return;
 
-    this.#_list.querySelectorAll(HTMLBnumSelectListItem.TAG).forEach((item) => item.remove());
-    this.#_list.querySelector(':scope > [slot="header"]')?.remove();
+    this.#_clearSkeleton();
 
     const header = document.createElement('span');
     header.slot = 'header';
@@ -187,13 +193,55 @@ export class AttachDialog {
    * @returns {HTMLBnumSelectListItem} Ligne cochable (nom inséré comme texte)
    */
   #_buildItem({ key, name }) {
-    const extension = get_extension(name);
-
     return HTMLBnumSelectListItem.Create(name, {
       value: key,
       icon: get_file_icon(name),
-      badge: extension === '' ? undefined : extension.toUpperCase(),
     });
+  }
+
+  /**
+   * Remplace le contenu de la liste par des lignes skeleton le temps du chargement.
+   *
+   * @param {string} loading_label - Texte annoncé aux technologies d'assistance
+   * @returns {void}
+   */
+  #_showSkeleton(loading_label) {
+    this.#_clearList();
+
+    const loading = document.createElement('div');
+    loading.className = 'roundrive-attach__loading';
+    loading.setAttribute('role', 'status');
+    loading.setAttribute('aria-busy', 'true');
+
+    const label = document.createElement('span');
+    label.className = 'roundrive-attach__sr-only';
+    label.textContent = loading_label;
+    loading.append(label);
+
+    for (let i = 0; i < SKELETON_ROWS; i++) {
+      const row = HTMLBnumSkeleton.Create('rect');
+      row.setAttribute('aria-hidden', 'true');
+      loading.append(row);
+    }
+
+    this.#_list.after(loading);
+    this.#_list.hidden = true;
+  }
+
+  /**
+   * @returns {void}
+   */
+  #_clearSkeleton() {
+    this.#_list.parentElement.querySelector('.roundrive-attach__loading')?.remove();
+    this.#_list.hidden = false;
+  }
+
+  /**
+   * @returns {void}
+   */
+  #_clearList() {
+    this.#_list.querySelectorAll(HTMLBnumSelectListItem.TAG).forEach((item) => item.remove());
+    this.#_list.querySelector(':scope > [slot="header"]')?.remove();
   }
 
   /**

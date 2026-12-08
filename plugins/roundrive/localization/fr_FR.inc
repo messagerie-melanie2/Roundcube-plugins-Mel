@@ -133,4 +133,5 @@ $labels['save_title_all'] = 'Enregistrer tout dans le stockage';
 $labels['save_title_one'] = 'Enregistrer dans le stockage';
 $labels['arialabelfoldertree'] = 'Arborescence des dossiers';
 $labels['arialabelfilelist'] = 'Fichiers du dossier';
+$labels['loading_files'] = 'Chargement des fichiers…';
 ?>

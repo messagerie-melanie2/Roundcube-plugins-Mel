@@ -627,10 +627,12 @@ function roundrive_preselect_folder(folder) {
  * @param {function(string): void} on_select Appelé avec le dossier choisi (vide si aucun)
  * @param {?string} default_folder Dossier présélectionné
  * @param {?function(): void} on_cancel Appelé si l'utilisateur annule
+ * @param {{title?: string, help?: string}} [texts] Titre et sous-titre de la modale du design system
+ * (ignorés par les modales historiques)
  */
-function roundrive_choose_folder(on_select, default_folder, on_cancel) {
+function roundrive_choose_folder(on_select, default_folder, on_cancel, texts = {}) {
   if (roundrive_use_design_system()) {
-    roundrive_open_save_dialog({ on_select, default_folder, on_cancel });
+    roundrive_open_save_dialog({ on_select, default_folder, on_cancel, ...texts });
     return;
   }
 

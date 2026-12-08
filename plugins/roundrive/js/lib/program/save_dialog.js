@@ -73,6 +73,8 @@ export class SaveDialog {
    * @param {string} [options.default_folder] - Dossier à présélectionner
    * @param {function(string): void} [options.on_select] - Remplace l'enregistrement natif
    * @param {function(): void} [options.on_cancel] - Appelé si l'utilisateur annule
+   * @param {string} [options.title] - Remplace le titre par défaut
+   * @param {string} [options.help] - Remplace le sous-titre par défaut
    */
   constructor(options) {
     this.#_options = options;
@@ -113,13 +115,16 @@ export class SaveDialog {
    */
   #_buildSaveScreen(quick_access) {
     const { t, attachment_id } = this.#_options;
-    const title = create_title('arrow_forward', t(attachment_id ? 'save_title_one' : 'save_title_all'));
+    const title = create_title(
+      'arrow_forward',
+      this.#_options.title ?? t(attachment_id ? 'save_title_one' : 'save_title_all'),
+    );
 
     const body = document.createElement('div');
     body.slot = 'body';
 
     const help = document.createElement('p');
-    help.textContent = t('save_help');
+    help.textContent = this.#_options.help ?? t('save_help');
 
     this.#_message_holder = document.createElement('div');
     this.#_message_holder.tabIndex = -1;

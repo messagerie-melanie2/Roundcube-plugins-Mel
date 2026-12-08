@@ -240,6 +240,14 @@ function roundrive_init() {
  * l'enregistrement natif (plugin.roundrive) : permet à un autre plugin de réutiliser ce sélecteur.
  */
 function roundrive_directory_selector_dialog(id, on_select) {
+  if (roundrive_use_design_system()) {
+    roundrive_open_save_dialog({
+      attachment_id: id || (rcmail.env.action == 'get' ? rcmail.env.part : undefined),
+      on_select,
+    });
+    return;
+  }
+
   var dialog = $('#files-dialog'),
     input = $('#file-save-as-input'),
     form = $('#file-save-as'),
@@ -454,6 +462,11 @@ function decode_text(text) {
 
 // file selection dialog
 function roundrive_selector_dialog() {
+  if (roundrive_use_design_system()) {
+    roundrive_storage().then((storage) => storage.openAttachDialog());
+    return;
+  }
+
   var dialog = $('#files-compose-dialog'),
     buttons = {};
 
@@ -616,6 +629,11 @@ function roundrive_preselect_folder(folder) {
  * @param {?function(): void} on_cancel Appelé si l'utilisateur annule
  */
 function roundrive_choose_folder(on_select, default_folder, on_cancel) {
+  if (roundrive_use_design_system()) {
+    roundrive_open_save_dialog({ on_select, default_folder, on_cancel });
+    return;
+  }
+
   if ($('#files-dialog').length) {
     roundrive_directory_selector_dialog(undefined, on_select);
     roundrive_preselect_folder(default_folder);
@@ -2834,4 +2852,38 @@ function roundrive_ui() {
 
     return $('<table class="propform">').append(rows);
   };
+}
+
+/**
+ * Indique si les modales de stockage doivent utiliser les composants du design system.
+ *
+ * Réservé à la skin mel_elastic : ailleurs (ou si le design system n'est pas chargé dans
+ * cette fenêtre), les modales historiques restent utilisées.
+ *
+ * @returns {boolean} `true` si la skin est mel_elastic et que le design system est disponible
+ */
+function roundrive_use_design_system() {
+  return (
+    rcmail.env.skin === 'mel_elastic' &&
+    typeof window.runModule === 'function' &&
+    !!window.customElements.get('bnum-modal')
+  );
+}
+
+/**
+ * Charge (à la demande) le module ESM des modales de stockage.
+ *
+ * @returns {Promise<{openSaveDialog: function(Object): Promise<void>, openAttachDialog: function(): Promise<void>}>}
+ */
+function roundrive_storage() {
+  return window.runModule('roundrive');
+}
+
+/**
+ * Ouvre la modale « Enregistrer dans le stockage » du design system.
+ *
+ * @param {Object} options Options de la modale (voir `RoundriveStorage.openSaveDialog`)
+ */
+function roundrive_open_save_dialog(options) {
+  roundrive_storage().then((storage) => storage.openSaveDialog(options));
 }

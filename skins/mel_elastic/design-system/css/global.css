@@ -2,6 +2,10 @@
 /* Nuances de gris */
 /* Danger */
 /* Warnings */
+/* Succès */
+/* Information */
+/* Fonds de sélection et d'information (DSFR) */
+/* Focus */
 /*  - Espace interne des boutons            */
 /*  - Espace entre items de liste           */
 /*  - Padding interne des cartes            */
@@ -39,6 +43,19 @@
   --bnum-color-danger: #ce0500;
   --bnum-color-danger-hover: #ff2725;
   --bnum-color-danger-active: #ff4140;
+  --bnum-color-success: #18753c;
+  --bnum-color-success-hover: #27a959;
+  --bnum-color-success-active: #2fc168;
+  --bnum-color-info: #0063cb;
+  --bnum-color-info-hover: #3b87ff;
+  --bnum-color-info-active: #6da1ff;
+  --bnum-color-info-background: #e8edff;
+  --bnum-color-selected: #e3e3fd;
+  --bnum-color-focus: #0a76f6;
+  --bnum-color-skeleton: #eee;
+  --bnum-color-skeleton-highlight: #f6f6f6;
+  /* Le tertiaire n'a pas de fond, seul le texte porte la couleur */
+  --bnum-color-tertiary: transparent;
   --bnum-color-background: #ffffff;
   /* Le fond de la page */
   --bnum-color-surface: #f6f6f6;
@@ -97,6 +114,12 @@
   /* Texte sur fond danger */
   --bnum-text-on-danger-hover: var(--bnum-text-on-danger);
   --bnum-text-on-danger-active: var(--bnum-text-on-danger);
+  --bnum-text-on-tertiary: #000091;
+  /* Texte du bouton tertiaire */
+  --bnum-text-on-tertiary-hover: var(--bnum-text-on-tertiary);
+  --bnum-text-on-tertiary-active: var(--bnum-text-on-tertiary);
+  --bnum-text-on-info-background: #000091;
+  /* Texte sur fond info */
   --bnum-text-navbar: #ffffff;
   /* Sémantique de Feedback (vu sur les avatars) */
   --bnum-semantic-danger: #de350b;
@@ -240,6 +263,19 @@ html.dark-mode-custom:root {
   --bnum-color-danger: #ff5655;
   --bnum-color-danger-hover: #ff8c8c;
   --bnum-color-danger-active: #ffa6a6;
+  --bnum-color-success: #27a959;
+  --bnum-color-success-hover: #2fc168;
+  --bnum-color-success-active: #3fd77a;
+  --bnum-color-info: #669dff;
+  --bnum-color-info-hover: #8ab4ff;
+  --bnum-color-info-active: #a8c7ff;
+  --bnum-color-info-background: #1e2a4d;
+  --bnum-color-selected: #313178;
+  --bnum-color-focus: #5aa5ff;
+  --bnum-color-skeleton: #2f2f2f;
+  --bnum-color-skeleton-highlight: #545454;
+  /* Le tertiaire n'a pas de fond, seul le texte porte la couleur */
+  --bnum-color-tertiary: transparent;
   --bnum-color-background: #242424;
   /* Le fond de la page */
   --bnum-color-surface: #1e1e1e;
@@ -298,6 +334,12 @@ html.dark-mode-custom:root {
   /* Texte sur fond danger */
   --bnum-text-on-danger-hover: var(--bnum-text-on-danger);
   --bnum-text-on-danger-active: var(--bnum-text-on-danger);
+  --bnum-text-on-tertiary: #8585f6;
+  /* Texte du bouton tertiaire */
+  --bnum-text-on-tertiary-hover: var(--bnum-text-on-tertiary);
+  --bnum-text-on-tertiary-active: var(--bnum-text-on-tertiary);
+  --bnum-text-on-info-background: #8585f6;
+  /* Texte sur fond info */
   --bnum-text-navbar: #ffffff;
   /* Sémantique de Feedback (vu sur les avatars) */
   --bnum-semantic-danger: #de350b;
@@ -325,6 +367,12 @@ html.touch {
   --size-display-state: none;
   --size-margin-right-state: 0;
   --size-margin-left-state: 0;
+}
+:focus-visible {
+  outline-color: var(--bnum-color-focus);
+  outline-offset: 2px;
+  outline-style: solid;
+  outline-width: 2px;
 }
 body,
 html.dark-mode body {

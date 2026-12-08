@@ -152,7 +152,8 @@ export class SaveDialog {
 
     const legend = document.createElement('span');
     legend.slot = 'legend';
-    legend.append(create_icon('bolt'), ` ${t('quick_access')}`);
+    legend.className = 'roundrive-legend';
+    legend.append(create_icon('bolt'), t('quick_access'));
     group.append(legend);
 
     for (const entry of quick_access) {

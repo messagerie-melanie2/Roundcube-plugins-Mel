@@ -517,6 +517,8 @@ class roundrive_files_engine
         }
 
         $this->plugin->include_stylesheet($this->plugin->local_skin_path().'/style.css');
+        // Styles des modales stockage (design system) : propres au plugin, indépendants de la skin elastic
+        $this->plugin->include_stylesheet('css/storage-modals.css');
 
         if (!empty($template)) {
             $this->plugin->include_script('file_api.js');

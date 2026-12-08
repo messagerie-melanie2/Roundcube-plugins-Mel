@@ -5,6 +5,9 @@
  * dialogue de choix de dossier à maintenir, en rédaction comme en lecture.
  *
  * @param {string} default_folder - Dossier proposé (dernier dossier utilisé ou défaut de configuration)
+ * @param {Object} [texts] - Textes de la modale (ceux de roundrive par défaut)
+ * @param {string} [texts.title] - Titre
+ * @param {string} [texts.help] - Sous-titre explicatif
  * @returns {Promise<?string>} Dossier choisi (chaîne vide si le serveur doit appliquer son défaut),
  * ou `null` si l'utilisateur annule
  *
@@ -12,7 +15,7 @@
  * const dest = await choose_folder('Pièces jointes reçues');
  * if (dest === null) return;
  */
-export function choose_folder(default_folder) {
+export function choose_folder(default_folder, texts = {}) {
   if (typeof window.roundrive_choose_folder !== 'function') {
     return Promise.resolve('');
   }
@@ -22,6 +25,7 @@ export function choose_folder(default_folder) {
       (folder) => resolve(folder),
       default_folder,
       () => resolve(null),
+      texts,
     );
   });
 }

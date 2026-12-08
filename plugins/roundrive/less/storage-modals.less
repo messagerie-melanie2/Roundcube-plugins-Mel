@@ -1,0 +1,125 @@
+/*
+ * Modales stockage (design system bnum, skin mel_elastic) — styles propres au plugin roundrive.
+ * Compilé vers ../css/storage-modals.css (chargé par roundrive_files_engine::ui()).
+ */
+
+@space-xs: var(--bnum-space-xs, 0.25rem);
+@space-s: var(--bnum-space-s, 0.5rem);
+@space-m: var(--bnum-space-m, 1rem);
+@color-border: var(--bnum-color-border, #ddd);
+
+.roundrive-path-box {
+  background-color: var(--bnum-color-surface, #f6f6f6);
+  display: flex;
+  flex-direction: column;
+  gap: @space-xs;
+  margin-top: @space-m;
+  padding: var(--bnum-space-s, 0.75rem) @space-m;
+
+  &__label {
+    color: var(--bnum-text-hint, #666);
+    font-size: 0.875rem;
+  }
+
+  &__value {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Arbre de dossiers : cadre bordé, hauteur limitée dans « Enregistrer » */
+.roundrive-tree {
+  border: 1px solid @color-border;
+  max-height: 20rem;
+  overflow: auto;
+}
+
+/* « Joindre » : arbre à gauche, fichiers à droite (une colonne en layout étroit) */
+.roundrive-attach {
+  display: grid;
+  gap: @space-m;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  min-height: 18rem;
+
+  &__folders,
+  &__files {
+    min-width: 0;
+    overflow: auto;
+  }
+
+  &__folders {
+    border-right: 1px solid @color-border;
+    padding-right: @space-s;
+
+    .roundrive-tree {
+      border: 0;
+      max-height: none;
+    }
+  }
+
+  &__files {
+    min-height: 18rem;
+  }
+
+  /* Lignes skeleton : même rythme que les lignes de la liste, évite le saut de hauteur */
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    gap: @space-s;
+    padding: @space-s;
+
+    bnum-skeleton {
+      --bnum-skeleton-height: 2.5rem;
+
+      @media (prefers-reduced-motion: reduce) {
+        --bnum-skeleton-animation-state: paused;
+      }
+    }
+  }
+
+  /* Texte réservé aux technologies d'assistance */
+  &__sr-only {
+    border: 0;
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  &__footer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-m;
+    justify-content: space-between;
+  }
+
+  &__empty {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: @space-s;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    &__folders {
+      border-bottom: 1px solid @color-border;
+      border-right: 0;
+      padding-bottom: @space-s;
+      padding-right: 0;
+    }
+  }
+}
+
+/* Titre de modale et légende : icône alignée verticalement avec le texte */
+.roundrive-title,
+.roundrive-legend {
+  align-items: center;
+  display: inline-flex;
+  gap: @space-s;
+}

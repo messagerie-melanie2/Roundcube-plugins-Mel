@@ -68,6 +68,8 @@ class mel_workspace extends bnum_plugin
     public const KEY_TCHAT = 'tchat';
     public const string TASK_NAME = 'workspace';
 
+    private const int MAX_RECIPIENTS = 300;
+
     /**
      * @var string
      */
@@ -172,6 +174,12 @@ class mel_workspace extends bnum_plugin
                     } catch (\Throwable $th) {
                         //throw $th;
                     }
+                }
+                break;
+
+            case 'mail':
+                if ($this->get_current_action() === 'compose') {
+                    $this->add_hook('message_compose', [$this, 'message_compose']);
                 }
                 break;
 
@@ -1740,6 +1748,35 @@ class mel_workspace extends bnum_plugin
         $this->add_hook('workspace.users.services.delete', [$this, 'workspace_users_services_delete']);
         $this->add_hook('workspace.params.services.show', [$this, 'workspace_params_services_show']);
         $this->add_hook('workspace.service.get', [$this, 'workspace_service_get']);
+    }
+
+    /**
+     * Remplit les destinataires avec les membres de l'espace quand la rédaction est ouverte depuis « Ecrire aux participants ».
+     * Le serveur lit la liste lui-même pour éviter une URL trop longue.
+     */
+    public function message_compose(array $args): array
+    {
+        $uid = $args['param']['wsp_members'] ?? '';
+
+        if ($uid === '' || !Workspace::IsUIDValid($uid)) {
+            return $args;
+        }
+
+        $workspace = self::Workspace($uid);
+
+        if (!$workspace->exists() || !$workspace->hasUser()) {
+            return $args;
+        }
+
+        $current_email = $this->get_user()->email;
+        $emails = array_filter(
+            $workspace->users_mail(),
+            fn ($email) => is_string($email) && $email !== '' && $email !== $current_email
+        );
+
+        $args['param']['to'] = implode(', ', array_slice(array_values($emails), 0, self::MAX_RECIPIENTS));
+
+        return $args;
     }
 
     public function webcomponentScrollCount($args)

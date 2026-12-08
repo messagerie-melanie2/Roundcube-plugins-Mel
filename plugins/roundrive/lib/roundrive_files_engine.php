@@ -56,6 +56,17 @@ class roundrive_files_engine
 
     const API_VERSION = 2;
 
+    /** Préférence utilisateur : historique des dossiers de destination (accès rapide) */
+    const PREF_QUICK_ACCESS = 'roundrive_quick_access';
+    /** Nombre maximum de dossiers conservés dans l'historique */
+    const QUICK_ACCESS_MAX_ENTRIES = 20;
+    /** Nombre de dossiers proposés dans l'accès rapide (1 récent + les plus fréquents) */
+    const QUICK_ACCESS_DISPLAYED = 3;
+    /** Caractères interdits dans un nom de dossier */
+    const FORBIDDEN_FOLDER_NAME_PATTERN = '/[\\\\\/:*?"<>|]/';
+    /** Profondeur maximale d'un chemin de dossier */
+    const FOLDER_MAX_DEPTH = 10;
+
 
     /**
      * Class constructor
@@ -479,7 +490,15 @@ class roundrive_files_engine
             $this->plugin->add_label('save', 'cancel', 'saveto', 'saving',
                 'saveall', 'fromcloud', 'attachsel', 'selectfiles', 'attaching',
                 'collection_audio', 'collection_video', 'collection_image', 'collection_document',
-                'folderauthtitle', 'authenticating'
+                'folderauthtitle', 'authenticating',
+                // Modales stockage (design system, skin mel_elastic)
+                'files', 'create', 'linksel', 'shareddocuments', 'attacherror',
+                'modal_close', 'modal_back', 'save_help', 'quick_access', 'quick_access_recent',
+                'quick_access_frequent', 'choose_other_folder', 'create_folder', 'destination',
+                'will_be_created_in', 'location', 'folder_name', 'folder_name_hint',
+                'folder_error_empty', 'folder_error_invalid_char', 'folder_error_duplicate',
+                'folder_error_server', 'folder_created_selected', 'attach_title', 'folder_empty',
+                'select_all', 'files_selected_none', 'files_selected_one', 'files_selected_many', 'save_title_all', 'save_title_one', 'arialabelfoldertree', 'arialabelfilelist'
             );
         }
         else if ($this->rc->task == 'roundrive' && $this->rc->config->get('show_drive_task', true)) {
@@ -1167,6 +1186,10 @@ class roundrive_files_engine
         $dest   = str_replace($this->plugin->gettext('files'), '/', $dest);
         $result = $this->save_message_attachments($uid, '', $dest, empty($id) ? null : array($id), (string) $name);
 
+        if (count($result['saved']) > 0) {
+            $this->remember_quick_access($dest);
+        }
+
         if ($count = count($result['saved'])) {
             $msg = $this->plugin->gettext(array('name' => 'saveallnotice', 'vars' => array('n' => $count)));
             $this->rc->output->show_message($msg, 'confirmation');
@@ -1457,25 +1480,210 @@ class roundrive_files_engine
 
     /**
      * Handler for "folder create" function
+     *
+     * Valide le nom (caractères interdits, doublon insensible à la casse dans le dossier parent)
+     * puis crée le dossier. Retourne l'identifiant et le chemin du dossier créé.
      */
     protected function action_folder_create() {
       $result = array(
               'status' => 'OK',
               'req_id' => rcube_utils::get_input_value('req_id', rcube_utils::INPUT_GET),
       );
+
+      if (!$this->rc->check_request()) {
+        $result['status'] = 'NOK';
+        $result['reason'] = 'invalid_request';
+        echo json_encode($result);
+        exit;
+      }
+
       try {
-        $folder = str_replace($this->plugin->gettext('files'), '/', urldecode(rcube_utils::get_input_value('folder', rcube_utils::INPUT_POST)));
-        $folder = $this->encoderawpath($folder);
-        $this->filesystem->createDir($folder);
-        // Get the parent
-        $result['parent'] = $this->get_folder_parent(urldecode(rcube_utils::get_input_value('folder', rcube_utils::INPUT_POST)));
+        $raw_path = urldecode((string) rcube_utils::get_input_value('folder', rcube_utils::INPUT_POST));
+        $relative = $this->sanitize_folder_path($raw_path);
+        $segments = $relative === '' ? [] : explode('/', $relative);
+        $name = array_pop($segments);
+        $parent = implode('/', $segments);
+
+        $error_code = $this->validate_new_folder_name((string) $name, $parent);
+        if ($error_code !== null) {
+          $result['status'] = 'NOK';
+          $result['reason'] = $error_code;
+          $result['message'] = $this->plugin->gettext('folder_error_' . $error_code);
+          echo json_encode($result);
+          exit;
+        }
+
+        $this->filesystem->createDir($this->encoderawpath('/' . $relative));
+
+        $root = $this->plugin->gettext('files');
+        $result['parent'] = $root . ($parent === '' ? '' : '/' . $parent);
+        $result['path'] = $root . '/' . $relative;
+        $result['id'] = $result['path'];
       }
       catch (Exception $e) {
+        mel_logs::gi()->log(mel_logs::ERROR, "[roundrive] Création de dossier impossible : " . $e->getMessage());
         $result['status'] = 'NOK';
-        $result['reason'] = "Can't create folder";
+        $result['reason'] = 'server';
+        $result['message'] = $this->plugin->gettext('folder_error_server');
       }
       echo json_encode($result);
       exit;
+    }
+
+    /**
+     * Handler for "quick access" function : dossiers proposés en accès rapide.
+     */
+    protected function action_quick_access() {
+      $root = $this->plugin->gettext('files');
+      $result = array(
+              'status' => 'OK',
+              'req_id' => rcube_utils::get_input_value('req_id', rcube_utils::INPUT_GET),
+              'result' => array(),
+      );
+
+      try {
+        $entries = $this->compute_quick_access($this->load_quick_access());
+        foreach ($entries as $entry) {
+          $result['result'][] = array(
+                  'id'    => $root . '/' . $entry['path'],
+                  'path'  => $root . '/' . $entry['path'],
+                  'label' => basename($entry['path']),
+                  'badge' => $entry['badge'],
+          );
+        }
+      }
+      catch (Exception $e) {
+        mel_logs::gi()->log(mel_logs::ERROR, "[roundrive] Accès rapide indisponible : " . $e->getMessage());
+        $result['status'] = 'NOK';
+      }
+      echo json_encode($result);
+      exit;
+    }
+
+    /**
+     * Nettoie un chemin venant du client : retire le libellé racine et les « / » de tête,
+     * refuse la remontée de répertoire (« .. ») et les chemins trop profonds ou trop longs.
+     *
+     * @param string $path Chemin brut (avec ou sans le libellé racine)
+     *
+     * @return string Chemin relatif à la racine du drive, vide si racine ou invalide
+     */
+    protected function sanitize_folder_path(string $path): string
+    {
+      $root = $this->plugin->gettext('files');
+      if (strpos($path, $root) === 0) {
+        $path = substr($path, strlen($root));
+      }
+
+      $segments = array_values(array_filter(explode('/', $path), static fn ($segment) => $segment !== ''));
+
+      if (count($segments) > self::FOLDER_MAX_DEPTH || strlen(implode('/', $segments)) > 255 || in_array('..', $segments, true)) {
+        return '';
+      }
+
+      return implode('/', $segments);
+    }
+
+    /**
+     * Valide le nom d'un dossier à créer.
+     *
+     * @param string $name   Nom du dossier
+     * @param string $parent Dossier parent relatif à la racine du drive
+     *
+     * @return string|null Code d'erreur (`empty`, `invalid_char`, `duplicate`), null si valide
+     */
+    protected function validate_new_folder_name(string $name, string $parent): ?string
+    {
+      $name = trim($name);
+
+      if ($name === '') {
+        return 'empty';
+      }
+
+      if (preg_match(self::FORBIDDEN_FOLDER_NAME_PATTERN, $name) === 1 || $name === '.' || $name === '..') {
+        return 'invalid_char';
+      }
+
+      foreach ($this->filesystem->listContents($this->encoderawpath('/' . $parent), false) as $item) {
+        if ($item['type'] === 'dir' && mb_strtolower(urldecode($item['basename'])) === mb_strtolower($name)) {
+          return 'duplicate';
+        }
+      }
+
+      return null;
+    }
+
+    /**
+     * Historique des dossiers de destination de l'utilisateur.
+     *
+     * @return array<string, array{last_used_at: int, use_count: int}> Indexé par chemin relatif
+     */
+    protected function load_quick_access(): array
+    {
+      $stored = $this->rc->config->get(self::PREF_QUICK_ACCESS, []);
+
+      return is_array($stored) ? $stored : [];
+    }
+
+    /**
+     * Mémorise un enregistrement réussi dans un dossier (date et compteur), et purge l'historique.
+     *
+     * @param string $dest Dossier de destination (avec ou sans le libellé racine)
+     *
+     * @return void
+     */
+    protected function remember_quick_access(string $dest): void
+    {
+      $path = $this->sanitize_folder_path($dest);
+      if ($path === '') {
+        return;
+      }
+
+      $entries = $this->load_quick_access();
+      $entries[$path] = [
+              'last_used_at' => time(),
+              'use_count'    => (int) ($entries[$path]['use_count'] ?? 0) + 1,
+      ];
+
+      uasort($entries, static fn ($a, $b) => $b['last_used_at'] <=> $a['last_used_at']);
+      $entries = array_slice($entries, 0, self::QUICK_ACCESS_MAX_ENTRIES, true);
+
+      $this->rc->user->save_prefs([self::PREF_QUICK_ACCESS => $entries]);
+    }
+
+    /**
+     * Calcule les dossiers de l'accès rapide : le plus récent, puis les plus utilisés
+     * (égalité : le plus récent l'emporte). Les dossiers disparus sont écartés.
+     *
+     * @param array<string, array{last_used_at: int, use_count: int}> $entries Historique
+     *
+     * @return array<int, array{path: string, badge: string}> `badge` vaut `recent` ou `frequent`
+     */
+    protected function compute_quick_access(array $entries): array
+    {
+      $existing = array_filter(
+        $entries,
+        fn ($data, $path) => $this->filesystem->has($this->encoderawpath('/' . $path)),
+        ARRAY_FILTER_USE_BOTH
+      );
+
+      $by_recent = $existing;
+      uasort($by_recent, static fn ($a, $b) => $b['last_used_at'] <=> $a['last_used_at']);
+
+      $result = [];
+      $latest = array_key_first($by_recent);
+      if ($latest === null) {
+        return $result;
+      }
+      $result[] = ['path' => (string) $latest, 'badge' => 'recent'];
+      unset($by_recent[$latest]);
+
+      uasort($by_recent, static fn ($a, $b) => [$b['use_count'], $b['last_used_at']] <=> [$a['use_count'], $a['last_used_at']]);
+      foreach (array_slice(array_keys($by_recent), 0, self::QUICK_ACCESS_DISPLAYED - 1) as $path) {
+        $result[] = ['path' => (string) $path, 'badge' => 'frequent'];
+      }
+
+      return $result;
     }
 
     /**

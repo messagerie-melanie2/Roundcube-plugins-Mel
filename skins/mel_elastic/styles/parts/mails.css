@@ -348,15 +348,15 @@ html.layout-small .popover:not(.select-menu) {
   --bnum-button-border-radius: 5px;
   --bnum-button-font-weight: normal;
   --bnum-icon-font-size: 1.75rem;
-  --bnum-button-tertiary-text-color: var(--bnum-color-primary);
-  --bnum-button-tertiary-hover-text-color: var(--bnum-color-primary);
-  --bnum-button-tertiary-hover-background-color: var(--bnum-color-in-surface-hover);
-  --bnum-button-tertiary-active-background-color: var(--bnum-color-in-surface-active);
+  --bnum-button-tertiary-no-outline-text-color: var(--bnum-color-primary);
+  --bnum-button-tertiary-no-outline-hover-text-color: var(--bnum-color-primary);
+  --bnum-button-tertiary-no-outline-hover-background-color: var(--bnum-color-in-surface-hover);
+  --bnum-button-tertiary-no-outline-active-background-color: var(--bnum-color-in-surface-active);
   font-size: var(--bnum-font-size-s);
 }
 html.dark-mode #searchmenu #s_reset_filters,
 html.dark-mode-custom #searchmenu #s_reset_filters {
-  --bnum-button-tertiary-hover-text-color: var(--bnum-color-primary-hover);
+  --bnum-button-tertiary-no-outline-hover-text-color: var(--bnum-color-primary-hover);
 }
 /* ===== Bloc "Pièces jointes" (vue message) — plugin mel_elastic ===== */
 .bnum-attachments {
@@ -401,10 +401,10 @@ html.dark-mode-custom #searchmenu #s_reset_filters {
   margin-left: auto;
 }
 /* Boutons texte du bloc (« Actions », « + N autres ») : bleu, compacts */
-.bnum-attachments bnum-tertiary-button {
+.bnum-attachments bnum-button[data-variation="tertiary-no-outline"] {
   --bnum-button-padding: 2px 6px;
-  --bnum-button-tertiary-text-color: var(--bnum-color-primary, #000091);
-  --bnum-button-tertiary-hover-text-color: var(--bnum-color-primary-hover, #1212ff);
+  --bnum-button-tertiary-no-outline-text-color: var(--bnum-color-primary, #000091);
+  --bnum-button-tertiary-no-outline-hover-text-color: var(--bnum-color-primary-hover, #1212ff);
   color: var(--bnum-color-primary, #000091);
   font-size: 0.8125rem;
   font-weight: var(--bnum-font-weight-medium, 500);

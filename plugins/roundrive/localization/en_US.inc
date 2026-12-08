@@ -104,4 +104,33 @@ $labels['arialabelfilesavedialog'] = 'File(s) saving dialog';
 $labels['arialabelfileprops'] = 'File properties';
 $labels['arialabelfilecontent'] = 'File content';
 
+// Storage dialogs (design system rework)
+$labels['modal_close'] = 'Close';
+$labels['modal_back'] = 'Back';
+$labels['save_help'] = 'Attachments will be saved in the selected folder.';
+$labels['quick_access'] = 'Quick access';
+$labels['quick_access_recent'] = 'Last used';
+$labels['quick_access_frequent'] = 'Frequent';
+$labels['choose_other_folder'] = 'Choose another folder';
+$labels['create_folder'] = 'Create a folder';
+$labels['destination'] = 'Destination';
+$labels['will_be_created_in'] = 'Will be created in';
+$labels['location'] = 'Location';
+$labels['folder_name'] = 'Folder name';
+$labels['folder_name_hint'] = 'The characters / \\ : * ? " < > | are not allowed.';
+$labels['folder_error_empty'] = 'The folder name is empty.';
+$labels['folder_error_invalid_char'] = 'The name contains a forbidden character.';
+$labels['folder_error_duplicate'] = 'A folder with this name already exists here.';
+$labels['folder_error_server'] = 'The folder could not be created.';
+$labels['folder_created_selected'] = 'Folder $name created and selected.';
+$labels['attach_title'] = 'Attach files from storage';
+$labels['folder_empty'] = 'This folder contains no file.';
+$labels['select_all'] = 'Select all';
+$labels['files_selected_none'] = 'No file selected';
+$labels['files_selected_one'] = '1 file selected';
+$labels['files_selected_many'] = '$n files selected';
+$labels['save_title_all'] = 'Save all to storage';
+$labels['save_title_one'] = 'Save to storage';
+$labels['arialabelfoldertree'] = 'Folder tree';
+$labels['arialabelfilelist'] = 'Folder files';
 ?>

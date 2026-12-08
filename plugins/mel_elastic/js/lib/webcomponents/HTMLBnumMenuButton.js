@@ -8,7 +8,7 @@ export const EVENT_MENU_SELECT = 'bnum-menu-select';
  * avec `bnum-menu-item`. Retirer ce fichier de mel_elastic une fois intégré.
  *
  * Bouton ouvrant un menu d'actions (pattern ARIA « menu button »). Le déclencheur est un
- * `bnum-tertiary-button` du design system : son hôte est lui-même `role="button"`, focusable et
+ * `bnum-button` (variation `tertiary-no-outline`) du design system : son hôte est lui-même `role="button"`, focusable et
  * activable au clavier, les attributs `aria-haspopup`/`aria-expanded` y sont donc posés directement.
  *
  * @structure
@@ -56,7 +56,8 @@ export default class HTMLBnumMenuButton extends AHTMLCustomInternalElement {
     this.#_menu.hidden = true;
     this.#_menu.append(...this.querySelectorAll(':scope > bnum-menu-item'));
 
-    this.#_trigger = document.createElement('bnum-tertiary-button');
+    this.#_trigger = document.createElement('bnum-button');
+    this.#_trigger.setAttribute('data-variation', 'tertiary-no-outline');
     this.#_trigger.setAttribute('data-icon', 'keyboard_arrow_down');
     this.#_trigger.setAttribute('data-icon-pos', 'right');
     this.#_trigger.setAttribute('aria-haspopup', 'menu');

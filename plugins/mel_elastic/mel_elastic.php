@@ -70,6 +70,12 @@ class mel_elastic extends bnum_plugin
      */
     private $cssFolders = ["styles"];
 
+    /** Dossier du design system, relatif au dossier du plugin. */
+    private const DESIGN_SYSTEM_PATH = '../../skins/mel_elastic/design-system';
+
+    /** Module JS (bundle) du design system. */
+    private const DESIGN_SYSTEM_FILE = 'ds-module-bnum.js';
+
     /**
      * Liste des fichiers CSS à charger.
      *
@@ -136,7 +142,8 @@ class mel_elastic extends bnum_plugin
             $this->include_script('../../skins/mel_elastic/ui.js');
             $this->include_module('elastic_ui.js', '../../skins/mel_elastic', 'foot');
             $this->include_module('mel_elastic_ui.js', '../../skins/mel_elastic', 'foot');
-            $this->include_component('ds-module-bnum.js', '../../skins/mel_elastic/design-system', 'mel_elastic');
+            $this->preload_design_system();
+            $this->include_component(self::DESIGN_SYSTEM_FILE, self::DESIGN_SYSTEM_PATH, 'mel_elastic');
             $this->include_component('bnum-design-system.js', '../../skins/mel_elastic', 'mel_elastic');
             $this->include_script('../../skins/mel_elastic/jquery.datetimepicker.full.min.js');
             $this->rc->output->set_env('mel_themes', $this->mep_themes());
@@ -171,6 +178,34 @@ class mel_elastic extends bnum_plugin
         }
 
 
+    }
+
+    /**
+     * Précharge le module du design system pour qu'il soit téléchargé dès la lecture du `<head>`,
+     * en parallèle du reste, au lieu d'attendre l'exécution des scripts qui le consomment.
+     *
+     * L'URL doit être strictement identique à celle du `<script type="module">` (chemin et `?v=`
+     * ajouté par mel_metapage::appendTo), sinon le navigateur télécharge le module deux fois.
+     *
+     * @return void
+     */
+    private function preload_design_system(): void
+    {
+        if (!is_object($this->rc->output) || $this->rc->output->type !== 'html') {
+            return;
+        }
+
+        $url = 'plugins/mel_elastic/' . self::DESIGN_SYSTEM_PATH . '/' . self::DESIGN_SYSTEM_FILE;
+
+        if (class_exists('Version')) {
+            $url .= '?v=' . Version::VERSION . '.' . Version::BUILD;
+        }
+
+        $this->rc->output->add_header(html::tag('link', [
+            'rel' => 'modulepreload',
+            'href' => $url,
+            'fetchpriority' => 'high',
+        ]));
     }
 
     /**

@@ -868,8 +868,8 @@ async function retry(fn, attempts, delay, signal) {
     }
 }
 
-var css_248z$y = ":host([block]){display:block;flex:1;width:100%}:host(.flex){display:flex}:host(.center){align-items:center;justify-content:center;text-align:center}";
-var style$v = css_248z$y;
+var css_248z$J = ":host([block]){display:block;flex:1;width:100%}:host(.flex){display:flex}:host(.center){align-items:center;justify-content:center;text-align:center}";
+var style$E = css_248z$J;
 
 class BnumDOM {
     /**
@@ -1837,7 +1837,7 @@ class BnumElement extends HTMLElement {
 /**
  * Style commun à tous les BnumElement.
  */
-const BASE_STYLE = BnumElement.ConstructCSSStyleSheet(style$v);
+const BASE_STYLE = BnumElement.ConstructCSSStyleSheet(style$E);
 
 class RotomecaCookies {
     /**
@@ -3301,6 +3301,7 @@ const TAG_SECONDARY = `${TAG_PREFIX}-secondary-button`;
 const TAG_TERTIARY = `${TAG_PREFIX}-tertiary-button`;
 const TAG_DANGER = `${TAG_PREFIX}-danger-button`;
 const TAG_TOGGLE_BUTTON = `${TAG_PREFIX}-toggle-button`;
+const TAG_PICTURE = `${TAG_PREFIX}-img`;
 const TAG_CARD_TITLE = `${TAG_PREFIX}-card-title`;
 const TAG_CARD = `${TAG_PREFIX}-card`;
 const TAG_CARD_EMAIL = `${TAG_PREFIX}-card-email`;
@@ -3336,10 +3337,20 @@ const TAG_ALERT_ERROR = `${TAG_ALERT}-error`;
 const TAG_ALERT_CUSTOM = `${TAG_ALERT}-custom`;
 const TAG_BADGE = `${TAG_PREFIX}-badge`;
 const TAG_DIVIDER = `${TAG_PREFIX}-divider`;
+const TAG_SKELETON = `${TAG_PREFIX}-skeleton`;
+const TAG_CHECKBOX = `${TAG_PREFIX}-checkbox`;
+const TAG_BUTTON_GROUP = `${TAG_PREFIX}-button-group`;
 const TAG_FRAGMENT = `${TAG_PREFIX}-fragment`;
 const TAG_RADIO = `${TAG_PREFIX}-radio`;
 const TAG_RADIO_GROUP = `${TAG_PREFIX}-radio-group`;
 const TAG_TREE = `${TAG_PREFIX}-tree`;
+const TAG_STEPPER = `${TAG_PREFIX}-stepper`;
+const TAG_MODAL = `${TAG_PREFIX}-modal`;
+const TAG_RADIO_TILE = `${TAG_PREFIX}-radio-tile`;
+const TAG_DISCLOSURE = `${TAG_PREFIX}-disclosure`;
+const TAG_SELECT_LIST_ITEM = `${TAG_PREFIX}-select-list-item`;
+const TAG_SELECT_LIST = `${TAG_PREFIX}-select-list`;
+const TAG_TREE_ITEM = `${TAG_PREFIX}-tree-item`;
 
 /**
  * Classe de gestion de planification d'exécution de callback.
@@ -3710,11 +3721,11 @@ function OnIconChangeInitializer$1(event, self) {
     });
 }
 
-var css_248z$x = "@font-face{font-family:Material Symbols Outlined;font-style:normal;font-weight:200;src:url(fonts/material-symbol-v2.woff2) format(\"woff2\")}.material-symbols-outlined{word-wrap:normal;-moz-font-feature-settings:\"liga\";-moz-osx-font-smoothing:grayscale;direction:ltr;display:inline-block;font-family:Material Symbols Outlined;font-size:24px;font-style:normal;font-weight:400;letter-spacing:normal;line-height:1;text-transform:none;white-space:nowrap}";
-var symbols = css_248z$x;
+var css_248z$I = "@font-face{font-family:Material Symbols Outlined;font-style:normal;font-weight:200;src:url(fonts/material-symbol-v2.woff2) format(\"woff2\")}.material-symbols-outlined{word-wrap:normal;-moz-font-feature-settings:\"liga\";-moz-osx-font-smoothing:grayscale;direction:ltr;display:inline-block;font-family:Material Symbols Outlined;font-size:24px;font-style:normal;font-weight:400;letter-spacing:normal;line-height:1;text-transform:none;white-space:nowrap}";
+var symbols = css_248z$I;
 
-var css_248z$w = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{font-size:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem));font-variation-settings:\"FILL\" var(--bnum-icon-fill,0),\"wght\" var(--bnum-icon-weight,300),\"GRAD\" var(--bnum-icon-grad,0),\"opsz\" var(--bnum-icon-opsz,24);font-weight:var(--bnum-icon-font-weight,var(--bnum-font-weight-normal,normal));height:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem));line-height:var(--bnum-icon-line-height,1);width:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem))}:host(:state(loading)){opacity:0}";
-var style$u = css_248z$w;
+var css_248z$H = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{font-size:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem));font-variation-settings:\"FILL\" var(--bnum-icon-fill,0),\"wght\" var(--bnum-icon-weight,300),\"GRAD\" var(--bnum-icon-grad,0),\"opsz\" var(--bnum-icon-opsz,24);font-weight:var(--bnum-icon-font-weight,var(--bnum-font-weight-normal,normal));height:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem));line-height:var(--bnum-icon-line-height,1);width:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem))}:host(:state(loading)){opacity:0}";
+var style$D = css_248z$H;
 
 /**
  * Classe CSS utilisée pour les icônes Material Symbols.
@@ -3732,7 +3743,7 @@ const FONT_SRC = symbols.match(/url\(([^)]+)\)/)?.[1] ??
 const SYMBOLS = BnumElement.ConstructCSSStyleSheet(symbols
     .replaceAll(`.${ICON_CLASS}`, ':host')
     .replaceAll('fonts/material-symbol-v2.woff2', FONT_SRC));
-const STYLE = BnumElement.ConstructCSSStyleSheet(style$u);
+const STYLE = BnumElement.ConstructCSSStyleSheet(style$D);
 /** Nom de famille de la police Material Symbols. */
 const FONT_FAMILY = 'Material Symbols Outlined';
 /** Spécification utilisée pour interroger `document.fonts`. */
@@ -3993,10 +4004,11 @@ let HTMLBnumIcon = (() => {
  * @constant
  * @default /^[0-9a-zA-Z]+$/
  */
+const REG_LIGHT_PICTURE_NAME = /(-light)\.(([\w\d]+)|\1?.+)$/;
 const REG_XSS_SAFE = /^[-.\w\s%()]+$/;
 
-var css_248z$v = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-font-size:var(--bnum-font-size-xl);border-radius:var(--bnum-button-border-radius,0);cursor:var(--bnum-button-cursor,pointer);display:var(--bnum-button-display,inline-block);font-weight:var(--bnum-button-font-weight,600);height:var(--bnum-button-height,-moz-fit-content);height:var(--bnum-button-height,fit-content);line-height:1.5rem;padding:var(--bnum-button-padding,.5rem 1rem);transition:background-color .2s ease,color .2s ease;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(rounded)){border-radius:var(--bnum-button-rounded-border-radius,5px)}:host(:state(without-icon)){padding-bottom:var(--bnum-button-without-icon-padding-bottom,7.5px);padding-top:var(--bnum-button-without-icon-padding-top,7.5px)}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:var(--bnum-button-disabled-opacity,.6);pointer-events:var(--bnum-button-disabled-pointer-events,none)}:host(:state(loading)){cursor:progress}:host(:state(icon)){--bnum-button-icon-gap:var(--custom-bnum-button-icon-margin,var(--bnum-space-s,10px))}:host(:state(icon))>.wrapper{align-items:center;display:flex;flex-direction:row;gap:var(--bnum-button-icon-gap);justify-content:var(--bnum-button-justify-content,center)}:host(:state(icon-pos-left)) .wrapper{flex-direction:row-reverse}:host(:focus-visible){outline:2px solid #0969da;outline-offset:2px}:host>.wrapper{align-items:var(--bnum-button-wrapper-align-items,center);display:var(--bnum-button-wrapper-display,flex)}:host bnum-icon.icon{display:var(--bnum-button-icon-display,flex)}:host bnum-icon.icon.hidden{display:none}:host bnum-icon.loader{display:var(--bnum-button-loader-display,flex)}:host(:is(:state(loading):state(without-icon-loading))) slot{display:none}@keyframes spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host .loader,:host .spin,:host(:state(loading)) .icon{animation:spin var(--bnum-button-spin-duration,.75s) var(--bnum-button-spin-timing,linear) var(--bnum-button-spin-iteration,infinite)}:host(:state(hide-text-on-small)) .slot,:host(:state(hide-text-on-touch)) .slot{display:var(--size-display-state,inline-block)}:host(:state(hide-text-on-small)) .icon,:host(:state(hide-text-on-touch)) .icon{margin-left:var(--size-margin-left-state,var(--custom-button-icon-margin-left))!important;margin-right:var(--size-margin-right-state,var(--custom-button-icon-margin-right))!important}:host .hidden,:host [hidden]{display:none!important}:host(:state(primary)){background-color:var(--bnum-button-primary-background-color,var(--bnum-color-primary));border:var(--bnum-button-primary-border,solid thin var(--bnum-button-primary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-primary-text-color,var(--bnum-text-on-primary))}:host(:state(primary):hover){background-color:var(--bnum-button-primary-hover-background-color,var(--bnum-color-primary-hover));border:var(--bnum-button-primary-hover-border,solid thin var(--bnum-button-primary-hover-border-color,var(--bnum-color-primary-hover)));color:var(--bnum-button-primary-hover-text-color,var(--bnum-text-on-primary-hover))}:host(:state(primary):active){background-color:var(--bnum-button-primary-active-background-color,var(--bnum-color-primary-active));border:var(--bnum-button-primary-active-border,solid thin var(--bnum-button-primary-active-border-color,var(--bnum-color-primary-active)));color:var(--bnum-button-primary-active-text-color,var(--bnum-text-on-primary-active))}:host(:state(secondary)){background-color:var(--bnum-button-secondary-background-color,var(--bnum-color-secondary));border:var(--bnum-button-secondary-border,solid thin var(--bnum-button-secondary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-text-color,var(--bnum-text-on-secondary))}:host(:state(secondary):hover){background-color:var(--bnum-button-secondary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-secondary-hover-border,solid thin var(--bnum-button-secondary-hover-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-hover-text-color,var(--bnum-text-on-secondary-hover))}:host(:state(secondary):active){background-color:var(--bnum-button-secondary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-secondary-active-border,solid thin var(--bnum-button-secondary-active-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-active-text-color,var(--bnum-text-on-secondary-active))}:host(:state(tertiary)){background-color:var(--bnum-button-tertiary-background-color,var(--bnum-color-tertiary));border:var(--bnum-button-tertiary-border,solid thin var(--bnum-button-tertiary-border-color,transparent));color:var(--bnum-button-tertiary-text-color,var(--bnum-text-on-tertiary))}:host(:state(tertiary):hover){background-color:var(--bnum-button-tertiary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-tertiary-hover-border,solid thin var(--bnum-button-tertiary-hover-border-color,transparent));color:var(--bnum-button-tertiary-hover-text-color,var(--bnum-text-on-tertiary-hover))}:host(:state(tertiary):active){background-color:var(--bnum-button-tertiary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-tertiary-active-border,solid thin var(--bnum-button-tertiary-active-border-color,transparent));color:var(--bnum-button-tertiary-active-text-color,var(--bnum-text-on-tertiary-active))}:host(:state(danger)){background-color:var(--bnum-button-danger-background-color,var(--bnum-color-danger));border:var(--bnum-button-danger-border,solid thin var(--bnum-button-danger-border-color,var(--bnum-color-danger)));color:var(--bnum-button-danger-text-color,var(--bnum-text-on-danger))}:host(:state(danger):hover){background-color:var(--bnum-button-danger-hover-background-color,var(--bnum-color-danger-hover));border:var(--bnum-button-danger-hover-border,solid thin var(--bnum-button-danger-hover-border-color,var(--bnum-color-danger-hover)));color:var(--bnum-button-danger-hover-text-color,var(--bnum-text-on-danger-hover))}:host(:state(danger):active){background-color:var(--bnum-button-danger-active-background-color,var(--bnum-color-danger-active));border:var(--bnum-button-danger-active-border,solid thin var(--bnum-button-danger-active-border-color,var(--bnum-color-danger-active)));color:var(--bnum-button-danger-active-text-color,var(--bnum-text-on-danger-active))}:host(:state(tertiary)){--bnum-button-justify-content:start;--bnum-button-font-weight:600;transition:none}";
-var style$t = css_248z$v;
+var css_248z$G = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-font-size:var(--bnum-font-size-xl);border-radius:var(--bnum-button-border-radius,0);cursor:var(--bnum-button-cursor,pointer);display:var(--bnum-button-display,inline-block);font-weight:var(--bnum-button-font-weight,600);height:var(--bnum-button-height,-moz-fit-content);height:var(--bnum-button-height,fit-content);line-height:1.5rem;padding:var(--bnum-button-padding,.5rem 1rem);transition:background-color .2s ease,color .2s ease;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(rounded)){border-radius:var(--bnum-button-rounded-border-radius,5px)}:host(:state(without-icon)){padding-bottom:var(--bnum-button-without-icon-padding-bottom,7.5px);padding-top:var(--bnum-button-without-icon-padding-top,7.5px)}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:var(--bnum-button-disabled-opacity,.6);pointer-events:var(--bnum-button-disabled-pointer-events,none)}:host(:state(loading)){cursor:progress}:host(:state(icon)){--bnum-button-icon-gap:var(--custom-bnum-button-icon-margin,var(--bnum-space-s,10px))}:host(:state(icon))>.wrapper{align-items:center;display:flex;flex-direction:row;gap:var(--bnum-button-icon-gap);justify-content:var(--bnum-button-justify-content,center)}:host(:state(icon-pos-left)) .wrapper{flex-direction:row-reverse}:host(:focus-visible){outline:2px solid #0969da;outline-offset:2px}:host>.wrapper{align-items:var(--bnum-button-wrapper-align-items,center);display:var(--bnum-button-wrapper-display,flex)}:host bnum-icon.icon{display:var(--bnum-button-icon-display,flex)}:host bnum-icon.icon.hidden{display:none}:host bnum-icon.loader{display:var(--bnum-button-loader-display,flex)}:host(:is(:state(loading):state(without-icon-loading))) slot{display:none}@keyframes spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host .loader,:host .spin,:host(:state(loading)) .icon{animation:spin var(--bnum-button-spin-duration,.75s) var(--bnum-button-spin-timing,linear) var(--bnum-button-spin-iteration,infinite)}:host(:state(hide-text-on-small)) .slot,:host(:state(hide-text-on-touch)) .slot{display:var(--size-display-state,inline-block)}:host(:state(hide-text-on-small)) .icon,:host(:state(hide-text-on-touch)) .icon{margin-left:var(--size-margin-left-state,var(--custom-button-icon-margin-left))!important;margin-right:var(--size-margin-right-state,var(--custom-button-icon-margin-right))!important}:host .hidden,:host [hidden]{display:none!important}:host(:state(primary)){background-color:var(--bnum-button-primary-background-color,var(--bnum-color-primary));border:var(--bnum-button-primary-border,solid thin var(--bnum-button-primary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-primary-text-color,var(--bnum-text-on-primary))}:host(:state(primary):hover){background-color:var(--bnum-button-primary-hover-background-color,var(--bnum-color-primary-hover));border:var(--bnum-button-primary-hover-border,solid thin var(--bnum-button-primary-hover-border-color,var(--bnum-color-primary-hover)));color:var(--bnum-button-primary-hover-text-color,var(--bnum-text-on-primary-hover))}:host(:state(primary):active){background-color:var(--bnum-button-primary-active-background-color,var(--bnum-color-primary-active));border:var(--bnum-button-primary-active-border,solid thin var(--bnum-button-primary-active-border-color,var(--bnum-color-primary-active)));color:var(--bnum-button-primary-active-text-color,var(--bnum-text-on-primary-active))}:host(:state(secondary)){background-color:var(--bnum-button-secondary-background-color,var(--bnum-color-secondary));border:var(--bnum-button-secondary-border,solid thin var(--bnum-button-secondary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-text-color,var(--bnum-text-on-secondary))}:host(:state(secondary):hover){background-color:var(--bnum-button-secondary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-secondary-hover-border,solid thin var(--bnum-button-secondary-hover-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-hover-text-color,var(--bnum-text-on-secondary-hover))}:host(:state(secondary):active){background-color:var(--bnum-button-secondary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-secondary-active-border,solid thin var(--bnum-button-secondary-active-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-active-text-color,var(--bnum-text-on-secondary-active))}:host(:state(tertiary)){background-color:var(--bnum-button-tertiary-background-color,var(--bnum-color-tertiary));border:var(--bnum-button-tertiary-border,solid thin var(--bnum-button-tertiary-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-text-color,var(--bnum-text-on-tertiary))}:host(:state(tertiary):hover){background-color:var(--bnum-button-tertiary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-tertiary-hover-border,solid thin var(--bnum-button-tertiary-hover-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-hover-text-color,var(--bnum-text-on-tertiary-hover))}:host(:state(tertiary):active){background-color:var(--bnum-button-tertiary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-tertiary-active-border,solid thin var(--bnum-button-tertiary-active-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-active-text-color,var(--bnum-text-on-tertiary-active))}:host(:state(tertiary-no-outline)){background-color:var(--bnum-button-tertiary-no-outline-background-color,var(--bnum-color-tertiary));border:var(--bnum-button-tertiary-no-outline-border,solid thin var(--bnum-button-tertiary-no-outline-border-color,transparent));color:var(--bnum-button-tertiary-no-outline-text-color,var(--bnum-text-on-tertiary))}:host(:state(tertiary-no-outline):hover){background-color:var(--bnum-button-tertiary-no-outline-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-tertiary-no-outline-hover-border,solid thin var(--bnum-button-tertiary-no-outline-hover-border-color,transparent));color:var(--bnum-button-tertiary-no-outline-hover-text-color,var(--bnum-text-on-tertiary-hover))}:host(:state(tertiary-no-outline):active){background-color:var(--bnum-button-tertiary-no-outline-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-tertiary-no-outline-active-border,solid thin var(--bnum-button-tertiary-no-outline-active-border-color,transparent));color:var(--bnum-button-tertiary-no-outline-active-text-color,var(--bnum-text-on-tertiary-active))}:host(:state(danger)){background-color:var(--bnum-button-danger-background-color,var(--bnum-color-danger));border:var(--bnum-button-danger-border,solid thin var(--bnum-button-danger-border-color,var(--bnum-color-danger)));color:var(--bnum-button-danger-text-color,var(--bnum-text-on-danger))}:host(:state(danger):hover){background-color:var(--bnum-button-danger-hover-background-color,var(--bnum-color-danger-hover));border:var(--bnum-button-danger-hover-border,solid thin var(--bnum-button-danger-hover-border-color,var(--bnum-color-danger-hover)));color:var(--bnum-button-danger-hover-text-color,var(--bnum-text-on-danger-hover))}:host(:state(danger):active){background-color:var(--bnum-button-danger-active-background-color,var(--bnum-color-danger-active));border:var(--bnum-button-danger-active-border,solid thin var(--bnum-button-danger-active-border-color,var(--bnum-color-danger-active)));color:var(--bnum-button-danger-active-text-color,var(--bnum-text-on-danger-active))}:host(:state(tertiary)),:host(:state(tertiary-no-outline)){--bnum-button-justify-content:start;--bnum-button-font-weight:600;transition:none}:host(:state(size-sm)){--bnum-icon-font-size:var(--bnum-font-size-l);font-size:var(--bnum-button-sm-font-size,.875rem);line-height:1.5rem;padding:var(--bnum-button-sm-padding,.25rem .75rem)}:host(:state(size-sm):state(without-icon)){padding-bottom:var(--bnum-button-sm-padding-block,.25rem);padding-top:var(--bnum-button-sm-padding-block,.25rem)}";
+var style$C = css_248z$G;
 
 function OnIconChangeInitializer(event, instance) {
     event.push((newValue, oldValue) => {
@@ -4031,19 +4043,21 @@ const CLASS_SLOT = 'slot';
 const CLASS_ICON$1 = 'icon';
 // --- Attributes ---
 const ATTR_ROUNDED = 'rounded';
-const ATTR_LOADING = 'loading';
-const ATTR_DISABLED$1 = 'disabled';
+const ATTR_LOADING$1 = 'loading';
+const ATTR_DISABLED$3 = 'disabled';
 const ATTR_VARIATION$2 = 'variation'; // or 'data-variation'
-const ATTR_ICON$2 = 'icon';
+const ATTR_ICON$5 = 'icon';
 const ATTR_ICON_POS = 'icon-pos';
 const ATTR_ICON_MARGIN = 'icon-margin';
 const ATTR_HIDE = 'hide';
+const ATTR_SIZE$2 = 'size'; // data-size
+const ATTR_TYPE$2 = 'type';
 // --- States (Internal/CSS) ---
 const STATE_ICON$2 = 'icon';
 const STATE_WITHOUT_ICON = 'without-icon';
 const STATE_ROUNDED = 'rounded';
 const STATE_LOADING$1 = 'loading';
-const STATE_DISABLED$3 = 'disabled';
+const STATE_DISABLED$4 = 'disabled';
 // --- Events ---
 const EVENT_ICON = 'icon'; // Suffix
 const EVENT_VARIATION = 'variation'; // Suffix
@@ -4057,12 +4071,14 @@ const CSS_PROPERTY_ICON_MARGIN = '--bnum-button-icon-gap';
 // Definition for attribute mapping in Factory
 const BUTTON_ATTRIBUTE_MAP = [
     { prop: 'rounded', attr: ATTR_ROUNDED, isBool: true },
-    { prop: 'loading', attr: ATTR_LOADING, isBool: true },
-    { prop: 'icon', attr: `data-${ATTR_ICON$2}` },
+    { prop: 'loading', attr: ATTR_LOADING$1, isBool: true },
+    { prop: 'icon', attr: `data-${ATTR_ICON$5}` },
     { prop: 'iconPos', attr: `data-${ATTR_ICON_POS}` },
     { prop: 'variation', attr: `data-${ATTR_VARIATION$2}` },
     { prop: 'hideOn', attr: `data-${ATTR_HIDE}` },
     { prop: 'iconMargin', attr: `data-${ATTR_ICON_MARGIN}` },
+    { prop: 'size', attr: `data-${ATTR_SIZE$2}` },
+    { prop: 'type', attr: ATTR_TYPE$2 },
 ];
 // Default Options for Factory
 const DEFAULT_BUTTON_OPTIONS = {
@@ -4076,11 +4092,21 @@ const ButtonVariation = {
     PRIMARY: 'primary',
     SECONDARY: 'secondary',
     TERTIARY: 'tertiary',
+    TERTIARY_NO_OUTLINE: 'tertiary-no-outline',
     DANGER: 'danger',
 };
 const IconPosition = {
     LEFT: 'left',
     RIGHT: 'right',
+};
+const ButtonSize = {
+    SMALL: 'sm',
+    MEDIUM: 'md',
+};
+const ButtonType = {
+    BUTTON: 'button',
+    SUBMIT: 'submit',
+    RESET: 'reset',
 };
 const HideTextOnLayoutSize = {
     SMALL: 'small',
@@ -4095,7 +4121,7 @@ const HideTextOnLayoutSize = {
 const ICON_LOADER = 'progress_activity';
 //#endregion External Constants
 //#region Template
-const TEMPLATE$j = (h("div", { class: CLASS_WRAPPER, part: "container", children: [h("span", { class: CLASS_SLOT, children: h("slot", {}) }), h(HTMLBnumIcon, { hidden: "true", class: CLASS_ICON$1 })] }));
+const TEMPLATE$s = (h("div", { class: CLASS_WRAPPER, part: "container", children: [h("span", { class: CLASS_SLOT, children: h("slot", {}) }), h(HTMLBnumIcon, { hidden: "true", class: CLASS_ICON$1 })] }));
 //#endregion Template
 //#region Documentation
 /**
@@ -4109,6 +4135,18 @@ const TEMPLATE$j = (h("div", { class: CLASS_WRAPPER, part: "container", children
  *
  * @structure Bouton secondaire
  * <bnum-button data-variation="secondary">Texte du bouton</bnum-button>
+ *
+ * @structure Bouton tertiaire
+ * <bnum-button data-variation="tertiary">Texte du bouton</bnum-button>
+ *
+ * @structure Bouton tertiaire sans contour
+ * <bnum-button data-variation="tertiary-no-outline">Texte du bouton</bnum-button>
+ *
+ * @structure Petit bouton
+ * <bnum-button data-size="sm">Texte du bouton</bnum-button>
+ *
+ * @structure Bouton de soumission de formulaire
+ * <form><bnum-button type="submit">Envoyer</bnum-button></form>
  *
  * @structure Bouton danger
  * <bnum-button data-variation="danger">Texte du bouton</bnum-button>
@@ -4142,11 +4180,16 @@ const TEMPLATE$j = (h("div", { class: CLASS_WRAPPER, part: "container", children
  * @state primary - Actif si le bouton est de type primaire
  * @state secondary - Actif si le bouton est de type secondaire
  * @state tertiary - Actif si le bouton est de type tertiaire
+ * @state tertiary-no-outline - Actif si le bouton est de type tertiaire sans contour
  * @state danger - Actif si le bouton est de type danger
+ * @state size-sm - Actif pour un petit bouton
+ * @state size-md - Actif pour un bouton de taille standard
  *
  * @attr {boolean | undefined} (optional) rounded - Rend le bouton arrondi
  * @attr {boolean | undefined} (optional) loading - Met le bouton en état de chargement et le désactive
  * @attr {boolean | undefined} (optional) disabled - Désactive le bouton
+ * @attr {'button' | 'submit' | 'reset'} (optional) (default: 'button') type - Comportement dans un formulaire parent (le bouton est associé au formulaire)
+ * @attr {'sm' | 'md'} (optional) (default: 'md') data-size - Taille du bouton
  * @attr {Optional<ButtonVariation>} (optional) (default: ButtonVariation.PRIMARY) data-variation - Variation du bouton (primary, secondary, etc.)
  * @attr {string | undefined} (optional) data-icon - Icône affichée dans le bouton
  * @attr {IconPosition | undefined} (optional) (default: IconPosition.RIGHT) data-icon-pos - Position de l'icône (gauche ou droite)
@@ -4215,8 +4258,8 @@ const TEMPLATE$j = (h("div", { class: CLASS_WRAPPER, part: "container", children
 let HTMLBnumButton = (() => {
     let _classDecorators = [Define({
             tag: TAG_BUTTON,
-            template: TEMPLATE$j,
-            styles: style$t,
+            template: TEMPLATE$s,
+            styles: style$C,
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -4242,6 +4285,8 @@ let HTMLBnumButton = (() => {
     let _linkedClickEvent_decorators;
     let _linkedClickEvent_initializers = [];
     let _linkedClickEvent_extraInitializers = [];
+    let _private__onClick_decorators;
+    let _private__onClick_descriptor;
     let _private__onLinkedClick_decorators;
     let _private__onLinkedClick_descriptor;
     let _private__onLoadingChange_decorators;
@@ -4261,18 +4306,31 @@ let HTMLBnumButton = (() => {
             _oniconpropchange_decorators = [Listener(OnIconPropChangeInitializer, { lazy: false })];
             _onvariationchange_decorators = [Listener(OnVariationChangeInitializer, { lazy: false })];
             _linkedClickEvent_decorators = [Listener(OnClickInitializer)];
+            _private__onClick_decorators = [Autobind];
             _private__onLinkedClick_decorators = [Autobind, ErrorPath((e) => {
                     Log.error(`${TAG_BUTTON}/_onLinkedClick`, e.message, e);
                 }), RiskyPath()];
             _private__onLoadingChange_decorators = [Fire(EVENT_LOADING_STATE_CHANGED)];
             __p_onLoadingChange_decorators = [Autobind];
-            _setLoading_decorators = [SetAttr(ATTR_LOADING, true)];
+            _setLoading_decorators = [SetAttr(ATTR_LOADING$1, true)];
             __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
             __esDecorate(this, null, _onloadingstatechange_decorators, { kind: "accessor", name: "onloadingstatechange", static: false, private: false, access: { has: obj => "onloadingstatechange" in obj, get: obj => obj.onloadingstatechange, set: (obj, value) => { obj.onloadingstatechange = value; } }, metadata: _metadata }, _onloadingstatechange_initializers, _onloadingstatechange_extraInitializers);
             __esDecorate(this, null, _oniconchange_decorators, { kind: "accessor", name: "oniconchange", static: false, private: false, access: { has: obj => "oniconchange" in obj, get: obj => obj.oniconchange, set: (obj, value) => { obj.oniconchange = value; } }, metadata: _metadata }, _oniconchange_initializers, _oniconchange_extraInitializers);
             __esDecorate(this, null, _oniconpropchange_decorators, { kind: "accessor", name: "oniconpropchange", static: false, private: false, access: { has: obj => "oniconpropchange" in obj, get: obj => obj.oniconpropchange, set: (obj, value) => { obj.oniconpropchange = value; } }, metadata: _metadata }, _oniconpropchange_initializers, _oniconpropchange_extraInitializers);
             __esDecorate(this, null, _onvariationchange_decorators, { kind: "accessor", name: "onvariationchange", static: false, private: false, access: { has: obj => "onvariationchange" in obj, get: obj => obj.onvariationchange, set: (obj, value) => { obj.onvariationchange = value; } }, metadata: _metadata }, _onvariationchange_initializers, _onvariationchange_extraInitializers);
             __esDecorate(this, null, _linkedClickEvent_decorators, { kind: "accessor", name: "linkedClickEvent", static: false, private: false, access: { has: obj => "linkedClickEvent" in obj, get: obj => obj.linkedClickEvent, set: (obj, value) => { obj.linkedClickEvent = value; } }, metadata: _metadata }, _linkedClickEvent_initializers, _linkedClickEvent_extraInitializers);
+            __esDecorate(this, _private__onClick_descriptor = { value: __setFunctionName(function () {
+                    if (this.#_isDisabled() || this.#_isLoading())
+                        return;
+                    switch (this.type) {
+                        case ButtonType.SUBMIT:
+                            this.form?.requestSubmit();
+                            break;
+                        case ButtonType.RESET:
+                            this.form?.reset();
+                            break;
+                    }
+                }, "#_onClick") }, _private__onClick_decorators, { kind: "method", name: "#_onClick", static: false, private: true, access: { has: obj => #_onClick in obj, get: obj => obj.#_onClick }, metadata: _metadata }, null, _instanceExtraInitializers);
             __esDecorate(this, _private__onLinkedClick_descriptor = { value: __setFunctionName(function (click) {
                     // Si c'est un id unique
                     const elementToClick = document.getElementById(click);
@@ -4295,8 +4353,11 @@ let HTMLBnumButton = (() => {
             __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
             HTMLBnumButton = _classThis = _classDescriptor.value;
             if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
-            __runInitializers(_classThis, _classExtraInitializers);
         }
+        /**
+         * Associe le bouton à son formulaire parent (soumission / réinitialisation).
+         */
+        static formAssociated = true;
         //#endregion Component Definition
         //#region Private fields
         #_renderScheduler = (__runInitializers(this, _instanceExtraInitializers), null);
@@ -4354,20 +4415,52 @@ let HTMLBnumButton = (() => {
             }
         }
         /**
+         * Taille du bouton (sm, md).
+         */
+        get size() {
+            const size = this.data(ATTR_SIZE$2);
+            return Object.values(ButtonSize).includes(size) ? size : ButtonSize.MEDIUM;
+        }
+        set size(value) {
+            if (!Object.values(ButtonSize).includes(value))
+                return;
+            const fromAttribute = false;
+            this.data(ATTR_SIZE$2, value, fromAttribute);
+            if (this.alreadyLoaded)
+                this.#_requestUpdateDOM();
+        }
+        /**
+         * Comportement du bouton dans un formulaire (button, submit, reset).
+         */
+        get type() {
+            const type = this.getAttribute(ATTR_TYPE$2);
+            return Object.values(ButtonType).includes(type) ? type : ButtonType.BUTTON;
+        }
+        set type(value) {
+            if (Object.values(ButtonType).includes(value))
+                this.setAttribute(ATTR_TYPE$2, value);
+        }
+        /**
+         * Formulaire auquel le bouton est associé.
+         */
+        get form() {
+            return this._p_internal.form;
+        }
+        /**
          * Icône affichée dans le bouton.
          */
         get icon() {
-            return this.data(ATTR_ICON$2) || null;
+            return this.data(ATTR_ICON$5) || null;
         }
         set icon(value) {
             if (this.alreadyLoaded)
                 this.oniconchange.call(value || EMPTY_STRING, this.icon || EMPTY_STRING);
             if (typeof value === 'string' && /^[\w-]+$/.test(value)) {
                 const fromAttribute = false;
-                this.data(ATTR_ICON$2, value, fromAttribute);
+                this.data(ATTR_ICON$5, value, fromAttribute);
             }
             else {
-                this.data(ATTR_ICON$2, null);
+                this.data(ATTR_ICON$5, null);
             }
             if (this.alreadyLoaded)
                 this.#_requestUpdateDOM();
@@ -4434,6 +4527,9 @@ let HTMLBnumButton = (() => {
                 this.style.setProperty(CSS_PROPERTY_ICON_MARGIN, this.data(ATTR_ICON_MARGIN));
             }
             this.#_updateDOM();
+            // Écouteur sur l'hôte lui-même : posé une seule fois (render() ne s'exécute
+            // qu'une fois), il survit aux déplacements du bouton dans le DOM.
+            this.addEventListener('click', this.#_onClick);
             HTMLBnumButton.ToButton(this);
         }
         _p_update() {
@@ -4463,13 +4559,13 @@ let HTMLBnumButton = (() => {
             this._p_clearStates();
             // États globaux
             this._p_addState(this.variation);
-            this._p_addState(this.variation);
+            this._p_addState(`size-${this.size}`);
             if (this.#_isRounded())
                 this._p_addState(STATE_ROUNDED);
             if (isLoading)
                 this._p_addState(STATE_LOADING$1);
             if (isDisabled || isLoading)
-                this._p_addState(STATE_DISABLED$3);
+                this._p_addState(STATE_DISABLED$4);
             // Gestion de l'icône
             const effectiveIcon = isLoading ? ICON_LOADER : this.icon;
             if (effectiveIcon) {
@@ -4505,14 +4601,14 @@ let HTMLBnumButton = (() => {
          * @private
          */
         #_isLoading() {
-            return this.#_is(ATTR_LOADING);
+            return this.#_is(ATTR_LOADING$1);
         }
         /**
          * Indique si le bouton est désactivé.
          * @private
          */
         #_isDisabled() {
-            return this.#_is(ATTR_DISABLED$1);
+            return this.#_is(ATTR_DISABLED$3);
         }
         /**
          * Vérifie la présence d'un attribut et sa valeur.
@@ -4545,6 +4641,11 @@ let HTMLBnumButton = (() => {
         //#endregion Private methods
         //#region Event handlers
         /**
+         * Soumet ou réinitialise le formulaire associé selon le `type` du bouton.
+         * Sans effet si le bouton est désactivé ou en chargement.
+         */
+        get #_onClick() { return _private__onClick_descriptor.value; }
+        /**
          * Action lors du clic lié à un autre élément.
          * @param click Identifiant ou sélecteur CSS de l'élément à cliquer
          */
@@ -4572,7 +4673,7 @@ let HTMLBnumButton = (() => {
          * @returns L'instance du bouton
          */
         stopLoading() {
-            this.removeAttribute(ATTR_LOADING);
+            this.removeAttribute(ATTR_LOADING$1);
             return this;
         }
         /**
@@ -4594,7 +4695,7 @@ let HTMLBnumButton = (() => {
          * Retourne la liste des attributs observés par le composant.
          */
         static _p_observedAttributes() {
-            return [ATTR_ROUNDED, ATTR_LOADING, ATTR_DISABLED$1, 'click'];
+            return [ATTR_ROUNDED, ATTR_LOADING$1, ATTR_DISABLED$3, 'click', `data-${ATTR_SIZE$2}`];
         }
         /**
          * Transforme un élément en bouton accessible (role, tabindex, etc.).
@@ -4669,6 +4770,9 @@ let HTMLBnumButton = (() => {
                 iconMargin: '0px',
             });
         }
+        static {
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
     };
     return HTMLBnumButton = _classThis;
 })();
@@ -4679,13 +4783,13 @@ function OnLinkedClickEventInitializer(event, instance) {
     });
 }
 
-var css_248z$u = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{cursor:pointer;font-variation-settings:\"wght\" 400;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:hover){--bnum-icon-fill:1}:host(:active){--bnum-icon-fill:1;--bnum-icon-weight:700;--bnum-icon-grad:200;--bnum-icon-opsz:20}:host(:disabled),:host([disabled]){cursor:not-allowed;opacity:var(--bnum-button-disabled-opacity,.6);pointer-events:var(--bnum-button-disabled-pointer-events,none)}";
-var style$s = css_248z$u;
+var css_248z$F = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{cursor:pointer;font-variation-settings:\"wght\" 400;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:hover){--bnum-icon-fill:1}:host(:active){--bnum-icon-fill:1;--bnum-icon-weight:700;--bnum-icon-grad:200;--bnum-icon-opsz:20}:host(:disabled),:host([disabled]){cursor:not-allowed;opacity:var(--bnum-button-disabled-opacity,.6);pointer-events:var(--bnum-button-disabled-pointer-events,none)}";
+var style$B = css_248z$F;
 
 //#region Global Constants
 const ID_ICON$2 = 'icon';
 //#endregion Global Constants
-const TEMPLATE$i = (h(HTMLBnumIcon, { id: ID_ICON$2, children: h("slot", {}) }));
+const TEMPLATE$r = (h(HTMLBnumIcon, { id: ID_ICON$2, children: h("slot", {}) }));
 /**
  * Button contenant une icône.
  *
@@ -4703,7 +4807,7 @@ const TEMPLATE$i = (h(HTMLBnumIcon, { id: ID_ICON$2, children: h("slot", {}) }))
  * @slot (default) - Contenu de l'icône (nom de l'icône à afficher)
  */
 let HTMLBnumButtonIcon = (() => {
-    let _classDecorators = [Define({ styles: style$s, tag: TAG_ICON_BUTTON, template: TEMPLATE$i }), Observe('click')];
+    let _classDecorators = [Define({ styles: style$B, tag: TAG_ICON_BUTTON, template: TEMPLATE$r }), Observe('click')];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -4847,11 +4951,14 @@ let HTMLBnumButtonIcon = (() => {
     return HTMLBnumButtonIcon = _classThis;
 })();
 
-var css_248z$t = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host(:state(variation-info)){--_alert-color:var(--bnum-alert-info-color,#0063cb)}:host(:state(variation-success)){--_alert-color:var(--bnum-alert-success-color,#18753c)}:host(:state(variation-warning)){--_alert-color:var(--bnum-alert-warning-color,#d64d00)}:host(:state(variation-error)){--_alert-color:var(--bnum-alert-error-color,var(--bnum-color-danger,#ce0500))}:host(:state(variation-custom)){--_alert-color:var(--bnum-alert-custom-color,var(--bnum-color-primary,#000091))}:host{--_alert-color:var(--bnum-alert-info-color,#0063cb);display:block}.alert{align-items:stretch;background:var(--bnum-alert-background,var(--bnum-color-background,#fff));border:1px solid var(--_alert-color);display:flex}.alert__icon{align-items:center;background:var(--_alert-color);box-sizing:border-box;color:var(--bnum-alert-icon-color,#fff);display:flex;flex:none;justify-content:center;width:var(--bnum-alert-icon-size,2.5rem)}.alert__icon bnum-icon{--bnum-icon-font-size:1.5rem}.alert__content{flex:1;padding:var(--bnum-space-m,15px)}.alert__title{display:none;font-size:var(--bnum-font-size-text-m,1rem);font-weight:700;margin:0 0 var(--bnum-space-xs,5px)}:host(:has([slot=title])) .alert__title{display:block}.alert__description{font-size:var(--bnum-font-size-text-s,.875rem)}.alert__close{align-self:flex-start;display:none;flex:none;margin:var(--bnum-space-xs,5px)}:host([closable]) .alert__close{display:block}";
-var style$r = css_248z$t;
+var css_248z$E = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host(:state(variation-info)){--_alert-color:var(--bnum-alert-info-color,var(--bnum-color-info,#0063cb))}:host(:state(variation-success)){--_alert-color:var(--bnum-alert-success-color,var(--bnum-color-success,#18753c))}:host(:state(variation-warning)){--_alert-color:var(--bnum-alert-warning-color,#d64d00)}:host(:state(variation-error)){--_alert-color:var(--bnum-alert-error-color,var(--bnum-color-danger,#ce0500))}:host(:state(variation-custom)){--_alert-color:var(--bnum-alert-custom-color,var(--bnum-color-primary,#000091))}:host{--_alert-color:var(--bnum-alert-info-color,var(--bnum-color-info,#0063cb));display:block}.alert{align-items:stretch;background:var(--bnum-alert-background,var(--bnum-color-background,#fff));border:1px solid var(--_alert-color);display:flex}.alert__icon{align-items:center;background:var(--_alert-color);box-sizing:border-box;color:var(--bnum-alert-icon-color,#fff);display:flex;flex:none;justify-content:center;width:var(--bnum-alert-icon-size,2.5rem)}.alert__icon bnum-icon{--bnum-icon-font-size:1.5rem}.alert__content{flex:1;padding:var(--bnum-space-m,15px)}.alert__title{display:none;font-size:var(--bnum-font-size-text-m,1rem);font-weight:700;margin:0 0 var(--bnum-space-xs,5px)}:host(:has([slot=title])) .alert__title{display:block}.alert__description{font-size:var(--bnum-font-size-text-s,.875rem)}.alert__close{align-self:flex-start;display:none;flex:none;margin:var(--bnum-space-xs,5px)}:host([closable]) .alert__close{display:block}:host(:state(size-sm)) .alert__icon{width:var(--bnum-alert-sm-icon-size,2rem)}:host(:state(size-sm)) .alert__icon bnum-icon{--bnum-icon-font-size:1.25rem}:host(:state(size-sm)) .alert__content{padding:var(--bnum-alert-sm-padding,var(--bnum-space-s,8px) var(--bnum-space-m,12px))}:host(:state(size-sm)) .alert__description{font-size:var(--bnum-font-size-text-s,.875rem);line-height:1.5}";
+var style$A = css_248z$E;
 
 const ATTR_VARIATION$1 = 'data-variation';
-const ATTR_ICON$1 = 'data-icon';
+const ATTR_TYPE$1 = 'type';
+const ATTR_SIZE$1 = 'data-size';
+const ATTR_ROLE$1 = 'data-role';
+const ATTR_ICON$4 = 'data-icon';
 const ATTR_CLOSABLE = 'closable';
 const SLOT_TITLE$2 = 'title';
 const CLASS_ALERT = 'alert';
@@ -4859,7 +4966,8 @@ const CLASS_ICON = 'alert__icon';
 const CLASS_CLOSE = 'alert__close';
 const ID_ICON$1 = 'alert-icon';
 const STATE_VARIATION_PREFIX$1 = 'variation-';
-const EVENT_CLOSE = 'bnum-alert:close';
+const STATE_SIZE_SMALL = 'size-sm';
+const EVENT_CLOSE$1 = 'bnum-alert:close';
 const DEFAULT_VARIATION = 'info';
 const DEFAULT_CUSTOM_ICON = 'info';
 const VARIATIONS = [
@@ -4877,13 +4985,14 @@ const VARIATION_ICONS = {
     error: 'error',
 };
 /** Rôles ARIA : les variations urgentes sont annoncées immédiatement. */
+const ALERT_ROLES = ['status', 'alert'];
 const ASSERTIVE_VARIATIONS = [
     'warning',
     'error',
 ];
 
 //#region Template
-const TEMPLATE$h = (h("div", { class: CLASS_ALERT, part: CLASS_ALERT, children: [h("div", { class: CLASS_ICON, part: "icon", children: h(HTMLBnumIcon, { id: ID_ICON$1 }) }), h("div", { class: "alert__content", part: "content", children: [h("p", { class: "alert__title", part: "title", children: h("slot", { name: SLOT_TITLE$2 }) }), h("div", { class: "alert__description", part: "description", children: h("slot", {}) })] }), h(HTMLBnumButtonIcon, { class: CLASS_CLOSE, part: "close", children: "close" })] }));
+const TEMPLATE$q = (h("div", { class: CLASS_ALERT, part: CLASS_ALERT, children: [h("div", { class: CLASS_ICON, part: "icon", children: h(HTMLBnumIcon, { id: ID_ICON$1 }) }), h("div", { class: "alert__content", part: "content", children: [h("p", { class: "alert__title", part: "title", children: h("slot", { name: SLOT_TITLE$2 }) }), h("div", { class: "alert__description", part: "description", children: h("slot", {}) })] }), h(HTMLBnumButtonIcon, { class: CLASS_CLOSE, part: "close", children: "close" })] }));
 //#endregion Template
 /**
  * Alerte : message contextuel d'information, de succès, d'avertissement ou d'erreur.
@@ -4908,6 +5017,9 @@ const TEMPLATE$h = (h("div", { class: CLASS_ALERT, part: CLASS_ALERT, children: 
  * @structure Erreur
  * <bnum-alert-error><span slot="title">Erreur</span>Une erreur est survenue.</bnum-alert-error>
  *
+ * @structure Courte (alias type, size sm)
+ * <bnum-alert type="success" data-size="sm">Dossier créé et sélectionné</bnum-alert>
+ *
  * @structure Personnalisée
  * <bnum-alert data-variation="custom" data-icon="rocket_launch">Alerte avec une icône au choix.</bnum-alert>
  *
@@ -4924,6 +5036,9 @@ const TEMPLATE$h = (h("div", { class: CLASS_ALERT, part: CLASS_ALERT, children: 
  * @state variation-custom - Variation personnalisée.
  *
  * @attr {'info' | 'success' | 'warning' | 'error' | 'custom'} (optional) (default:'info') data-variation - Variation de l'alerte.
+ * @attr {'info' | 'success' | 'error' | 'warning' | 'custom'} (optional) type - Alias de `data-variation` (ignoré si `data-variation` est présent).
+ * @attr {'sm' | 'md'} (optional) (default:'md') data-size - Taille de l'alerte (`sm` : compacte).
+ * @attr {'status' | 'alert'} (optional) data-role - Force le rôle ARIA (par défaut `alert` pour warning/error, `status` sinon).
  * @attr {string} (optional) data-icon - Icône (Material Symbols) de la variation `custom`.
  * @attr {any} (optional) closable - Affiche le bouton de fermeture.
  *
@@ -4938,7 +5053,7 @@ const TEMPLATE$h = (h("div", { class: CLASS_ALERT, part: CLASS_ALERT, children: 
  * @cssvar {2.5rem} --bnum-alert-icon-size - Largeur de la bande d'icône.
  */
 let HTMLBnumAlert = (() => {
-    let _classDecorators = [Define({ tag: TAG_ALERT, styles: style$r, template: TEMPLATE$h }), UpdateAll(), Observe([ATTR_VARIATION$1, ATTR_ICON$1])];
+    let _classDecorators = [Define({ tag: TAG_ALERT, styles: style$A, template: TEMPLATE$q }), UpdateAll(), Observe([ATTR_VARIATION$1, ATTR_TYPE$1, ATTR_SIZE$1, ATTR_ROLE$1, ATTR_ICON$4])];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -4978,13 +5093,37 @@ let HTMLBnumAlert = (() => {
          * Variation effective de l'alerte (`info` si la valeur est absente ou invalide).
          */
         get variation() {
-            const value = this._p_forcedVariation ?? this.getAttribute(ATTR_VARIATION$1);
+            const value = this._p_forcedVariation ??
+                this.getAttribute(ATTR_VARIATION$1) ??
+                this.getAttribute(ATTR_TYPE$1);
             return VARIATIONS.includes(value)
                 ? value
                 : DEFAULT_VARIATION;
         }
         set variation(value) {
             this.setAttribute(ATTR_VARIATION$1, value);
+        }
+        /**
+         * Taille de l'alerte : `sm` (compacte) ou `md` (par défaut).
+         */
+        get size() {
+            return this.getAttribute(ATTR_SIZE$1) === 'sm' ? 'sm' : 'md';
+        }
+        set size(value) {
+            this.setAttribute(ATTR_SIZE$1, value);
+        }
+        /**
+         * Rôle ARIA de l'alerte. Par défaut : `alert` pour warning/error, `status` sinon.
+         * Un rôle explicite (`data-role`) prend le pas sur ce calcul.
+         */
+        get liveRole() {
+            const explicit = this.getAttribute(ATTR_ROLE$1);
+            if (ALERT_ROLES.includes(explicit))
+                return explicit;
+            return ASSERTIVE_VARIATIONS.includes(this.variation) ? 'alert' : 'status';
+        }
+        set liveRole(value) {
+            this.setAttribute(ATTR_ROLE$1, value);
         }
         //#endregion Getters/Setters
         //#region Lifecycle
@@ -5005,16 +5144,18 @@ let HTMLBnumAlert = (() => {
         #_update() {
             const variation = this.variation;
             this._p_clearStates()._p_addState(`${STATE_VARIATION_PREFIX$1}${variation}`);
+            if (this.size === 'sm')
+                this._p_addState(STATE_SIZE_SMALL);
             this.#_ui.icon.icon = this.#_iconFor(variation);
-            this.#_ui.container.setAttribute('role', ASSERTIVE_VARIATIONS.includes(variation) ? 'alert' : 'status');
+            this.#_ui.container.setAttribute('role', this.liveRole);
         }
         #_iconFor(variation) {
             if (variation !== 'custom')
                 return VARIATION_ICONS[variation];
-            return this.getAttribute(ATTR_ICON$1) || DEFAULT_CUSTOM_ICON;
+            return this.getAttribute(ATTR_ICON$4) || DEFAULT_CUSTOM_ICON;
         }
         #_onCloseClick() {
-            const notCancelled = this.dispatchEvent(new CustomEvent(EVENT_CLOSE, {
+            const notCancelled = this.dispatchEvent(new CustomEvent(EVENT_CLOSE$1, {
                 detail: { caller: this },
                 bubbles: true,
                 cancelable: true,
@@ -5029,7 +5170,7 @@ let HTMLBnumAlert = (() => {
          * @param description Texte de description.
          * @param options Variation, titre, icône (variation `custom`) et fermeture.
          */
-        static Create(description, { variation, title, icon, closable = false, } = {}) {
+        static Create(description, { variation, title, icon, closable = false, size, role, } = {}) {
             const alert = document.createElement(this.TAG);
             if (title) {
                 const titleNode = document.createElement('span');
@@ -5040,7 +5181,9 @@ let HTMLBnumAlert = (() => {
             alert.appendChild(document.createTextNode(description));
             return alert
                 .condAttr(variation !== undefined, ATTR_VARIATION$1, variation)
-                .condAttr(icon !== undefined, ATTR_ICON$1, icon)
+                .condAttr(icon !== undefined, ATTR_ICON$4, icon)
+                .condAttr(size !== undefined, ATTR_SIZE$1, size)
+                .condAttr(role !== undefined, ATTR_ROLE$1, role)
                 .condAttr(closable, ATTR_CLOSABLE, true);
         }
     });
@@ -5214,14 +5357,14 @@ let HTMLBnumAlertCustom = (() => {
     return _classThis;
 })();
 
-var css_248z$s = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{border-radius:var(--bnum-badge-border-radius,100px);display:var(--bnum-badge-display,inline-block);padding:var(--bnum-badge-padding,var(--bnum-space-xs,5px))}:host(:state(is-circle)){aspect-ratio:1;border-radius:var(--bnum-badge-circle-border-radius,100%)}:host(:state(is-circle)) span{align-items:center;display:flex;height:100%;justify-content:center}:host(:state(variation-primary)){background-color:var(--bnum-badge-primary-color,var(--bnum-color-primary,#000091));color:var(--bnum-badge-primary-text-color,var(--bnum-text-on-primary,#f5f5fe))}:host(:state(variation-secondary)){background-color:var(--bnum-badge-secondary-color,var(--bnum-color-secondary,#3a3a3a));color:var(--bnum-badge-secondary-text-color,var(--bnum-text-on-secondary,#fff))}:host(:state(variation-secondary)){border:var(--bnum-badge-type,solid) var(--bnum-badge-size,thin) var(--bnum-badge-secondary-text-color,var(--bnum-text-on-secondary,#fff))}:host(:state(variation-danger)){background-color:var(--bnum-badge-danger-color,var(--bnum-color-danger,#ce0500));color:var(--bnum-badge-danger-text-color,var(--bnum-text-on-danger,#f5f5fe))}";
-var style$q = css_248z$s;
+var css_248z$D = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{border-radius:var(--bnum-badge-border-radius,100px);display:var(--bnum-badge-display,inline-block);padding:var(--bnum-badge-padding,var(--bnum-space-xs,5px))}:host(:state(is-circle)){aspect-ratio:1;border-radius:var(--bnum-badge-circle-border-radius,100%)}:host(:state(is-circle)) span{align-items:center;display:flex;height:100%;justify-content:center}:host(:state(variation-primary)){background-color:var(--bnum-badge-primary-color,var(--bnum-color-primary,#000091));color:var(--bnum-badge-primary-text-color,var(--bnum-text-on-primary,#f5f5fe))}:host(:state(variation-secondary)){background-color:var(--bnum-badge-secondary-color,var(--bnum-color-secondary,#3a3a3a));color:var(--bnum-badge-secondary-text-color,var(--bnum-text-on-secondary,#fff))}:host(:state(variation-secondary)){border:var(--bnum-badge-type,solid) var(--bnum-badge-size,thin) var(--bnum-badge-secondary-text-color,var(--bnum-text-on-secondary,#fff))}:host(:state(variation-danger)){background-color:var(--bnum-badge-danger-color,var(--bnum-color-danger,#ce0500));color:var(--bnum-badge-danger-text-color,var(--bnum-text-on-danger,#f5f5fe))}:host(:state(variation-info)){background-color:var(--bnum-badge-info-color,var(--bnum-color-info-background,#e8edff));color:var(--bnum-badge-info-text-color,var(--bnum-text-on-info-background,#000091))}:host(:state(variation-neutral)){background-color:var(--bnum-badge-neutral-color,var(--bnum-color-input,#eee));color:var(--bnum-badge-neutral-text-color,var(--bnum-text-primary,#161616))}:host(:state(variation-success)){background-color:color-mix(in srgb,var(--bnum-badge-success-text-color,var(--bnum-color-success,#18753c)) 15%,var(--bnum-color-background,#fff));color:var(--bnum-badge-success-text-color,var(--bnum-color-success,#18753c))}:host(:state(variation-error)){background-color:color-mix(in srgb,var(--bnum-badge-error-text-color,var(--bnum-color-danger,#ce0500)) 12%,var(--bnum-color-background,#fff));color:var(--bnum-badge-error-text-color,var(--bnum-color-danger,#ce0500))}:host(:state(variation-error)),:host(:state(variation-info)),:host(:state(variation-neutral)),:host(:state(variation-success)){font-size:12px;font-weight:700;line-height:1.5;text-transform:uppercase;white-space:nowrap}";
+var style$z = css_248z$D;
 
 //#endregion Types
 //#region Global constants
 const DATA_VALUE = 'value';
 const DATA_VARIATION = 'variation';
-const ATTR_VALUE = 'data-value';
+const ATTR_VALUE$2 = 'data-value';
 const ATTR_VARIATION = 'data-variation';
 const ATTR_CIRCLE = 'circle';
 const VARIATION_PRIMARY = 'primary';
@@ -5251,15 +5394,31 @@ const STATE_VARIATION_PREFIX = 'variation-';
  * @structure Danger
  * <bnum-badge data-value="42" data-variation="danger" circle></bnum-badge>
  *
+ * @structure Info (style DSFR, texte en majuscules)
+ * <bnum-badge data-value="Dernier utilisé" data-variation="info"></bnum-badge>
+ *
+ * @structure Neutre
+ * <bnum-badge data-value="Fréquent" data-variation="neutral"></bnum-badge>
+ *
+ * @structure Succès
+ * <bnum-badge data-value="Validé" data-variation="success"></bnum-badge>
+ *
+ * @structure Erreur
+ * <bnum-badge data-value="Refusé" data-variation="error"></bnum-badge>
+ *
  * @state has-value - Le badge a une valeur.
  * @state no-value - Le badge n'a pas de valeur.
  * @state is-circle - Le badge est en mode cercle.
  * @state variation-primary - Le badge utilise la variation primaire.
  * @state variation-secondary - Le badge utilise la variation secondaire.
  * @state variation-danger - Le badge utilise la variation danger.
+ * @state variation-info - Le badge utilise la variation info.
+ * @state variation-neutral - Le badge utilise la variation neutre.
+ * @state variation-success - Le badge utilise la variation succès.
+ * @state variation-error - Le badge utilise la variation erreur.
  *
  * @attr {string} data-value - Valeur affichée dans le badge.
- * @attr {'primary' | 'secondary' | 'danger'} (optional) (default:'primary') data-variation - Variation du badge.
+ * @attr {'primary' | 'secondary' | 'danger' | 'info' | 'neutral' | 'success' | 'error'} (optional) (default:'primary') data-variation - Variation du badge.
  * @attr {any} (optional) circle - Indique si le badge doit être affiché en cercle.
  *
  * @cssvar {inline-block} --bnum-badge-display - Permet de surcharger la propriété CSS display du badge.
@@ -5274,11 +5433,17 @@ const STATE_VARIATION_PREFIX = 'variation-';
  * @cssvar {thin} --bnum-badge-size - Permet de surcharger l’épaisseur de la bordure pour la variation "secondary".
  * @cssvar {#ce0500} --bnum-badge-danger-color - Définit la couleur de fond du badge en variation "danger".
  * @cssvar {#f5f5fe} --bnum-badge-danger-text-color - Définit la couleur du texte du badge en variation "danger".
+ * @cssvar {#e8edff} --bnum-badge-info-color - Définit la couleur de fond du badge en variation "info".
+ * @cssvar {#000091} --bnum-badge-info-text-color - Définit la couleur du texte du badge en variation "info".
+ * @cssvar {#eeeeee} --bnum-badge-neutral-color - Définit la couleur de fond du badge en variation "neutral".
+ * @cssvar {#161616} --bnum-badge-neutral-text-color - Définit la couleur du texte du badge en variation "neutral".
+ * @cssvar {#18753c} --bnum-badge-success-text-color - Définit la couleur du texte (et de la teinte de fond) du badge en variation "success".
+ * @cssvar {#ce0500} --bnum-badge-error-text-color - Définit la couleur du texte (et de la teinte de fond) du badge en variation "error".
  *
  */
 let HTMLBnumBadge = (() => {
     let _classDecorators = [Define({
-            styles: style$q,
+            styles: style$z,
             tag: TAG_BADGE,
         }), UpdateAll()];
     let _classDescriptor;
@@ -5331,7 +5496,7 @@ let HTMLBnumBadge = (() => {
         }
         set value(value) {
             if (!this.alreadyLoaded)
-                this.removeAttribute(ATTR_VALUE);
+                this.removeAttribute(ATTR_VALUE$2);
             this.#_value = value;
             this.#_requestUpdate();
         }
@@ -5416,7 +5581,7 @@ let HTMLBnumBadge = (() => {
         static Create(value, { circle = false, variation = undefined, } = {}) {
             const badge = document.createElement(this.TAG);
             return badge
-                .attr(ATTR_VALUE, value)
+                .attr(ATTR_VALUE$2, value)
                 .condAttr(circle, ATTR_CIRCLE, true)
                 .condAttr(variation !== undefined, ATTR_VARIATION, variation);
         }
@@ -5427,14 +5592,14 @@ let HTMLBnumBadge = (() => {
          */
         static Write(value, attrs = {}) {
             const attributes = this._p_WriteAttributes(attrs);
-            return `<${this.TAG} ${ATTR_VALUE}="${value}" ${attributes}></${this.TAG}>`;
+            return `<${this.TAG} ${ATTR_VALUE$2}="${value}" ${attributes}></${this.TAG}>`;
         }
     });
     return _classThis;
 })();
 
-var css_248z$r = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:inline-block}.Cerbere{align-items:flex-start;display:flex;flex-direction:column;gap:var(--bnum-cerbere-button-gap,12px)}.Button{align-items:center;background-color:var(--bnum-cerbere-button-background-color,var(--bnum-color-primary,#000091));box-sizing:border-box;color:var(--bnum-cerbere-button-color,var(--bnum-text-on-primary,#f5f5fe));display:flex;font-family:Inter,var(--bnum-font-family-primary,Arial,sans-serif);gap:12px;justify-content:center;min-height:56px;min-width:204px;padding:4px 12px;text-decoration:none}.Button:hover{background-color:var(--bnum-cerbere-button-hover-background-color,#1212ff)}.Button:active{background-color:var(--bnum-cerbere-button-active-background-color,#2e2eff)}.Button .Link:focus-visible,.Button:focus-visible{outline:2px solid var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));outline-offset:2px}.Logo{flex:none;height:48px;width:40px}.Label{align-items:center;display:flex;flex-direction:column;text-align:center}.Prefix{font-size:17px;font-weight:400;line-height:17px}.Name{font-size:18px;font-weight:700;line-height:18px}.Link{align-items:center;border-bottom:.875px solid var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));color:var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));display:inline-flex;font-family:\"Open Sans\",var(--bnum-font-family-primary,Arial,sans-serif);font-size:14px;gap:8px;line-height:24px;padding-bottom:0;text-decoration:none}.LinkIcon{font-size:16px;height:16px;width:16px}";
-var style$p = css_248z$r;
+var css_248z$C = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:inline-block}.Cerbere{align-items:flex-start;display:flex;flex-direction:column;gap:var(--bnum-cerbere-button-gap,12px)}.Button{align-items:center;background-color:var(--bnum-cerbere-button-background-color,var(--bnum-color-primary,#000091));box-sizing:border-box;color:var(--bnum-cerbere-button-color,var(--bnum-text-on-primary,#f5f5fe));display:flex;font-family:Inter,var(--bnum-font-family-primary,Arial,sans-serif);gap:12px;justify-content:center;min-height:56px;min-width:204px;padding:4px 12px;text-decoration:none}.Button:hover{background-color:var(--bnum-cerbere-button-hover-background-color,#1212ff)}.Button:active{background-color:var(--bnum-cerbere-button-active-background-color,#2e2eff)}.Button .Link:focus-visible,.Button:focus-visible{outline:2px solid var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));outline-offset:2px}.Logo{flex:none;height:48px;width:40px}.Label{align-items:center;display:flex;flex-direction:column;text-align:center}.Prefix{font-size:17px;font-weight:400;line-height:17px}.Name{font-size:18px;font-weight:700;line-height:18px}.Link{align-items:center;border-bottom:.875px solid var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));color:var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));display:inline-flex;font-family:\"Open Sans\",var(--bnum-font-family-primary,Arial,sans-serif);font-size:14px;gap:8px;line-height:24px;padding-bottom:0;text-decoration:none}.LinkIcon{font-size:16px;height:16px;width:16px}";
+var style$y = css_248z$C;
 
 const ID_BUTTON = 'cerbere-button';
 const ID_LINK = 'cerbere-link';
@@ -5454,7 +5619,7 @@ const EVENT_CLICK$2 = 'bnum-cerbere-button:click';
 const LOGO_DATA_URI = "data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cpath fill='%232a2f82' d='M34.965 15.1 19.971 6.423 4.977 15.184a.606.606 0 0 0-.306.524v16.948a.666.666 0 0 0 .306.524l14.992 8.6 14.994-8.706a.665.665 0 0 0 .306-.524V15.628a.605.605 0 0 0-.304-.528Z'/%3E%3Cpath fill='%23df1f26' d='m14.614 15.6-5.029 8.628-4.557-9.175 5.39-3.113 4.489 3.16ZM35.27 32.58V15.622a.6.6 0 0 0-.306-.523L19.971 6.423'/%3E%3Cpath fill='%232e65b0' d='m4.673 32.58 15.3-26.157v35.362L4.977 33.18a.666.666 0 0 1-.306-.524V15.708Zm24.669-20.735L34.8 15l-4.489 9.15-5.387-9.236Z'/%3E%3Cpath fill='%23fff' d='m39.606 12.305-19.19-11.02a.933.933 0 0 0-.832 0L.394 12.305A.886.886 0 0 0 0 13v22a.886.886 0 0 0 .394.7l19.189 11.02a.933.933 0 0 0 .832 0L39.606 35.7A.886.886 0 0 0 40 35V13a.886.886 0 0 0-.394-.695ZM10.762 30.061h.079c-.042 0-.079.007-.079.05 0 .1.151 0 .2.1a.912.912 0 0 0-.629.276c0 .051.1.051.151.051-.075.1-.226.05-.277.151a.177.177 0 0 0 .1.05c-.05 0-.1 0-.1.051v.151c-.126 0-.176.1-.277.151.2.151.327 0 .528 0-.528.2-.956.478-1.484.629-.1 0 0 .151-.1.151.151.1.227-.05.377-.05-.654.377-1.333.7-2.037 1.132a.351.351 0 0 0-.1.2h-.2c-.1.05-.05.176-.151.277.226.151.5-.2.654 0 .05 0-.1.05-.2.05-.05 0-.05.1-.1.1h-.154c-.1.075-.2.126-.2.276a.219.219 0 0 0-.226.1 9.034 9.034 0 0 0 3.144-.578 7.685 7.685 0 0 0 2.088-1.559.176.176 0 0 1 .05.1 2.168 2.168 0 0 1-.806 1.08c-.277.151-.478.377-.7.478a4.045 4.045 0 0 0-.428.276 10.761 10.761 0 0 1-1.939.412l-.305.044c-.225.033-.449.069-.671.108L4.977 33.18a.648.648 0 0 1-.288-.411.574.574 0 0 0 .094-.063.265.265 0 0 0-.113-.071v-.65a12.786 12.786 0 0 0 3.038-.942A8.746 8.746 0 0 0 4.671 29.7v-1.515a11.662 11.662 0 0 1 1.639.392 6.415 6.415 0 0 1 1.182.578 3.113 3.113 0 0 0 .478.377.91.91 0 0 0 .8.05h.33a3.961 3.961 0 0 0 1.937-.905c0 .05.05.05.1.05a3.63 3.63 0 0 1-.428 1.132c.003.051-.048.152.053.202Zm2.817 3.571c.251-.1.4-.277.629-.377-.05.05-.05.151-.1.2a3.691 3.691 0 0 0-.528.4 15.96 15.96 0 0 0-1.585 1.61c-.252.3-.528.578-.8.855a2.385 2.385 0 0 1-.31.245l-2.527-1.45a4.047 4.047 0 0 0 1.076-.053 4.984 4.984 0 0 0 .855-.327v.1c.7-.277 1.232-.906 1.937-1.132.025 0 .126.1.226.05a1.883 1.883 0 0 1 1.509-.7c0 .05 0 .1.05.1h.025c-.151.126-.327.251-.5.377-.057.052-.007.102.043.102Zm-8.908-6.164v-.186a5.814 5.814 0 0 1 1.588-.188 1.52 1.52 0 0 1 .478 0 5.861 5.861 0 0 0-2.066.374Zm30.6 5.088a.665.665 0 0 1-.306.524l-10.079 5.851a32.3 32.3 0 0 1-3.408-1.185 2.826 2.826 0 0 1-.05-2.245 3.794 3.794 0 0 1 .352-.883c.025-.025.05-.05.05-.076a.025.025 0 0 0 .025-.025 4.316 4.316 0 0 1 .377-.555l.015-.015.02-.021.015-.015c0-.025.025-.05.05-.076.025-.051.075-.076.1-.126a3.771 3.771 0 0 1 .579-.5 4.07 4.07 0 0 1 .654-.177 19.817 19.817 0 0 1 2.415.328.751.751 0 0 1 .277.1 1.849 1.849 0 0 0 .905-.05 1.137 1.137 0 0 0 .855-.706 1.212 1.212 0 0 0 .05-1.059c-.178-.276-.013-.437.181-.59l.068-.055a1.17 1.17 0 0 0 .231-.216c.126-.252-.1-.4-.151-.63-.05-.1-.226-.05-.327-.2.352-.151.855-.429.629-.857-.151-.227-.377-.63-.1-.857.352-.2.855-.151 1.006-.479a1.138 1.138 0 0 0-.292-1.085l-.075-.108a4.754 4.754 0 0 1-.211-.32 6.914 6.914 0 0 0-.528-.757 4.3 4.3 0 0 1-.528-1.009c-.151-.378.05-.706.05-1.084a6.347 6.347 0 0 0-.327-2.144c-.126-.353-.176-.731-.327-1.059a1.12 1.12 0 0 0-.226-.58.375.375 0 0 1 0-.328 4.874 4.874 0 0 0 .579-.479.567.567 0 0 0-.2-.706c-.327-.151-.3.328-.528.429h-.151c-.05-.126.05-.177.151-.277 0-.05 0-.151-.05-.151-.2 0-.377-.051-.428-.151a3.957 3.957 0 0 0-1.861-1.286 2.319 2.319 0 0 0 .579.1 1.67 1.67 0 0 0 1.006-.1c.227-.076.277-.479.377-.706a.8.8 0 0 0-.151-.631 2.189 2.189 0 0 0-.906-.756 9.13 9.13 0 0 1-.679-.353.952.952 0 0 0-.251-.126c-2.965-1.485-9.069-.2-9.534 0h-.009a8.244 8.244 0 0 0-1.249.475 3.922 3.922 0 0 0-2.365 2.465 3.829 3.829 0 0 0-1.333 1.509c-.428.8-1.056 1.509-.956 2.414.1.78.277 1.484.428 2.289a4.668 4.668 0 0 0 .2.8c.1.276 0 .629.151.855.075.151.025.327.227.428v.2c.05.05.05.1.151.1v.2a6.446 6.446 0 0 1 1.107 1.434c.1.276-.478.151-.7.05a5.979 5.979 0 0 1-1.132-.956.175.175 0 0 0-.051.1c.2.352.906.78.528 1.006-.2.1-.428-.151-.629.051-.05.075 0 .176 0 .276-.277-.2-.578-.1-.855-.2-.2-.05-.252-.427-.478-.427a15.162 15.162 0 0 0-1.811-.327 15.137 15.137 0 0 0-1.739-.159V15.708a.606.606 0 0 1 .306-.524l14.987-8.761L34.965 15.1a.605.605 0 0 1 .306.524Zm-7.954-8.261a.325.325 0 0 1-.282.149 2.843 2.843 0 0 0-.282.273c.1 0 0 .149.1.149-.205.223.077.694-.205.793a2.176 2.176 0 0 1-1.127 0 .722.722 0 0 1 .167-.016h.085a.382.382 0 0 0 .337-.132v-.2c0-.05-.051-.05-.1-.05a.161.161 0 0 1-.1.05.223.223 0 0 0-.154-.2.807.807 0 0 1-.718-.273.67.67 0 0 1 .436-.05c.128 0 .077-.223.231-.322h.154c.307-.372.871-.471.974-.843 0-.1-.282-.1-.487-.149a2.259 2.259 0 0 0-.82.05 4.65 4.65 0 0 0-1.051.273 3.225 3.225 0 0 1 .923-.471 3.886 3.886 0 0 1 .718-.2l.132-.026.133-.027a.971.971 0 0 1 .556 0c.231.1.615.1.666.248.1.273-.154.545-.435.744-.057.081.148.135.148.23Z'/%3E%3C/svg%3E";
 
 //#region Template
-const TEMPLATE$g = (h("div", { class: "Cerbere", part: "container", children: [h("a", { id: ID_BUTTON, class: "Button", part: "button", href: DEFAULT_HREF, children: [h("img", { class: "Logo", part: "logo", src: LOGO_DATA_URI, alt: "" }), h("span", { class: "Label", part: "label", children: h("slot", { name: SLOT_LABEL, children: [h("span", { class: "Prefix", children: TEXT_PREFIX }), h("span", { class: "Name", children: TEXT_NAME })] }) })] }), h("a", { id: ID_LINK, class: "Link", part: "link", href: DEFAULT_INFO_URL, target: "_blank", rel: "noopener noreferrer", title: `${TEXT_LINK}${TEXT_LINK_TITLE}`, children: [h("span", { class: "LinkLabel", children: h("slot", { name: SLOT_LINK, children: TEXT_LINK }) }), h(HTMLBnumIcon, { class: "LinkIcon", "aria-hidden": "true", children: ICON_EXTERNAL })] })] }));
+const TEMPLATE$p = (h("div", { class: "Cerbere", part: "container", children: [h("a", { id: ID_BUTTON, class: "Button", part: "button", href: DEFAULT_HREF, children: [h("img", { class: "Logo", part: "logo", src: LOGO_DATA_URI, alt: "" }), h("span", { class: "Label", part: "label", children: h("slot", { name: SLOT_LABEL, children: [h("span", { class: "Prefix", children: TEXT_PREFIX }), h("span", { class: "Name", children: TEXT_NAME })] }) })] }), h("a", { id: ID_LINK, class: "Link", part: "link", href: DEFAULT_INFO_URL, target: "_blank", rel: "noopener noreferrer", title: `${TEXT_LINK}${TEXT_LINK_TITLE}`, children: [h("span", { class: "LinkLabel", children: h("slot", { name: SLOT_LINK, children: TEXT_LINK }) }), h(HTMLBnumIcon, { class: "LinkIcon", "aria-hidden": "true", children: ICON_EXTERNAL })] })] }));
 //#endregion Template
 /**
  * Bouton « S'identifier avec Cerbère », indissociable de son lien « Qu'est-ce que Cerbère ? ».
@@ -5486,7 +5651,7 @@ const TEMPLATE$g = (h("div", { class: "Cerbere", part: "container", children: [h
  * @cssvar {12px} --bnum-cerbere-button-gap - Espacement entre le bouton et le lien.
  */
 let HTMLBnumCerbereButton = (() => {
-    let _classDecorators = [Define({ tag: TAG_CERBERE_BUTTON, styles: style$p, template: TEMPLATE$g })];
+    let _classDecorators = [Define({ tag: TAG_CERBERE_BUTTON, styles: style$y, template: TEMPLATE$p })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -5550,6 +5715,326 @@ let HTMLBnumCerbereButton = (() => {
             return element
                 .condAttr(href !== undefined, ATTR_HREF, href)
                 .condAttr(infoUrl !== undefined, ATTR_INFO_URL, infoUrl);
+        }
+    });
+    return _classThis;
+})();
+
+/**
+ * Composant Web Component utilitaire "Fragment".
+ * * Ce composant agit comme un conteneur logique pour regrouper des éléments du DOM
+ * sans introduire de boîte de rendu visuelle supplémentaire (via `display: contents` généralement défini dans le style).
+ *
+ * @remarks
+ * Il permet de contourner la règle "un seul élément racine" ou de grouper des éléments
+ * pour des traitements logiques (boucles, conditions) sans briser le contexte de formatage
+ * CSS du parent (ex: `display: grid` ou `display: flex`).
+ *
+ * @example
+ * ```html
+ * <div class="grid-container">
+ * <bnum-fragment>
+ * <div class="cell-1">Item A</div>
+ * <div class="cell-2">Item B</div>
+ * </bnum-fragment>
+ * </div>
+ * ```
+ */
+let HTMLBnumFragment = (() => {
+    let _classDecorators = [Define({ tag: TAG_FRAGMENT }), Light()];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        constructor() {
+            super();
+        }
+        connectedCallback() {
+            if (this.style.display !== 'contents')
+                this.style.display = 'contents';
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$B = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_color:var(--bnum-checkbox-color,var(--bnum-color-primary,#000091));--_size:var(--bnum-checkbox-size,1.5rem);align-items:flex-start;display:inline-flex;gap:var(--bnum-space-s,.5rem)}input{-moz-appearance:none;appearance:none;-webkit-appearance:none;background:var(--bnum-color-background,#fff) center /100% no-repeat;border:1px solid var(--_color);border-radius:.25rem;box-sizing:border-box;cursor:pointer;flex:none;height:var(--_size);margin:0;width:var(--_size)}input:checked{background-color:var(--_color);background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M5 12.5 9.5 17 19 7.5'/%3E%3C/svg%3E\")}input:indeterminate{background-color:var(--_color);background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-width='3' d='M6 12h12'/%3E%3C/svg%3E\")}input:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}input:disabled{border-color:var(--bnum-checkbox-disabled-color,#929292);cursor:not-allowed}input:disabled:checked,input:disabled:indeterminate{background-color:var(--bnum-checkbox-disabled-color,#929292)}.label{cursor:pointer;line-height:var(--_size);margin-block:-.25rem;padding-block:.25rem}:host(:state(disabled)) .label{color:var(--bnum-checkbox-disabled-color,#929292);cursor:not-allowed}";
+var style$x = css_248z$B;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_CHECKED$1 = 'checked';
+const ATTR_INDETERMINATE = 'indeterminate';
+const ATTR_DISABLED$2 = 'disabled';
+const ATTR_REQUIRED = 'required';
+const ATTR_VALUE$1 = 'value';
+const ATTR_LABEL$5 = 'label';
+const ATTR_NAME$1 = 'name';
+const ID_INPUT$2 = 'native-input';
+const ID_LABEL$1 = 'label';
+const DEFAULT_VALUE = 'on';
+const EVENT_CHANGE$6 = 'change';
+const STATE_CHECKED = 'checked';
+const STATE_INDETERMINATE = 'indeterminate';
+const STATE_DISABLED$3 = 'disabled';
+const MESSAGE_REQUIRED = 'Veuillez cocher cette case.';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE$o = (h(HTMLBnumFragment, { children: [h("input", { id: ID_INPUT$2, type: "checkbox" }), h("label", { for: ID_INPUT$2, class: "label", children: h("slot", { id: ID_LABEL$1 }) })] }));
+//#endregion Template
+/**
+ * Case à cocher (style DSFR), associée aux formulaires.
+ *
+ * Gère trois états visuels : non cochée, cochée et **partiellement cochée**
+ * (`indeterminate`, utile pour un « Tout sélectionner »). Une interaction de
+ * l'utilisateur sort la case de l'état partiel, comme une case native.
+ * Le libellé vient du slot par défaut ou de l'attribut `label`.
+ *
+ * @structure Simple
+ * <bnum-checkbox label="J'accepte les conditions"></bnum-checkbox>
+ *
+ * @structure Cochée
+ * <bnum-checkbox checked>Recevoir les notifications</bnum-checkbox>
+ *
+ * @structure Partiellement cochée
+ * <bnum-checkbox indeterminate label="Tout sélectionner"></bnum-checkbox>
+ *
+ * @structure Désactivée
+ * <bnum-checkbox disabled label="Option indisponible"></bnum-checkbox>
+ *
+ * @slot (default) - Libellé de la case (prioritaire sur l'attribut `label`).
+ *
+ * @state checked - La case est cochée.
+ * @state indeterminate - La case est partiellement cochée.
+ * @state disabled - La case est désactivée.
+ *
+ * @attr {string} (optional) label - Libellé, si le slot par défaut est vide.
+ * @attr {boolean} (optional) checked - Case cochée.
+ * @attr {boolean} (optional) indeterminate - Case partiellement cochée.
+ * @attr {boolean} (optional) disabled - Désactive la case.
+ * @attr {boolean} (optional) required - La case doit être cochée pour valider le formulaire.
+ * @attr {string} (optional) (default:'on') value - Valeur envoyée avec le formulaire quand la case est cochée.
+ * @attr {string} (optional) name - Nom du champ de formulaire.
+ *
+ * @event {CustomEvent<BnumCheckboxDetail>} change - Déclenché quand l'utilisateur coche ou décoche la case.
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-checkbox-color - Couleur de la bordure et du fond coché.
+ * @cssvar {1.5rem} --bnum-checkbox-size - Taille de la case.
+ * @cssvar {#929292} --bnum-checkbox-disabled-color - Couleur de la case désactivée.
+ */
+let HTMLBnumCheckbox = (() => {
+    let _classDecorators = [Define({ tag: TAG_CHECKBOX, template: TEMPLATE$o, styles: style$x })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElementInternal;
+    let _instanceExtraInitializers = [];
+    let _private__ui_decorators;
+    let _private__ui_initializers = [];
+    let _private__ui_extraInitializers = [];
+    let _private__ui_descriptor;
+    let _private__fireChange_decorators;
+    let _private__fireChange_descriptor;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _private__ui_decorators = [UI({ input: `#${ID_INPUT$2}`, label: `#${ID_LABEL$1}` })];
+            _private__fireChange_decorators = [Fire(EVENT_CHANGE$6)];
+            __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
+            __esDecorate(this, _private__fireChange_descriptor = { value: __setFunctionName(function (event) {
+                    return { inner: event, caller: this };
+                }, "#_fireChange") }, _private__fireChange_decorators, { kind: "method", name: "#_fireChange", static: false, private: true, access: { has: obj => #_fireChange in obj, get: obj => obj.#_fireChange }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+        }
+        /**
+         * Associe la case au formulaire parent (valeur, validation, réinitialisation).
+         */
+        static formAssociated = true;
+        #_ui_accessor_storage = (__runInitializers(this, _instanceExtraInitializers), __runInitializers(this, _private__ui_initializers, void 0));
+        //#region Private fields
+        get #_ui() { return _private__ui_descriptor.get.call(this); }
+        set #_ui(value) { return _private__ui_descriptor.set.call(this, value); }
+        /** Valeur de `checked` au chargement, restaurée par la réinitialisation du formulaire. */
+        #_initialChecked = (__runInitializers(this, _private__ui_extraInitializers), false);
+        //#endregion Private fields
+        //#region Getters/Setters
+        /**
+         * Indique si la case est cochée.
+         */
+        get checked() {
+            return this.#_hasFlag(ATTR_CHECKED$1);
+        }
+        set checked(value) {
+            this.toggleAttribute(ATTR_CHECKED$1, value);
+        }
+        /**
+         * Indique si la case est partiellement cochée.
+         */
+        get indeterminate() {
+            return this.#_hasFlag(ATTR_INDETERMINATE);
+        }
+        set indeterminate(value) {
+            this.toggleAttribute(ATTR_INDETERMINATE, value);
+        }
+        /**
+         * Indique si la case est désactivée.
+         */
+        get disabled() {
+            return this.#_hasFlag(ATTR_DISABLED$2);
+        }
+        set disabled(value) {
+            this.toggleAttribute(ATTR_DISABLED$2, value);
+        }
+        /**
+         * Indique si la case doit être cochée pour valider le formulaire.
+         */
+        get required() {
+            return this.#_hasFlag(ATTR_REQUIRED);
+        }
+        set required(value) {
+            this.toggleAttribute(ATTR_REQUIRED, value);
+        }
+        /**
+         * Valeur envoyée avec le formulaire quand la case est cochée.
+         */
+        get value() {
+            return this.getAttribute(ATTR_VALUE$1) ?? DEFAULT_VALUE;
+        }
+        set value(value) {
+            this.setAttribute(ATTR_VALUE$1, value);
+        }
+        /**
+         * Nom du champ de formulaire.
+         */
+        get name() {
+            return this.getAttribute(ATTR_NAME$1) ?? EMPTY_STRING;
+        }
+        set name(value) {
+            this.setAttribute(ATTR_NAME$1, value);
+        }
+        /**
+         * Formulaire auquel la case est associée.
+         */
+        get form() {
+            return this._p_internal.form;
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        _p_attachCustomShadow() {
+            return this.attachShadow({ mode: 'open', delegatesFocus: true });
+        }
+        _p_buildDOM() {
+            this.#_initialChecked = this.checked;
+            this.#_ui.input.addEventListener(EVENT_CHANGE$6, (event) => this.#_onInnerChange(event));
+            this.#_sync();
+        }
+        _p_update() {
+            if (this.alreadyLoaded)
+                this.#_sync();
+        }
+        //#endregion Lifecycle
+        //#region Form callbacks
+        /**
+         * Restaure l'état initial lors de la réinitialisation du formulaire.
+         */
+        formResetCallback() {
+            this.checked = this.#_initialChecked;
+            this.indeterminate = false;
+        }
+        /**
+         * Répercute la désactivation d'un `fieldset` parent.
+         */
+        formDisabledCallback(disabled) {
+            this.#_ui.input.disabled = disabled || this.disabled;
+        }
+        //#endregion Form callbacks
+        //#region Private methods
+        #_hasFlag(attribute) {
+            return this.hasAttribute(attribute) && this.getAttribute(attribute) !== 'false';
+        }
+        /**
+         * Aligne la case native, les états, le libellé et le formulaire sur les attributs.
+         */
+        #_sync() {
+            const input = this.#_ui.input;
+            input.checked = this.checked;
+            input.indeterminate = this.indeterminate;
+            input.disabled = this.disabled;
+            input.required = this.required;
+            this.#_ui.label.textContent = this.getAttribute(ATTR_LABEL$5) ?? EMPTY_STRING;
+            this._p_clearStates();
+            if (this.checked)
+                this._p_addState(STATE_CHECKED);
+            if (this.indeterminate)
+                this._p_addState(STATE_INDETERMINATE);
+            if (this.disabled)
+                this._p_addState(STATE_DISABLED$3);
+            this.#_syncForm();
+        }
+        #_syncForm() {
+            this._p_internal.setFormValue(this.checked ? this.value : null);
+            if (this.required && !this.checked)
+                this._p_internal.setValidity({ valueMissing: true }, MESSAGE_REQUIRED, this.#_ui.input);
+            else
+                this._p_internal.setValidity({});
+        }
+        /**
+         * Répercute un clic utilisateur sur les attributs puis prévient l'extérieur.
+         * L'événement `change` natif ne traverse pas le shadow DOM : on le relaie.
+         */
+        #_onInnerChange(event) {
+            event.stopPropagation();
+            this.checked = this.#_ui.input.checked;
+            this.indeterminate = false;
+            this.#_sync();
+            this.#_fireChange(event);
+        }
+        get #_fireChange() { return _private__fireChange_descriptor.value; }
+        //#endregion Private methods
+        //#region Static methods
+        static _p_observedAttributes() {
+            return [
+                ATTR_CHECKED$1,
+                ATTR_INDETERMINATE,
+                ATTR_DISABLED$2,
+                ATTR_REQUIRED,
+                ATTR_VALUE$1,
+                ATTR_LABEL$5,
+            ];
+        }
+        /**
+         * Crée une case à cocher via JavaScript.
+         * @param label Libellé de la case
+         * @param options Nom, valeur et état initial
+         */
+        static Create(label, { name, value, checked = false, indeterminate = false, disabled = false, } = {}) {
+            const checkbox = document.createElement(this.TAG);
+            checkbox.setAttribute(ATTR_LABEL$5, label);
+            if (name)
+                checkbox.name = name;
+            if (value !== undefined)
+                checkbox.value = value;
+            checkbox.checked = checked;
+            checkbox.indeterminate = indeterminate;
+            checkbox.disabled = disabled;
+            return checkbox;
+        }
+        static {
+            __runInitializers(_classThis, _classExtraInitializers);
         }
     });
     return _classThis;
@@ -6234,8 +6719,8 @@ let HTMLBnumDate = (() => {
     return _classThis;
 })();
 
-var css_248z$q = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.container{align-items:center;display:flex;gap:var(--bnum-divider-gap,var(--bnum-space-m,15px))}.line{border-top:var(--bnum-divider-line-size,1px) solid var(--bnum-divider-line-color,var(--bnum-color-border,#ddd));flex:1;height:0}.label{color:var(--bnum-divider-text-color,var(--bnum-color-primary,#000091));font-size:var(--bnum-divider-font-size,var(--bnum-font-size-text-s,.875rem));white-space:nowrap}:host(:empty) .label,:host(:empty) .line:last-child{display:none}";
-var style$o = css_248z$q;
+var css_248z$A = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.container{align-items:center;display:flex;gap:var(--bnum-divider-gap,var(--bnum-space-m,15px))}.line{border-top:var(--bnum-divider-line-size,1px) solid var(--bnum-divider-line-color,var(--bnum-color-border,#ddd));flex:1;height:0}.label{color:var(--bnum-divider-text-color,var(--bnum-color-primary,#000091));font-size:var(--bnum-divider-font-size,var(--bnum-font-size-text-s,.875rem));white-space:nowrap}:host(:empty) .label,:host(:empty) .line:last-child{display:none}";
+var style$w = css_248z$A;
 
 //#region Global Constants
 const ROLE_SEPARATOR = 'separator';
@@ -6244,7 +6729,7 @@ const CLASS_LINE = 'line';
 const CLASS_LABEL = 'label';
 //#endregion Global Constants
 //#region Template
-const TEMPLATE$f = (h("div", { class: CLASS_CONTAINER$1, children: [h("span", { class: CLASS_LINE }), h("span", { class: CLASS_LABEL, children: h("slot", {}) }), h("span", { class: CLASS_LINE })] }));
+const TEMPLATE$n = (h("div", { class: CLASS_CONTAINER$1, children: [h("span", { class: CLASS_LINE }), h("span", { class: CLASS_LABEL, children: h("slot", {}) }), h("span", { class: CLASS_LINE })] }));
 //#endregion Template
 /**
  * Séparateur horizontal avec libellé centré optionnel (ex. « ou »).
@@ -6266,7 +6751,7 @@ const TEMPLATE$f = (h("div", { class: CLASS_CONTAINER$1, children: [h("span", { 
  * @cssvar {var(--bnum-font-size-text-s)} --bnum-divider-font-size - Taille du libellé.
  */
 let HTMLBnumDivider = (() => {
-    let _classDecorators = [Define({ tag: TAG_DIVIDER, styles: style$o, template: TEMPLATE$f })];
+    let _classDecorators = [Define({ tag: TAG_DIVIDER, styles: style$w, template: TEMPLATE$n })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -6309,52 +6794,6 @@ let HTMLBnumDivider = (() => {
 })();
 
 /**
- * Composant Web Component utilitaire "Fragment".
- * * Ce composant agit comme un conteneur logique pour regrouper des éléments du DOM
- * sans introduire de boîte de rendu visuelle supplémentaire (via `display: contents` généralement défini dans le style).
- *
- * @remarks
- * Il permet de contourner la règle "un seul élément racine" ou de grouper des éléments
- * pour des traitements logiques (boucles, conditions) sans briser le contexte de formatage
- * CSS du parent (ex: `display: grid` ou `display: flex`).
- *
- * @example
- * ```html
- * <div class="grid-container">
- * <bnum-fragment>
- * <div class="cell-1">Item A</div>
- * <div class="cell-2">Item B</div>
- * </bnum-fragment>
- * </div>
- * ```
- */
-let HTMLBnumFragment = (() => {
-    let _classDecorators = [Define({ tag: TAG_FRAGMENT }), Light()];
-    let _classDescriptor;
-    let _classExtraInitializers = [];
-    let _classThis;
-    let _classSuper = BnumElement;
-    (class extends _classSuper {
-        static { _classThis = this; }
-        static {
-            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
-            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
-            _classThis = _classDescriptor.value;
-            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
-            __runInitializers(_classThis, _classExtraInitializers);
-        }
-        constructor() {
-            super();
-        }
-        connectedCallback() {
-            if (this.style.display !== 'contents')
-                this.style.display = 'contents';
-        }
-    });
-    return _classThis;
-})();
-
-/**
  * Factory de décorateurs pour différer l'exécution d'une méthode.
  * @internal
  */
@@ -6388,11 +6827,11 @@ function RenderFrame() {
     };
 }
 
-var css_248z$p = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host .addon__inner{display:flex;position:relative}:host #input__button,:host #input__icon,:host .state{display:none}:host input{flex:1}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:.6;pointer-events:none}:host(:state(button)) .addons,:host(:state(have-button)) .addons{display:flex;gap:0}:host(:state(button)) .addons .addon__inner,:host(:state(have-button)) .addons .addon__inner{flex:1}:host(:state(button)) input,:host(:state(have-button)) input{border-top-right-radius:0}:host(:state(button)) #input__button,:host(:state(button)) input,:host(:state(have-button)) #input__button,:host(:state(have-button)) input{--bnum-input-line-color:var(--bnum-color-primary,#000091)}:host(:state(button)) #input__button,:host(:state(have-button)) #input__button{border-bottom-left-radius:0;border-bottom-right-radius:0;border-top-left-radius:0;display:block;height:auto}:host(:state(button):state(obi)) #input__button,:host(:state(have-button):state(obi)) #input__button{--bnum-button-icon-gap:0;display:flex}:host(:state(have-icon)) .container,:host(:state(icon)) .container{position:relative}:host(:state(have-icon)) #input__icon,:host(:state(icon)) #input__icon{display:block;position:absolute;right:var(--bnum-input-icon-right,10px);top:var(--bnum-input-icon-top,10px)}:host(:state(current-state):state(success)) #input__button,:host(:state(current-state):state(success)) input,:host(:state(state):state(success)) #input__button,:host(:state(state):state(success)) input{--bnum-input-line-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(error)) #input__button,:host(:state(current-state):state(error)) input,:host(:state(state):state(error)) #input__button,:host(:state(state):state(error)) input{--bnum-input-line-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}";
-var style$n = css_248z$p;
+var css_248z$z = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host .addon__inner{display:flex;position:relative}:host #input__button,:host #input__icon,:host .state{display:none}:host input{flex:1}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:.6;pointer-events:none}:host(:state(button)) .addons,:host(:state(have-button)) .addons{display:flex;gap:0}:host(:state(button)) .addons .addon__inner,:host(:state(have-button)) .addons .addon__inner{flex:1}:host(:state(button)) input,:host(:state(have-button)) input{border-top-right-radius:0}:host(:state(button)) #input__button,:host(:state(button)) input,:host(:state(have-button)) #input__button,:host(:state(have-button)) input{--bnum-input-line-color:var(--bnum-color-primary,#000091)}:host(:state(button)) #input__button,:host(:state(have-button)) #input__button{border-bottom-left-radius:0;border-bottom-right-radius:0;border-top-left-radius:0;display:block;height:auto}:host(:state(button):state(obi)) #input__button,:host(:state(have-button):state(obi)) #input__button{--bnum-button-icon-gap:0;display:flex}:host(:state(have-icon)) .container,:host(:state(icon)) .container{position:relative}:host(:state(have-icon)) #input__icon,:host(:state(icon)) #input__icon{display:block;position:absolute;right:var(--bnum-input-icon-right,10px);top:var(--bnum-input-icon-top,10px)}:host(:state(current-state):state(success)) #input__button,:host(:state(current-state):state(success)) input,:host(:state(state):state(success)) #input__button,:host(:state(state):state(success)) input{--bnum-input-line-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(error)) #input__button,:host(:state(current-state):state(error)) input,:host(:state(state):state(error)) #input__button,:host(:state(state):state(error)) input{--bnum-input-line-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}";
+var style$v = css_248z$z;
 
 const ID_INPUT$1 = 'bnum-input';
-const ID_HINT_TEXT = 'hint-text';
+const ID_HINT_TEXT$1 = 'hint-text';
 const ID_HINT_TEXT_LABEL = 'hint-text__label';
 const ID_HINT_TEXT_HINT = 'hint-text__hint';
 const ID_INPUT_ICON = 'input__icon';
@@ -6414,12 +6853,12 @@ const TEXT_INVALID_INPUT = BnumConfig.Get('local_keys')?.invalid_input || 'Le ch
 const TEXT_ERROR_FIELD = BnumConfig.Get('local_keys')?.error_field || 'Ce champ contient une erreur.';
 const EVENT_BUTTON_CLICK = 'bnum-input:button.click';
 const EVENT_INPUT = 'input';
-const EVENT_CHANGE$4 = 'change';
+const EVENT_CHANGE$5 = 'change';
 const ATTRIBUTE_DATA_VALUE = 'data-value';
 const ATTRIBUTE_PLACEHOLDER = 'placeholder';
 const ATTRIBUTE_TYPE = 'type';
 const ATTRIBUTE_DISABLED$1 = 'disabled';
-const ATTRIBUTE_STATE = 'state';
+const ATTRIBUTE_STATE$1 = 'state';
 const ATTRIBUTE_BUTTON = 'button';
 const ATTRIBUTE_BUTTON_ICON = 'button-icon';
 const ATTRIBUTE_ICON = 'icon';
@@ -6433,8 +6872,13 @@ const ATTRIBUTE_INPUTMODE = 'inputmode';
 const ATTRIBUTE_SPELLCHECK = 'spellcheck';
 const ATTRIBUTE_IGNOREVALUE = 'ignorevalue';
 const ATTRIBUTE_NAME = 'name';
+const ATTRIBUTE_LABEL = 'label';
+const ATTRIBUTE_HINT = 'hint';
+const ATTRIBUTE_ERROR = 'error';
+/** Marque les nœuds générés depuis les attributs label/hint/error */
+const ATTRIBUTE_GENERATED = 'data-from-attribute';
 const STATE_SUCCESS = 'success';
-const STATE_ERROR$1 = 'error';
+const STATE_ERROR$2 = 'error';
 const STATE_DISABLED$2 = 'disabled';
 const STATE_ICON$1 = 'have-icon';
 const STATE_BUTTON = 'button';
@@ -6452,7 +6896,7 @@ const ICON_ERROR = 'cancel';
  * @param footerInner HTML injecté sous le champ (ex. liens, options), avant le texte d'état.
  */
 function Render(addonInner = EMPTY_STRING, footerInner = EMPTY_STRING) {
-    return (h(HTMLBnumFragment, { children: [h("label", { id: ID_HINT_TEXT, for: ID_INPUT$1, class: "label-container", children: [h("span", { id: ID_HINT_TEXT_LABEL, class: "label-container--label", children: h("slot", {}) }), h("span", { id: ID_HINT_TEXT_HINT, class: "label-container--hint hint-label", children: h("slot", { name: SLOT_HINT }) })] }), h("div", { class: "container", children: [h("div", { class: "addons", children: [h("div", { class: "addon__inner", children: [addonInner, h(HTMLBnumIcon, { id: ID_INPUT_ICON }), h("input", { class: "input-like", id: ID_INPUT$1, type: DEFAULT_INPUT_TYPE })] }), h(HTMLBnumButton, { id: ID_INPUT_BUTTON, rounded: true, "data-variation": DEFAULT_BUTTON_VARIATION, children: h("slot", { name: SLOT_BUTTON }) })] }), footerInner, h("span", { id: ID_STATE, class: "state", part: "state-container", children: [h(HTMLBnumIcon, { id: ID_STATE_ICON }), h("span", { id: ID_SUCCESS_TEXT, class: CLASS_STATE_TEXT_SUCCESS, children: h("slot", { name: SLOT_SUCCESS, children: TEXT_VALID_INPUT }) }), h("span", { id: ID_ERROR_TEXT, class: CLASS_STATE_TEXT_ERROR, children: h("slot", { name: SLOT_ERROR, children: TEXT_INVALID_INPUT }) })] })] })] }));
+    return (h(HTMLBnumFragment, { children: [h("label", { id: ID_HINT_TEXT$1, for: ID_INPUT$1, class: "label-container", children: [h("span", { id: ID_HINT_TEXT_LABEL, class: "label-container--label", children: h("slot", {}) }), h("span", { id: ID_HINT_TEXT_HINT, class: "label-container--hint hint-label", children: h("slot", { name: SLOT_HINT }) })] }), h("div", { class: "container", children: [h("div", { class: "addons", children: [h("div", { class: "addon__inner", children: [addonInner, h(HTMLBnumIcon, { id: ID_INPUT_ICON }), h("input", { class: "input-like", id: ID_INPUT$1, type: DEFAULT_INPUT_TYPE })] }), h(HTMLBnumButton, { id: ID_INPUT_BUTTON, rounded: true, "data-variation": DEFAULT_BUTTON_VARIATION, children: h("slot", { name: SLOT_BUTTON }) })] }), footerInner, h("span", { id: ID_STATE, class: "state", part: "state-container", children: [h(HTMLBnumIcon, { id: ID_STATE_ICON }), h("span", { id: ID_SUCCESS_TEXT, class: CLASS_STATE_TEXT_SUCCESS, children: h("slot", { name: SLOT_SUCCESS, children: TEXT_VALID_INPUT }) }), h("span", { id: ID_ERROR_TEXT, class: CLASS_STATE_TEXT_ERROR, children: h("slot", { name: SLOT_ERROR, children: TEXT_INVALID_INPUT }) })] })] })] }));
 }
 
 const EVENT_DEFAULT = 'default';
@@ -6465,11 +6909,11 @@ function OnButtonClickedInitializer(event, instance) {
     });
 }
 
-var css_248z$o = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}.label-container{--internal-gap:var(--bnum-input-gap,0.5rem);display:flex;flex-direction:column;gap:var(--internal-gap,.5rem);margin-bottom:var(--bnum-input-container-margin-bottom,var(--internal-gap,.5rem))}.label-container--label{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-label-size,var(--bnum-font-size-m));line-height:var(--bnum-font-label-line-height,var(--bnum-font-height-text-m))}.label-container--hint{color:var(--bnum-input-hint-text-color,var(--bnum-text-hint,#666));font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-hint-size,var(--bnum-font-size-xs));line-height:var(--bnum-font-hint-line-height,var(--bnum-font-height-text-xs))}.input-like{background-color:var(--bnum-input-background-color,var(--bnum-color-input,#eee));border:none;border-radius:.25rem .25rem 0 0;box-shadow:var(--bnum-input-box-shadow,inset 0 -2px 0 0 var(--bnum-input-line-color,var(--bnum-color-input-border,#3a3a3a)));color:var(--bnum-input-color,var(--bnum-text-on-input,#666));display:block;font-size:1rem;line-height:1.5rem;padding:.5rem 1rem}";
-var base = css_248z$o;
+var css_248z$y = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}.label-container{--internal-gap:var(--bnum-input-gap,0.5rem);display:flex;flex-direction:column;gap:var(--internal-gap,.5rem);margin-bottom:var(--bnum-input-container-margin-bottom,var(--internal-gap,.5rem))}.label-container--label{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-label-size,var(--bnum-font-size-m));line-height:var(--bnum-font-label-line-height,var(--bnum-font-height-text-m))}.label-container--hint{color:var(--bnum-input-hint-text-color,var(--bnum-text-hint,#666));font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-hint-size,var(--bnum-font-size-xs));line-height:var(--bnum-font-hint-line-height,var(--bnum-font-height-text-xs))}.input-like{background-color:var(--bnum-input-background-color,var(--bnum-color-input,#eee));border:none;border-radius:.25rem .25rem 0 0;box-shadow:var(--bnum-input-box-shadow,inset 0 -2px 0 0 var(--bnum-input-line-color,var(--bnum-color-input-border,#3a3a3a)));color:var(--bnum-input-color,var(--bnum-text-on-input,#666));display:block;font-size:1rem;line-height:1.5rem;padding:.5rem 1rem}";
+var base = css_248z$y;
 
-var css_248z$n = ":host(:state(current-state)),:host(:state(state)){border-left:2px solid var(--internal-border-color);display:block;padding-left:10px}:host(:state(current-state)) .state,:host(:state(state)) .state{align-items:center;color:var(--internal-color);display:flex;font-size:.75rem;margin-top:1rem}:host(:state(current-state)) .state bnum-icon,:host(:state(state)) .state bnum-icon{--bnum-icon-font-size:1rem;margin-right:5px}:host(:state(current-state)) .hint-label,:host(:state(state)) .hint-label{color:var(--internal-color)}:host(:state(current-state)) .error,:host(:state(current-state)) .success,:host(:state(state)) .error,:host(:state(state)) .success{display:none;margin-bottom:-4px}:host(:state(current-state):state(success)),:host(:state(state):state(success)){--internal-border-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) .hint-label,:host(:state(current-state):state(success)) .state,:host(:state(state):state(success)) .hint-label,:host(:state(state):state(success)) .state{--internal-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) .success,:host(:state(state):state(success)) .success{display:block}:host(:state(current-state):state(error)),:host(:state(state):state(error)){--internal-border-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) .hint-label,:host(:state(current-state):state(error)) .state,:host(:state(state):state(error)) .hint-label,:host(:state(state):state(error)) .state{--internal-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) .error,:host(:state(state):state(error)) .error{display:block}";
-var styleStates = css_248z$n;
+var css_248z$x = ":host(:state(current-state)),:host(:state(state)){border-left:2px solid var(--internal-border-color);display:block;padding-left:10px}:host(:state(current-state)) .state,:host(:state(state)) .state{align-items:center;color:var(--internal-color);display:flex;font-size:.75rem;margin-top:1rem}:host(:state(current-state)) .state bnum-icon,:host(:state(state)) .state bnum-icon{--bnum-icon-font-size:1rem;margin-right:5px}:host(:state(current-state)) .hint-label,:host(:state(state)) .hint-label{color:var(--internal-color)}:host(:state(current-state)) .error,:host(:state(current-state)) .success,:host(:state(state)) .error,:host(:state(state)) .success{display:none;margin-bottom:-4px}:host(:state(current-state):state(success)),:host(:state(state):state(success)){--internal-border-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) .hint-label,:host(:state(current-state):state(success)) .state,:host(:state(state):state(success)) .hint-label,:host(:state(state):state(success)) .state{--internal-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) .success,:host(:state(state):state(success)) .success{display:block}:host(:state(current-state):state(error)),:host(:state(state):state(error)){--internal-border-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) .hint-label,:host(:state(current-state):state(error)) .state,:host(:state(state):state(error)) .hint-label,:host(:state(state):state(error)) .state{--internal-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) .error,:host(:state(state):state(error)) .error{display:block}";
+var styleStates = css_248z$x;
 
 const INPUT_BASE_STYLE = BnumElementInternal.ConstructCSSStyleSheet(base);
 const INPUT_STYLE_STATES = BnumElementInternal.ConstructCSSStyleSheet(styleStates);
@@ -6478,7 +6922,7 @@ const OBSERVED_ATTRIBUTES$1 = [
     ATTRIBUTE_PLACEHOLDER,
     ATTRIBUTE_TYPE,
     ATTRIBUTE_DISABLED$1,
-    ATTRIBUTE_STATE,
+    ATTRIBUTE_STATE$1,
     ATTRIBUTE_BUTTON,
     ATTRIBUTE_BUTTON_ICON,
     ATTRIBUTE_ICON,
@@ -6493,6 +6937,9 @@ const OBSERVED_ATTRIBUTES$1 = [
     'min',
     'max',
     'step',
+    ATTRIBUTE_LABEL,
+    ATTRIBUTE_HINT,
+    ATTRIBUTE_ERROR,
 ];
 /**
  * Composant Input du design system Bnum.
@@ -6505,6 +6952,10 @@ const OBSERVED_ATTRIBUTES$1 = [
  * fonctionnalités combinées).
  *
  * @summary Champ de saisie enrichi avec gestion d'états, icônes, bouton interne et accessibilité.
+ *
+ * @attr {string} (optional) label - Texte du label (alternative au contenu du slot par défaut).
+ * @attr {string} (optional) hint - Texte d'aide (alternative au slot `hint`) ; référencé par `aria-describedby`.
+ * @attr {string} (optional) error - Message d'erreur : place le champ en état `error` et remplit le slot `error`.
  *
  * @slot default - Contenu du label principal du champ.
  * @slot hint - Contenu de l'indice d'utilisation (hint) du champ.
@@ -6564,7 +7015,7 @@ let HTMLBnumInput = (() => {
             tag: TAG_INPUT,
             // eslint-disable-next-line no-restricted-syntax
             template: Render(),
-            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, style$n],
+            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, style$v],
         }), Observe(OBSERVED_ATTRIBUTES$1)];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -6726,10 +7177,13 @@ let HTMLBnumInput = (() => {
             this.#_ui.input.addEventListener(EVENT_INPUT, (e) => {
                 this.#_inputValueChangedCallback(e);
             });
-            this.#_ui.input.addEventListener(EVENT_CHANGE$4, (e) => {
+            this.#_ui.input.addEventListener(EVENT_CHANGE$5, (e) => {
                 this.#_inputValueChangedCallback(e);
             });
-            this.#_initialiseButton().#_update().#_removeValueAttribute();
+            this.#_syncTextAttributes()
+                .#_initialiseButton()
+                .#_update()
+                .#_removeValueAttribute();
             this.#_setFormValue(this.value);
         }
         /**
@@ -6752,6 +7206,11 @@ let HTMLBnumInput = (() => {
                             this.#_ui.input.value = newVal;
                         this.#_removeValueAttribute();
                     }
+                    break;
+                case ATTRIBUTE_LABEL:
+                case ATTRIBUTE_HINT:
+                case ATTRIBUTE_ERROR:
+                    this.#_syncTextAttributes();
                     break;
             }
         }
@@ -6871,7 +7330,7 @@ let HTMLBnumInput = (() => {
          * @returns {this} L'instance courante pour chaînage.
          */
         removeHint() {
-            this.querySelector(`slot[name="${SLOT_HINT}"]`)?.remove?.();
+            this.querySelector(`:scope > [slot="${SLOT_HINT}"]`)?.remove?.();
             return this;
         }
         /**
@@ -6897,6 +7356,69 @@ let HTMLBnumInput = (() => {
         }
         //#endregion Public methods
         //#region Private methods
+        /**
+         * Génère (ou retire) les nœuds de label, d'indice et d'erreur à partir des
+         * attributs `label`, `hint` et `error`. Les nœuds générés sont marqués
+         * pour ne jamais toucher à ceux fournis par l'utilisateur via les slots.
+         * @internal
+         * @returns {this} L'instance courante pour chaînage.
+         */
+        #_syncTextAttributes() {
+            this.#_syncGeneratedText(ATTRIBUTE_LABEL, null)
+                .#_syncGeneratedText(ATTRIBUTE_HINT, SLOT_HINT)
+                .#_syncErrorAttribute();
+            return this;
+        }
+        /**
+         * Remplace le nœud généré associé à un attribut par une version à jour.
+         * @internal
+         * @param attribute Attribut source (label, hint ou error).
+         * @param slot Slot cible, ou `null` pour le slot par défaut.
+         * @returns {this} L'instance courante pour chaînage.
+         */
+        #_syncGeneratedText(attribute, slot) {
+            this.querySelector(`:scope > [${ATTRIBUTE_GENERATED}="${attribute}"]`)?.remove();
+            const text = this.getAttribute(attribute);
+            if (!text)
+                return this;
+            const attributes = {
+                [ATTRIBUTE_GENERATED]: attribute,
+            };
+            if (slot)
+                attributes.slot = slot;
+            this.appendChild(this._p_createSpan({ child: text, attributes }));
+            return this;
+        }
+        /**
+         * Synchronise l'attribut `error` : message d'erreur et état `error`.
+         * Retirer l'attribut retire aussi l'état, mais uniquement s'il venait de lui.
+         * @internal
+         * @returns {this} L'instance courante pour chaînage.
+         */
+        #_syncErrorAttribute() {
+            const hadGeneratedError = this.querySelector(`:scope > [${ATTRIBUTE_GENERATED}="${ATTRIBUTE_ERROR}"]`) !== null;
+            this.#_syncGeneratedText(ATTRIBUTE_ERROR, SLOT_ERROR);
+            if (this.getAttribute(ATTRIBUTE_ERROR)) {
+                this.setAttribute(ATTRIBUTE_STATE$1, STATE_ERROR$2);
+            }
+            else if (hadGeneratedError &&
+                this.getAttribute(ATTRIBUTE_STATE$1) === STATE_ERROR$2) {
+                this.removeAttribute(ATTRIBUTE_STATE$1);
+            }
+            return this;
+        }
+        /**
+         * Identifiants des éléments décrivant le champ (indice, puis message d'état).
+         * @internal
+         * @param stateTextId Identifiant du message d'état affiché, s'il y en a un.
+         * @returns Liste d'identifiants prête pour `aria-describedby`.
+         */
+        #_describedByIds(stateTextId) {
+            const hasHint = this.querySelector(`:scope > [slot="${SLOT_HINT}"]`) !== null;
+            return [hasHint ? ID_HINT_TEXT_HINT : null, stateTextId ?? null]
+                .filter(Boolean)
+                .join(' ');
+        }
         /**
          * Supprime `data-value` et ajoute `ignorevalue` avant pour éviter les effets de bords
          * @returns Chaînage
@@ -6944,7 +7466,7 @@ let HTMLBnumInput = (() => {
             }
             if (this.attr(ATTRIBUTE_DISABLED$1) !== null)
                 this._p_addState(STATE_DISABLED$2);
-            return this.#_updateState(this.attr(ATTRIBUTE_STATE)).#_sync();
+            return this.#_updateState(this.attr(ATTRIBUTE_STATE$1)).#_sync();
         }
         /**
          * Synchronise les propriétés et attributs de l'input interne.
@@ -6996,8 +7518,8 @@ let HTMLBnumInput = (() => {
                         this._p_addStates(STATE_STATE$1, STATE_SUCCESS);
                         this.#_ui.stateIcon.icon = ICON_SUCCESS;
                         break;
-                    case STATE_ERROR$1:
-                        this._p_addStates(STATE_STATE$1, STATE_ERROR$1);
+                    case STATE_ERROR$2:
+                        this._p_addStates(STATE_STATE$1, STATE_ERROR$2);
                         this.#_ui.stateIcon.icon = ICON_ERROR;
                         break;
                 }
@@ -7012,9 +7534,9 @@ let HTMLBnumInput = (() => {
          * @returns {this} L'instance courante pour chaînage.
          */
         #_setState(state, message) {
-            this.setAttribute(ATTRIBUTE_STATE, state);
+            this.setAttribute(ATTRIBUTE_STATE$1, state);
             if (message) {
-                this.querySelector(`slot[name="${state}"]`)?.remove?.();
+                this.querySelector(`:scope > [slot="${state}"]`)?.remove?.();
                 const span = this._p_createSpan({
                     child: message,
                     attributes: { slot: state },
@@ -7032,8 +7554,8 @@ let HTMLBnumInput = (() => {
         #_setValidity() {
             if (!this.#_ui.input)
                 return this;
-            const stateAttr = this.attr(ATTRIBUTE_STATE);
-            const isManualError = stateAttr === STATE_ERROR$1;
+            const stateAttr = this.attr(ATTRIBUTE_STATE$1);
+            const isManualError = stateAttr === STATE_ERROR$2;
             if (isManualError) {
                 this.#_internalSetValidity({ customError: true }, TEXT_ERROR_FIELD, this.#_ui.input);
             }
@@ -7066,25 +7588,24 @@ let HTMLBnumInput = (() => {
             const isSuccess = !isManualError && hasNativeError && input.validity.valid;
             const hasState = isError || isSuccess;
             if (hasState) {
-                this._p_addStates(STATE_STATE$1, isSuccess ? STATE_SUCCESS : STATE_ERROR$1);
+                this._p_addStates(STATE_STATE$1, isSuccess ? STATE_SUCCESS : STATE_ERROR$2);
                 const successText = this.#_ui.input.validationMessage || TEXT_VALID_INPUT;
                 const errorText = this.#_ui.input.validationMessage || TEXT_INVALID_INPUT;
                 const validationText = isSuccess ? successText : errorText;
                 const slotTextId = isSuccess ? ID_SUCCESS_TEXT : ID_ERROR_TEXT;
                 this.shadowRoot.querySelector(`#${slotTextId} slot`).innerText = validationText;
                 input.setAttribute('aria-invalid', isError ? 'true' : 'false');
-                const descriptions = [];
-                if (isError)
-                    descriptions.push(ID_ERROR_TEXT);
-                if (isSuccess)
-                    descriptions.push(ID_SUCCESS_TEXT);
-                input.setAttribute('aria-describedby', descriptions.join(' '));
+                input.setAttribute('aria-describedby', this.#_describedByIds(isSuccess ? ID_SUCCESS_TEXT : ID_ERROR_TEXT));
             }
             else {
                 input.removeAttribute('aria-invalid');
-                input.removeAttribute('aria-describedby');
+                const describedBy = this.#_describedByIds();
+                if (describedBy)
+                    input.setAttribute('aria-describedby', describedBy);
+                else
+                    input.removeAttribute('aria-describedby');
             }
-            const finalState = isError ? STATE_ERROR$1 : isSuccess ? STATE_SUCCESS : null;
+            const finalState = isError ? STATE_ERROR$2 : isSuccess ? STATE_SUCCESS : null;
             return this.#_updateState(finalState);
         }
         /**
@@ -7216,10 +7737,10 @@ let HTMLBnumInput = (() => {
     return _classThis;
 })();
 
-var css_248z$m = ":host(:state(icon)) #input__icon{--bnum-input-icon-right:var(--bnum-input-number-icon-right,40px)}";
-var style$m = css_248z$m;
+var css_248z$w = ":host(:state(icon)) #input__icon{--bnum-input-icon-right:var(--bnum-input-number-icon-right,40px)}";
+var style$u = css_248z$w;
 
-const SHEET$5 = HTMLBnumInput.ConstructCSSStyleSheet(style$m);
+const SHEET$5 = HTMLBnumInput.ConstructCSSStyleSheet(style$u);
 const TYPE$2 = 'number';
 /**
  * Input nombre.
@@ -7465,8 +7986,8 @@ let HTMLBnumInputDate = (() => {
     return _classThis;
 })();
 
-var css_248z$l = ":host .footer{align-items:center;display:flex;font-size:var(--bnum-input-password-font-size,var(--bnum-font-size-text-s,.75rem));gap:var(--bnum-space-s,10px);justify-content:space-between;margin-top:var(--bnum-input-password-footer-gap,var(--bnum-space-s,10px))}:host .forgot{color:var(--bnum-input-password-link-color,var(--bnum-color-primary,#000091));text-decoration:underline}:host .show{align-items:center;cursor:pointer;display:inline-flex;gap:var(--bnum-space-xs,5px);margin-left:auto}:host([data-forgot-password=false]) .forgot{display:none}";
-var style$l = css_248z$l;
+var css_248z$v = ":host .footer{align-items:center;display:flex;font-size:var(--bnum-input-password-font-size,var(--bnum-font-size-text-s,.75rem));gap:var(--bnum-space-s,10px);justify-content:space-between;margin-top:var(--bnum-input-password-footer-gap,var(--bnum-space-s,10px))}:host .forgot{color:var(--bnum-input-password-link-color,var(--bnum-color-primary,#000091));text-decoration:underline}:host .show{align-items:center;cursor:pointer;display:inline-flex;gap:var(--bnum-space-xs,5px);margin-left:auto}:host([data-forgot-password=false]) .forgot{display:none}";
+var style$t = css_248z$v;
 
 const ID_FOOTER = 'password-footer';
 const ID_FORGOT_LINK = 'password-forgot-link';
@@ -7486,7 +8007,7 @@ const EVENT_FORGOT_CLICK = 'bnum-input-password:forgot.click';
 const EVENT_VISIBILITY_CHANGE = 'bnum-input-password:visibility.change';
 
 /** Feuille de style spécifique au composant `bnum-input-password`. */
-const SHEET$4 = HTMLBnumInput.ConstructCSSStyleSheet(style$l);
+const SHEET$4 = HTMLBnumInput.ConstructCSSStyleSheet(style$t);
 //#region Template
 const FOOTER = (h("div", { id: ID_FOOTER, class: "footer", part: ID_FOOTER, children: [h("a", { id: ID_FORGOT_LINK, class: "forgot", part: "forgot", href: DEFAULT_FORGOT_URL, children: h("slot", { name: SLOT_FORGOT, children: TEXT_FORGOT }) }), h("label", { id: ID_SHOW_LABEL, class: "show", part: "show", for: ID_SHOW_TOGGLE, children: [h("input", { id: ID_SHOW_TOGGLE, type: "checkbox" }), h("slot", { name: SLOT_SHOW, children: TEXT_SHOW })] })] }));
 //#endregion Template
@@ -7627,8 +8148,8 @@ let HTMLBnumInputPassword = (() => {
     return _classThis;
 })();
 
-var css_248z$k = ":host .container{position:relative}:host #input-search-actions-container{display:flex;position:absolute;right:50px;top:5px}:host #input-search-actions-container #input-clear-button{display:none}:host(:state(value)) #input-search-actions-container #input-clear-button{display:inline-block}:host(.corrected) #input-search-actions-container{right:56px;top:7px}";
-var style$k = css_248z$k;
+var css_248z$u = ":host .container{position:relative}:host #input-search-actions-container{display:flex;position:absolute;right:50px;top:5px}:host #input-search-actions-container #input-clear-button{display:none}:host(:state(value)) #input-search-actions-container #input-clear-button{display:inline-block}:host(.corrected) #input-search-actions-container{right:56px;top:7px}";
+var style$s = css_248z$u;
 
 const ID_ACTIONS_CONTAINER = 'input-search-actions-container';
 const ID_CLEAR_BUTTON = 'input-clear-button';
@@ -7693,7 +8214,7 @@ function Listen(eventName, { selector = null } = {}) {
 }
 
 /** Feuille de style CSS compilée spécifique au composant `bnum-input-search`. */
-const SHEET$3 = HTMLBnumInput.ConstructCSSStyleSheet(style$k);
+const SHEET$3 = HTMLBnumInput.ConstructCSSStyleSheet(style$s);
 //#region Template
 /**
  * Fragment HTML du conteneur d'actions injecté dans le slot du composant parent.
@@ -7704,7 +8225,7 @@ const SHEET$3 = HTMLBnumInput.ConstructCSSStyleSheet(style$k);
  *
  * @internal
  */
-const TEMPLATE$e = (h("div", { id: ID_ACTIONS_CONTAINER, part: ID_ACTIONS_CONTAINER, children: [h(HTMLBnumButtonIcon, { id: ID_CLEAR_BUTTON, children: "close" }), h("slot", { name: SLOT_ACTIONS })] }));
+const TEMPLATE$m = (h("div", { id: ID_ACTIONS_CONTAINER, part: ID_ACTIONS_CONTAINER, children: [h(HTMLBnumButtonIcon, { id: ID_CLEAR_BUTTON, children: "close" }), h("slot", { name: SLOT_ACTIONS })] }));
 //#endregion Template
 /**
  * Composant d'input de recherche.
@@ -7747,7 +8268,7 @@ const TEMPLATE$e = (h("div", { id: ID_ACTIONS_CONTAINER, part: ID_ACTIONS_CONTAI
  */
 // eslint-disable-next-line no-restricted-syntax
 let HTMLBnumInputSearch = (() => {
-    let _classDecorators = [Define({ template: Render(TEMPLATE$e), tag: TAG_INPUT_SEARCH })];
+    let _classDecorators = [Define({ template: Render(TEMPLATE$m), tag: TAG_INPUT_SEARCH })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -8341,8 +8862,8 @@ let HTMLBnumInputTime = (() => {
     return _classThis;
 })();
 
-var css_248z$j = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block;position:relative}::slotted(input){background-color:var(--bnum-input-background-color,var(--bnum-color-input,#eee));border:none;border-radius:.25rem .25rem 0 0;box-shadow:var(--bnum-input-box-shadow,inset 0 -2px 0 0 var(--bnum-input-line-color,var(--bnum-color-input-border,#3a3a3a)));box-sizing:border-box;color:var(--bnum-input-color,var(--bnum-text-on-input,#666));font-size:1rem;line-height:1.5rem;padding:.5rem 1rem;width:100%}::slotted(input[slot=pair]){height:1px;opacity:0;pointer-events:none;position:absolute;width:1px}::slotted(input:disabled){cursor:not-allowed;opacity:.6}";
-var style$j = css_248z$j;
+var css_248z$t = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block;position:relative}::slotted(input){background-color:var(--bnum-input-background-color,var(--bnum-color-input,#eee));border:none;border-radius:.25rem .25rem 0 0;box-shadow:var(--bnum-input-box-shadow,inset 0 -2px 0 0 var(--bnum-input-line-color,var(--bnum-color-input-border,#3a3a3a)));box-sizing:border-box;color:var(--bnum-input-color,var(--bnum-text-on-input,#666));font-size:1rem;line-height:1.5rem;padding:.5rem 1rem;width:100%}::slotted(input[slot=pair]){height:1px;opacity:0;pointer-events:none;position:absolute;width:1px}::slotted(input:disabled){cursor:not-allowed;opacity:.6}";
+var style$r = css_248z$t;
 
 const SLOT_FIELD = 'field';
 const SLOT_PAIR = 'pair';
@@ -8368,8 +8889,8 @@ const OBSERVED_ATTRIBUTES = [
     ...BOOLEAN_ATTRIBUTES,
     ATTRIBUTE_DATA_VALUE,
 ];
-const SHEET$2 = BnumElement.ConstructCSSStyleSheet(style$j);
-const VIEW = (h(HTMLBnumFragment, { children: [h("label", { id: ID_HINT_TEXT, class: "label-container", children: [h("span", { id: ID_HINT_TEXT_LABEL, class: "label-container--label", children: h("slot", {}) }), h("span", { id: ID_HINT_TEXT_HINT, class: "label-container--hint hint-label", children: h("slot", { name: SLOT_HINT }) })] }), h("slot", { name: SLOT_FIELD }), h("slot", { name: SLOT_PAIR })] }));
+const SHEET$2 = BnumElement.ConstructCSSStyleSheet(style$r);
+const VIEW = (h(HTMLBnumFragment, { children: [h("label", { id: ID_HINT_TEXT$1, class: "label-container", children: [h("span", { id: ID_HINT_TEXT_LABEL, class: "label-container--label", children: h("slot", {}) }), h("span", { id: ID_HINT_TEXT_HINT, class: "label-container--hint hint-label", children: h("slot", { name: SLOT_HINT }) })] }), h("slot", { name: SLOT_FIELD }), h("slot", { name: SLOT_PAIR })] }));
 /**
  * Input de nom d'utilisateur.
  *
@@ -8459,7 +8980,7 @@ let HTMLBnumInputUsername = (() => {
         _p_buildDOM() {
             this.#_field = this.#_createField();
             this.appendChild(this.#_field);
-            this.shadowRoot.querySelector(`#${ID_HINT_TEXT}`).addEventListener('click', () => this.#_field?.focus());
+            this.shadowRoot.querySelector(`#${ID_HINT_TEXT$1}`).addEventListener('click', () => this.#_field?.focus());
             this.shadowRoot.querySelector(`#${ID_HINT_TEXT_LABEL} slot`).addEventListener('slotchange', () => this.#_syncAccessibleName());
             this.#_createPairField();
             this.#_syncField().#_syncAccessibleName();
@@ -8549,8 +9070,488 @@ let HTMLBnumInputUsername = (() => {
     return _classThis;
 })();
 
-var css_248z$i = ":host(:state(not-empty)){display:contents}";
-var style$i = css_248z$i;
+var css_248z$s = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}@keyframes shimmer{0%{background-position:200% 0}to{background-position:-200% 0}}:host{display:block;width:var(--bnum-skeleton-width,100%)}.block{animation:shimmer var(--bnum-skeleton-duration,1.5s) linear infinite;animation-play-state:var(--bnum-skeleton-animation-state,running);background-color:var(--bnum-color-skeleton,#eee);background-image:linear-gradient(90deg,var(--bnum-color-skeleton,#eee) 25%,var(--bnum-color-skeleton-highlight,#f6f6f6) 50%,var(--bnum-color-skeleton,#eee) 75%);background-size:200% 100%;border-radius:var(--bnum-skeleton-radius,4px);display:block;height:var(--bnum-skeleton-height,4rem)}:host([data-shape=text]) .block{height:var(--bnum-skeleton-line-height,1rem)}:host([data-shape=text]) .block+.block{margin-top:var(--bnum-skeleton-line-gap,.5rem)}:host([data-shape=text]) .block:last-child:not(:first-child){width:70%}:host([data-shape=circle]){aspect-ratio:1;width:var(--bnum-skeleton-width,3rem)}:host([data-shape=circle]) .block{border-radius:50%;height:100%}@media (prefers-reduced-motion:reduce){.block{animation:none;background-image:none}}";
+var style$q = css_248z$s;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_SHAPE = 'data-shape';
+const ATTR_LINES = 'data-lines';
+const ATTR_HIDDEN = 'aria-hidden';
+const CLASS_BLOCK$1 = 'block';
+const SHAPES = ['rect', 'text', 'circle'];
+const DEFAULT_SHAPE = 'rect';
+const MAX_LINES = 20;
+//#endregion Global Constants
+/**
+ * Espace réservé animé affiché pendant le chargement d'un contenu (style DSFR).
+ *
+ * Le composant est purement décoratif : il est masqué aux technologies
+ * d'assistance (`aria-hidden`). C'est au composant qui l'utilise d'annoncer
+ * son état de chargement, par exemple avec `aria-busy="true"`.
+ * L'animation est désactivée si l'utilisateur demande moins de mouvement.
+ *
+ * @structure Rectangle (par défaut)
+ * <bnum-skeleton style="--bnum-skeleton-height: 6rem"></bnum-skeleton>
+ *
+ * @structure Texte sur trois lignes
+ * <bnum-skeleton data-shape="text" data-lines="3"></bnum-skeleton>
+ *
+ * @structure Cercle (avatar)
+ * <bnum-skeleton data-shape="circle" style="--bnum-skeleton-width: 4rem"></bnum-skeleton>
+ *
+ * @attr {'rect' | 'text' | 'circle'} (optional) (default:'rect') data-shape - Forme du skeleton.
+ * @attr {number} (optional) (default:1) data-lines - Nombre de lignes pour la forme `text` (1 à 20).
+ *
+ * @cssvar {100%} --bnum-skeleton-width - Largeur du skeleton (3rem pour un cercle).
+ * @cssvar {4rem} --bnum-skeleton-height - Hauteur de la forme `rect`.
+ * @cssvar {1rem} --bnum-skeleton-line-height - Hauteur d'une ligne de la forme `text`.
+ * @cssvar {0.5rem} --bnum-skeleton-line-gap - Espacement entre les lignes de la forme `text`.
+ * @cssvar {4px} --bnum-skeleton-radius - Arrondi des blocs.
+ * @cssvar {1.5s} --bnum-skeleton-duration - Durée d'un cycle d'animation.
+ * @cssvar {running} --bnum-skeleton-animation-state - État de l'animation (`paused` pour la figer).
+ * @cssvar {#eeeeee} --bnum-color-skeleton - Couleur de fond.
+ * @cssvar {#f6f6f6} --bnum-color-skeleton-highlight - Couleur du reflet animé.
+ */
+let HTMLBnumSkeleton = (() => {
+    let _classDecorators = [Define({ tag: TAG_SKELETON, styles: style$q })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        //#region Getters/Setters
+        /**
+         * Forme du skeleton (`rect` si l'attribut est absent ou invalide).
+         */
+        get shape() {
+            const shape = this.getAttribute(ATTR_SHAPE);
+            return SHAPES.includes(shape) ? shape : DEFAULT_SHAPE;
+        }
+        set shape(value) {
+            this.setAttribute(ATTR_SHAPE, value);
+        }
+        /**
+         * Nombre de lignes affichées pour la forme `text` (entre 1 et 20).
+         */
+        get lines() {
+            const lines = Number.parseInt(this.getAttribute(ATTR_LINES) ?? '', 10);
+            if (Number.isNaN(lines) || lines < 1)
+                return 1;
+            return Math.min(lines, MAX_LINES);
+        }
+        set lines(value) {
+            this.setAttribute(ATTR_LINES, String(value));
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        /**
+         * Masque le skeleton aux technologies d'assistance.
+         */
+        _p_preload() {
+            super._p_preload();
+            if (!this.hasAttribute(ATTR_HIDDEN))
+                this.setAttribute(ATTR_HIDDEN, 'true');
+        }
+        _p_buildDOM(container) {
+            this.#_render(container);
+        }
+        _p_update() {
+            if (this.shadowRoot)
+                this.#_render(this.shadowRoot);
+        }
+        //#endregion Lifecycle
+        //#region Private Methods
+        /**
+         * (Re)construit les blocs animés selon la forme et le nombre de lignes.
+         */
+        #_render(container) {
+            container.querySelectorAll(`.${CLASS_BLOCK$1}`).forEach(x => x.remove());
+            const count = this.shape === 'text' ? this.lines : 1;
+            for (let index = 0; index < count; ++index) {
+                container.appendChild(this.#_createBlock());
+            }
+        }
+        #_createBlock() {
+            const block = document.createElement('span');
+            block.className = CLASS_BLOCK$1;
+            return block;
+        }
+        //#endregion Private Methods
+        //#region Static Methods
+        static _p_observedAttributes() {
+            return [ATTR_SHAPE, ATTR_LINES];
+        }
+        /**
+         * Crée un skeleton via JavaScript.
+         * @param shape Forme du skeleton (`rect` par défaut)
+         * @param lines Nombre de lignes, pour la forme `text`
+         */
+        static Create(shape = DEFAULT_SHAPE, lines) {
+            const skeleton = document.createElement(this.TAG);
+            skeleton.shape = shape;
+            if (lines)
+                skeleton.lines = lines;
+            return skeleton;
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$r = ":host{--_image-url:var(--_image-light);display:inline-block}img{content:var(--_image-url);height:100%;width:100%}bnum-skeleton{--bnum-skeleton-height:100%;display:none;height:100%}:host([data-state=error]),:host([data-state=loading]){min-height:var(--bnum-img-placeholder-height,2rem);min-width:var(--bnum-img-placeholder-width,2rem)}:host([data-state=error]) img,:host([data-state=loading]) img{display:none}:host([data-state=error]) bnum-skeleton,:host([data-state=loading]) bnum-skeleton{display:block}:host([data-state=error]) bnum-skeleton{--bnum-skeleton-animation-state:paused}";
+var styles = css_248z$r;
+
+//#endregion Types
+//#region Global Constants
+const ATTRIBUTE_SRC = 'src';
+const ATTRIBUTE_ALT = 'alt';
+const STRING_SRC_LIGHT = '-light';
+const STRING_SRC_DARK = '-dark';
+const EVENT_LOAD = 'load';
+const EVENT_ERROR$1 = 'error';
+const CSS_VARIABLE_IMAGE_LIGHT = '--_image-light';
+const CSS_VARIABLE_IMAGE_DARK = '--_image-dark';
+const ATTRIBUTE_STATE = 'data-state';
+const ATTRIBUTE_BUSY = 'aria-busy';
+const CLASS_DARK_MODE = 'dark-mode';
+const STRING_SRC = {
+    LIGHT: STRING_SRC_LIGHT,
+    DARK: STRING_SRC_DARK,
+};
+const EVENTS$3 = {
+    LOAD: EVENT_LOAD,
+    ERROR: EVENT_ERROR$1,
+};
+//#endregion Global Constants
+/**
+ * Élément web personnalisé permettant d'afficher une image qui s'adapte automatiquement au mode sombre ou clair de l'interface.
+ *
+ * Le composant utilise des variables CSS pour gérer les différentes versions de l'image en fonction du thème.
+ *
+ * ## Attributs
+ * - `src` : L'URL de l'image à afficher.
+ * - `alt` : Texte alternatif pour l'image.
+ *
+ * ## Evènements
+ * - `load` : Déclenché lorsque l'image est chargée avec succès.
+ * - `error` : Déclenché si une erreur survient lors du chargement de l'image.
+ *
+ * Tant que l'image n'est pas chargée, un `bnum-skeleton` est affiché à sa place
+ * (`data-state="loading"`, `aria-busy="true"`). Il reste affiché, sans animation,
+ * si le chargement échoue (`data-state="error"`). Donnez des dimensions au
+ * composant (`width`/`height`) pour que le skeleton occupe la bonne place.
+ *
+ * @structure Image avec -light dans le nom de fichier
+ * <bnum-img src="assets/icon-light.png" alt="Description"></bnum-img>
+ *
+ * @structure Image sans -light dans le nom de fichier
+ * <bnum-img src="assets/logo.png" alt="Description"></bnum-img>
+ *
+ * @cssvar {var(--_image-light)} --_image-url - Url de l'image de la balise `img`. Ne pas modifier, sauf lors de la surcharge dans votre système de mode sombre.
+ * @cssvar {} --_image-dark - Variable à assigner à `--_image-url` en mode sombre. Ne pas modifier.
+ * @cssvar {} --_image-light - Ne pas modifier.
+ *
+ * @attr {string} src - Source de l'image
+ * @attr {'loading' | 'loaded' | 'error'} data-state - (lecture seule) État du chargement, géré par le composant.
+ *
+ * @cssvar {2rem} --bnum-img-placeholder-width - Largeur minimale pendant le chargement (si le composant n'a pas de dimensions).
+ * @cssvar {2rem} --bnum-img-placeholder-height - Hauteur minimale pendant le chargement (si le composant n'a pas de dimensions).
+ *
+ * @class
+ * @extends BnumElement
+ * @example
+ * <bnum-img src="image-light.png" alt="Description"></bnum-img>
+ */
+let HTMLBnumPicture = (() => {
+    let _classDecorators = [Define({ styles, tag: TAG_PICTURE }), UpdateAll(), Observe(ATTRIBUTE_SRC, ATTRIBUTE_ALT)];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    let _instanceExtraInitializers = [];
+    let _onimageload_decorators;
+    let _onimageload_initializers = [];
+    let _onimageload_extraInitializers = [];
+    let _onimageerror_decorators;
+    let _onimageerror_initializers = [];
+    let _onimageerror_extraInitializers = [];
+    let __p_buildDOM_decorators;
+    let __onImgLoaded_decorators;
+    let __onImgError_decorators;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _onimageload_decorators = [Listener()];
+            _onimageerror_decorators = [Listener()];
+            __p_buildDOM_decorators = [SetAttr('role', 'img')];
+            __onImgLoaded_decorators = [Autobind, Fire(EVENT_LOAD)];
+            __onImgError_decorators = [Autobind, Fire(EVENT_ERROR$1)];
+            __esDecorate(this, null, _onimageload_decorators, { kind: "accessor", name: "onimageload", static: false, private: false, access: { has: obj => "onimageload" in obj, get: obj => obj.onimageload, set: (obj, value) => { obj.onimageload = value; } }, metadata: _metadata }, _onimageload_initializers, _onimageload_extraInitializers);
+            __esDecorate(this, null, _onimageerror_decorators, { kind: "accessor", name: "onimageerror", static: false, private: false, access: { has: obj => "onimageerror" in obj, get: obj => obj.onimageerror, set: (obj, value) => { obj.onimageerror = value; } }, metadata: _metadata }, _onimageerror_initializers, _onimageerror_extraInitializers);
+            __esDecorate(this, null, __p_buildDOM_decorators, { kind: "method", name: "_p_buildDOM", static: false, private: false, access: { has: obj => "_p_buildDOM" in obj, get: obj => obj._p_buildDOM }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(this, null, __onImgLoaded_decorators, { kind: "method", name: "_onImgLoaded", static: false, private: false, access: { has: obj => "_onImgLoaded" in obj, get: obj => obj._onImgLoaded }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(this, null, __onImgError_decorators, { kind: "method", name: "_onImgError", static: false, private: false, access: { has: obj => "_onImgError" in obj, get: obj => obj._onImgError }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        //#region Private fields
+        #_img = (__runInitializers(this, _instanceExtraInitializers), null);
+        /**
+         * Image de sonde : l'`<img>` affichée n'a pas de `src` (son contenu vient du CSS),
+         * elle ne peut donc pas signaler son chargement.
+         */
+        #_probe = null;
+        #_themeObserver = null;
+        /** Dernière combinaison (url + thème) pour laquelle un chargement a démarré. */
+        #_loadKey = null;
+        #onimageload_accessor_storage = __runInitializers(this, _onimageload_initializers, void 0);
+        //#endregion Private fields
+        //#region Setters/Getters
+        /**
+         * Evènement lorsque l'image est chargée.
+         */
+        get onimageload() { return this.#onimageload_accessor_storage; }
+        set onimageload(value) { this.#onimageload_accessor_storage = value; }
+        #onimageerror_accessor_storage = (__runInitializers(this, _onimageload_extraInitializers), __runInitializers(this, _onimageerror_initializers, void 0));
+        /**
+         * Evènement lorsque l'image n'arrive pas à chargée.
+         */
+        get onimageerror() { return this.#onimageerror_accessor_storage; }
+        set onimageerror(value) { this.#onimageerror_accessor_storage = value; }
+        /**
+         * Retourne l'URL de l'image.
+         * Permet d'obtenir la valeur de l'attribut 'src'.
+         * @readonly
+         */
+        get src() {
+            return this.getAttribute(ATTRIBUTE_SRC);
+        }
+        /**
+         * Retourne l'URL de l'image en mode sombre.
+         * Génère dynamiquement l'URL pour le mode sombre à partir de l'attribut 'src'.
+         * @type {string}
+         * @readonly
+         */
+        get darkUrl() {
+            if (this.hasAttribute(ATTRIBUTE_SRC)) {
+                //On récupère l'attribut src de l'élément
+                const attr = this.getAttribute(ATTRIBUTE_SRC);
+                //On vérifie si l'attibut src contient le mot clé "light".
+                if (attr.match(REG_LIGHT_PICTURE_NAME)?.length)
+                    //Si c'est le cas, on remplace "light" par "dark" dans l'URL de l'image.
+                    return attr.replace(REG_LIGHT_PICTURE_NAME, `${STRING_SRC_DARK}.$2`);
+                else
+                    // Si l'attribut src ne contient pas le mot clé "light", on remplace la dernière partie de l'URL par "-dark".
+                    return (attr.split('.').slice(0, -1).join('.') +
+                        `${STRING_SRC_DARK}.` +
+                        attr.split('.').slice(-1));
+            }
+            return null;
+        }
+        /**
+         * Retourne l'élément image HTML associé.
+         * Permet d'accéder directement à l'élément <img> du composant.
+         * @type
+         * @readonly
+         */
+        get picture() {
+            return this.#_img;
+        }
+        //#endregion Setters/Getters
+        //#region Lifecycle
+        /**
+         * Constructeur de l'élément BnumHTMLPicture.
+         * Initialise l'observateur de mutations et les gestionnaires d'attributs.
+         */
+        constructor() {
+            super();
+            __runInitializers(this, _onimageerror_extraInitializers);
+        }
+        _p_detach() {
+            super._p_detach();
+            this.#_cancelProbe();
+            this.#_themeObserver?.disconnect();
+            this.#_loadKey = null;
+        }
+        /**
+         * Construit le DOM du composant.
+         * Crée l'élément <img> et initialise ses attributs.
+         * @param container - Le conteneur dans lequel insérer l'image.
+         * @protected
+         */
+        _p_buildDOM(container) {
+            this.#_img = document.createElement('img');
+            this.#_updatePicture(this.src, this.getAttribute(ATTRIBUTE_ALT));
+            container.appendChild(this.#_img);
+            container.appendChild(document.createElement(TAG_SKELETON));
+            this.#_startLoading();
+        }
+        /**
+         * Met à jour le composant lors d'un changement d'attribut.
+         * Actualise l'image et ses propriétés selon les nouveaux attributs.
+         * @param name - Nom de l'attribut modifié.
+         * @protected
+         */
+        _p_update(name) {
+            // Avec @UpdateAll, `name` vaut toujours 'all' : on se base sur les valeurs.
+            this.#_updatePicture(this.src, this.getAttribute(ATTRIBUTE_ALT));
+            this.#_startLoading();
+        }
+        /**
+         * Attache les gestionnaires d'événements à l'image.
+         * Permet de réagir aux événements 'load' et 'error' de l'image.
+         * @protected
+         */
+        /**
+         * Appelé à chaque connexion au DOM (contrairement à `_p_attach`, appelé une seule fois) :
+         * `_p_detach` a annulé la sonde et l'observateur, on les relance.
+         */
+        _p_DOM() {
+            // Le thème choisit la variante clair/sombre : un changement redéclenche le chargement.
+            this.#_themeObserver ??= new MutationObserver(() => this.#_startLoading());
+            this.#_themeObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['class'],
+            });
+            this.#_startLoading();
+        }
+        //#endregion Lifecycle
+        //#region Private methods
+        _onImgLoaded(event) {
+            return this.#_internalFire(event, this.onimageload);
+        }
+        _onImgError(event) {
+            return this.#_internalFire(event, this.onimageerror);
+        }
+        #_internalFire(event, listener) {
+            const detail = { innerEvent: event, caller: this };
+            listener.call(detail);
+            return detail;
+        }
+        /**
+         * Indique si l'interface est en mode sombre (variante `-dark` de l'image).
+         */
+        get #_isDarkMode() {
+            return document.documentElement.classList.contains(CLASS_DARK_MODE);
+        }
+        /**
+         * Démarre le chargement de la variante active (claire ou sombre) et affiche
+         * le skeleton jusqu'à son aboutissement. Sans effet si rien n'a changé.
+         */
+        #_startLoading() {
+            if (!this.#_img)
+                return;
+            const url = this.#_isDarkMode ? this.darkUrl : this.src;
+            const key = `${this.#_isDarkMode}|${url}`;
+            if (key === this.#_loadKey)
+                return;
+            this.#_loadKey = key;
+            this.#_cancelProbe();
+            if (!url) {
+                this.#_setLoadState(null);
+                return;
+            }
+            this.#_setLoadState('loading');
+            const probe = new Image();
+            this.#_probe = probe;
+            probe.onload = (event) => {
+                if (this.#_probe !== probe)
+                    return;
+                this.#_setLoadState('loaded');
+                this._onImgLoaded(event);
+            };
+            probe.onerror = (event) => {
+                if (this.#_probe !== probe)
+                    return;
+                this.#_setLoadState('error');
+                this._onImgError(event);
+            };
+            probe.src = url;
+        }
+        /**
+         * Abandonne la sonde en cours : ses résultats tardifs seront ignorés.
+         */
+        #_cancelProbe() {
+            if (!this.#_probe)
+                return;
+            this.#_probe.onload = null;
+            this.#_probe.onerror = null;
+            this.#_probe = null;
+        }
+        /**
+         * Reflète l'état de chargement sur l'hôte (`data-state` et `aria-busy`).
+         * @param state État courant, ou `null` s'il n'y a rien à charger.
+         */
+        #_setLoadState(state) {
+            if (state === null) {
+                this.removeAttribute(ATTRIBUTE_STATE);
+                this.removeAttribute(ATTRIBUTE_BUSY);
+                return;
+            }
+            this.setAttribute(ATTRIBUTE_STATE, state);
+            if (state === 'loading')
+                this.setAttribute(ATTRIBUTE_BUSY, 'true');
+            else
+                this.removeAttribute(ATTRIBUTE_BUSY);
+        }
+        /**
+         * Met à jour l'image affichée et ses propriétés.
+         * Centralise la logique de mise à jour de l'élément <img>.
+         * @param src - URL de l'image.
+         * @param alt - Texte alternatif.
+         * @private
+         */
+        #_updatePicture(src, alt) {
+            if (!this.#_img)
+                return;
+            const darkSrc = this.darkUrl;
+            // 1. On passe les URLs au CSS via des variables sur :host
+            this.style.setProperty(CSS_VARIABLE_IMAGE_LIGHT, `url(${src ?? EMPTY_STRING})`);
+            this.style.setProperty(CSS_VARIABLE_IMAGE_DARK, `url(${darkSrc ?? EMPTY_STRING})`);
+            this.#_img.alt = alt ?? EMPTY_STRING;
+            if (alt)
+                this.setAttribute('aria-label', alt ?? EMPTY_STRING);
+        }
+        //#endregion Private methods
+        //#region Static methods
+        /**
+         * Crée un nouvel élément BnumHTMLPicture avec la source spécifiée.
+         * Permet d'instancier facilement le composant avec une image donnée.
+         * @param src - L'URL de l'image à afficher.
+         * @returns
+         * @static
+         */
+        static Create(src) {
+            const element = document.createElement(this.TAG);
+            element.setAttribute(ATTRIBUTE_SRC, src);
+            return element;
+        }
+        static get IMG_SRC_POSTFIXES() {
+            return STRING_SRC;
+        }
+        static get EVENTS() {
+            return EVENTS$3;
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$q = ":host(:state(not-empty)){display:contents}";
+var style$p = css_248z$q;
 
 /**
  * Composant de substitution transparent qui se comporte comme un `<span>` vide
@@ -8579,7 +9580,7 @@ var style$i = css_248z$i;
 let HTMLBnumPlaceholder = (() => {
     let _classDecorators = [Define({
             tag: 'bnum-placeholder',
-            styles: style$i,
+            styles: style$p,
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -8995,8 +9996,8 @@ function NonStd(reason, fatal = false) {
     };
 }
 
-var css_248z$h = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-color:var(--bnum-radio-color,var(--bnum-color-primary,#000091));--_internal-font-size:var(--bnum-radio-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-radio-outer-size:var(--_internal-font-size);--_internal-radio-inner-size:calc(var(--_internal-radio-outer-size)*0.6);--_internal-border-size:var(--bnum-radio-border-size,1px);--_internal-border-radius:var(--bnum-radio-border-radius,var(--bnum-radius-circle,50%));position:relative}.radio{height:0;opacity:0;position:absolute;width:0}.radio__label{display:flex;flex-direction:column;margin-left:calc(var(--_internal-radio-outer-size) + 10px)}.radio__label--legend{font-size:var(--_internal-font-size)}.radio__label:before{border:solid var(--_internal-border-size) var(--_internal-color);box-sizing:border-box;height:var(--_internal-radio-outer-size);left:0;top:0;width:var(--_internal-radio-outer-size)}.radio__label:after,.radio__label:before{border-radius:var(--_internal-border-radius);content:\"\";position:absolute}.radio__label:after{--_internal-pos:calc(var(--_internal-radio-outer-size)/2);background:var(--_internal-color);display:none;height:var(--_internal-radio-inner-size);left:var(--_internal-pos);top:var(--_internal-pos);transform:translate(-50%,-50%);width:var(--_internal-radio-inner-size)}.radio:checked~.radio__label:after{display:block}:host(:focus-visible){outline:none}:host(:disabled),:host([disabled]){opacity:.6;pointer-events:none}";
-var style$h = css_248z$h;
+var css_248z$p = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-color:var(--bnum-radio-color,var(--bnum-color-primary,#000091));--_internal-font-size:var(--bnum-radio-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-radio-outer-size:var(--_internal-font-size);--_internal-radio-inner-size:calc(var(--_internal-radio-outer-size)*0.6);--_internal-border-size:var(--bnum-radio-border-size,1px);--_internal-border-radius:var(--bnum-radio-border-radius,var(--bnum-radius-circle,50%));position:relative}.radio{height:0;opacity:0;position:absolute;width:0}.radio__label{display:flex;flex-direction:column;margin-left:calc(var(--_internal-radio-outer-size) + 10px)}.radio__label--legend{font-size:var(--_internal-font-size)}.radio__label:before{border:solid var(--_internal-border-size) var(--_internal-color);box-sizing:border-box;height:var(--_internal-radio-outer-size);left:0;top:0;width:var(--_internal-radio-outer-size)}.radio__label:after,.radio__label:before{border-radius:var(--_internal-border-radius);content:\"\";position:absolute}.radio__label:after{--_internal-pos:calc(var(--_internal-radio-outer-size)/2);background:var(--_internal-color);display:none;height:var(--_internal-radio-inner-size);left:var(--_internal-pos);top:var(--_internal-pos);transform:translate(-50%,-50%);width:var(--_internal-radio-inner-size)}.radio:checked~.radio__label:after{display:block}.radio:focus-visible~.radio__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host(:focus-visible){outline:none}:host(:disabled),:host([disabled]){opacity:.6;pointer-events:none}";
+var radioStyle = css_248z$p;
 
 //#region Utilities
 /**
@@ -9068,7 +10069,7 @@ const ATTRIBUTE_VALUE = 'value';
  * Nom de l'événement 'change'.
  * @internal
  */
-const EVENT_CHANGE$3 = 'bnum-radio:change';
+const EVENT_CHANGE$4 = 'bnum-radio:change';
 /**
  * Liste des attributs synchronisés entre l'élément hôte et l'input interne.
  *
@@ -9085,7 +10086,7 @@ const SYNCED_ATTRIBUTES$2 = ['name', 'checked', 'value', 'disabled'];
  * Comprend un input radio natif et un label avec des slots pour le contenu et l'indice.
  * @internal
  */
-const TEMPLATE$d = (h(HTMLBnumFragment, { children: [h("input", { type: "radio", id: ID_INPUT, class: "radio" }), h("label", { part: "label", for: "radio", class: "radio__label", children: [h("span", { class: "radio__label--legend", children: h("slot", { id: "legend" }) }), h("span", { class: "radio--hint label-container--hint", children: h("slot", { id: "hint", name: "hint" }) })] })] }));
+const TEMPLATE$l = (h(HTMLBnumFragment, { children: [h("input", { type: "radio", id: ID_INPUT, class: "radio" }), h("label", { part: "label", for: "radio", class: "radio__label", children: [h("span", { class: "radio__label--legend", children: h("slot", { id: "legend" }) }), h("span", { class: "radio--hint label-container--hint", children: h("slot", { id: "hint", name: "hint" }) })] })] }));
 //#endregion Global Constants
 /**
  * Composant personnalisé représentant un bouton radio avec support de formulaire.
@@ -9151,9 +10152,9 @@ const TEMPLATE$d = (h(HTMLBnumFragment, { children: [h("input", { type: "radio",
  */
 let HTMLBnumRadio = (() => {
     let _classDecorators = [Define({
-            template: TEMPLATE$d,
+            template: TEMPLATE$l,
             tag: TAG_RADIO,
-            styles: [INPUT_BASE_STYLE, style$h],
+            styles: [INPUT_BASE_STYLE, radioStyle],
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -9665,7 +10666,7 @@ let HTMLBnumRadio = (() => {
          * @returns Le nom de l'événement 'change'
          */
         static get EVENT_CHANGE() {
-            return EVENT_CHANGE$3;
+            return EVENT_CHANGE$4;
         }
         static {
             __runInitializers(_classThis, _classExtraInitializers);
@@ -9773,11 +10774,15 @@ function Schedule() {
     };
 }
 
-var css_248z$g = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host([no-legend]) .bnum-select__container__label{clip:rect(1px,1px,1px,1px)!important;border:0!important;clip-path:inset(50%)!important;height:1px!important;overflow:hidden!important;padding:0!important;position:absolute!important;white-space:nowrap!important;width:1px!important}select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}.icon-arrow-down{position:absolute;right:5px;top:50%;transform:translateY(-50%);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}.select-container{position:relative}";
-var style$g = css_248z$g;
+var css_248z$o = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host([no-legend]) .bnum-select__container__label{clip:rect(1px,1px,1px,1px)!important;border:0!important;clip-path:inset(50%)!important;height:1px!important;overflow:hidden!important;padding:0!important;position:absolute!important;white-space:nowrap!important;width:1px!important}select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}.icon-arrow-down{position:absolute;right:5px;top:50%;transform:translateY(-50%);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}.select-container{position:relative}";
+var style$o = css_248z$o;
 
 //#endregon Types
 //#region Global Constants
+const ATTR_ERROR = 'error';
+const ATTR_GENERATED = 'data-from-attribute';
+const ID_ERROR = 'select-error';
+const STATE_ERROR$1 = 'error';
 const SYNCED_ATTRIBUTES$1 = [
     'autocomplete',
     'autofocus',
@@ -9789,7 +10794,7 @@ const SYNCED_ATTRIBUTES$1 = [
     'name',
     'value',
 ];
-const TEMPLATE$c = (h("div", { class: "bnum-select__container", children: [h("label", { id: "select-label", class: "bnum-select__container__label label-container", for: "select", children: [h("span", { class: "bnum-select__container__label--legend label-container--label", children: h("slot", { name: "label" }) }), h("span", { class: "bnum-select__container__label--hint label-container--hint", children: h("slot", { name: "hint" }) })] }), h("div", { class: "select-container", children: [h("select", { id: "select", class: "bnum-select__container__select input-like" }), h(HTMLBnumIcon, { "data-icon": "keyboard_arrow_down", class: "icon-arrow-down" })] })] }));
+const TEMPLATE$k = (h("div", { class: "bnum-select__container", children: [h("label", { id: "select-label", class: "bnum-select__container__label label-container", for: "select", children: [h("span", { class: "bnum-select__container__label--legend label-container--label", children: h("slot", { name: "label" }) }), h("span", { class: "bnum-select__container__label--hint label-container--hint", children: h("slot", { name: "hint" }) })] }), h("div", { class: "select-container", children: [h("select", { id: "select", class: "bnum-select__container__select input-like" }), h(HTMLBnumIcon, { "data-icon": "keyboard_arrow_down", class: "icon-arrow-down" })] }), h("span", { id: "select-error", class: "bnum-select__error", hidden: true, children: h("slot", { name: "error" }) })] }));
 //#endregion Global Constants
 /**
  *
@@ -9832,8 +10837,10 @@ const TEMPLATE$c = (h("div", { class: "bnum-select__container", children: [h("la
  *
  * @slot label - Légende du select
  * @slot hint - Légende additionnel
+ * @slot error - Message d'erreur
  *
  * @attr {undefined | boolean} (optional) no-legend - Cache visuellement la légende. (Ne dispence pas d'en mettre une.)
+ * @attr {undefined | string} (optional) error - Message d'erreur : place le select en état erreur (`aria-invalid`, `aria-describedby`). Le slot `error` produit le même effet.
  * @attr {undefined | string} (optional) name - Nom de l'élément
  * @attr {undefined | string} (optional) data-legend - Texte de la légende. Est écrasé si le slot est défini.
  * @attr {undefined | string} (optional) data-hint - Texte additionnel de la légende. Est écrasé si le slot est défini.
@@ -9845,8 +10852,8 @@ const TEMPLATE$c = (h("div", { class: "bnum-select__container", children: [h("la
 let HTMLBnumSelect = (() => {
     let _classDecorators = [Define({
             tag: TAG_SELECT,
-            template: TEMPLATE$c,
-            styles: [INPUT_BASE_STYLE, style$g],
+            template: TEMPLATE$k,
+            styles: [INPUT_BASE_STYLE, style$o],
         }), UpdateAll()];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -9897,6 +10904,7 @@ let HTMLBnumSelect = (() => {
                     slotLabel: '#select-label slot[name="label"]',
                     slotHint: '#select-label slot[name="hint"]',
                     select: '#select',
+                    error: '#select-error',
                 })];
             _private__legend_decorators = [Data({ setter: false })];
             _private__hint_decorators = [Data({ setter: false })];
@@ -10208,6 +11216,36 @@ let HTMLBnumSelect = (() => {
                 else if (select.hasAttribute(attr))
                     select.removeAttribute(attr);
             }
+            this.#_syncError();
+        }
+        /**
+         * Affiche le message d'erreur (attribut `error` ou slot `error`) et
+         * relie le message au `<select>` via `aria-invalid` et `aria-describedby`.
+         */
+        #_syncError() {
+            const select = this.#_ui.select;
+            const message = this.getAttribute(ATTR_ERROR);
+            const hasSlottedError = this.querySelector('[slot="error"]') !== null;
+            const hasError = !!message || hasSlottedError;
+            this.querySelector(`:scope > [${ATTR_GENERATED}]`)?.remove();
+            if (message) {
+                const span = this._p_createSpan({
+                    child: message,
+                    attributes: { slot: 'error', [ATTR_GENERATED]: ATTR_ERROR },
+                });
+                this.appendChild(span);
+            }
+            this.#_ui.error.hidden = !hasError;
+            this._p_states.delete(STATE_ERROR$1);
+            if (hasError) {
+                this._p_addState(STATE_ERROR$1);
+                select.setAttribute('aria-invalid', 'true');
+                select.setAttribute('aria-describedby', ID_ERROR);
+            }
+            else {
+                select.removeAttribute('aria-invalid');
+                select.removeAttribute('aria-describedby');
+            }
         }
         get #_tryInitValue() { return _private__tryInitValue_descriptor.value; }
         get #_setFormValue() { return _private__setFormValue_descriptor.value; }
@@ -10259,8 +11297,8 @@ let HTMLBnumSelect = (() => {
     return _classThis;
 })();
 
-var css_248z$f = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_idle:var(--bnum-checkbox-idle,var(--bnum-color-background,#fff));--_active:var(--bnum-checkbox-active,var(--bnum-color-primary,#000091));--_border-color:var(--bnum-checkbox-border-color,var(--_active,#000091));--__base-border:var(--bnum-border-width-s,1px) var(--bnum-border-style-default,solid) var(--_border-color,#000091);--_border:var(--bnum-checkbox-border,var(--__base-border,1px solid #000091));--_icon-active-color:var(--bnum-checkbox-icon-active-color,var(--bnum-color-primary,#000091));--_text-idle:var(--bnum-checkbox-text-idle,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-active:var(--bnum-checkbox-text-active,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-desc:var(--bnum-checkbox-text-desc,var(--bnum-color-primary,#000091));--_error:var(--bnum-checkbox-error,var(--bnum-color-danger,#ce0500))}:host .checkbox__label{align-content:center;align-items:center;color:var(--_text-idle);display:inline-flex;flex-direction:row;height:1.5rem;position:relative;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .checkbox__label:before{background:var(--_idle);border:var(--_border);border-radius:500px;box-sizing:border-box;content:\"\";cursor:pointer;display:inline-block;height:1.5rem;transition:background .2s ease,border-color .2s ease;width:2.5rem}:host .checkbox__label:after{background-color:var(--_idle);border:var(--_border);border-radius:100%;box-sizing:border-box;content:\"\";cursor:pointer;display:block;height:1.5rem;left:0;position:absolute;transition:transform .2s ease,background-color .2s ease;width:1.5rem}:host .checkbox__label__desc{color:var(--_text-desc)!important;display:none;left:0;position:absolute;top:24px}:host .checkbox__state{display:none}:host .checkbox__label--hint{display:block;margin-top:1rem;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(no-hint)) .checkbox__label--hint{display:none;margin:0}#native-input{height:0;opacity:0;position:absolute;width:0}#native-input:checked~.checkbox__label{color:var(--_text-active)}#native-input:checked~.checkbox__label:before{background:var(--_active)}#native-input:checked~.checkbox__label:after{color:var(--_active);content:\"\\e5ca\";font-family:var(--bnum-icon-font-family);font-size:21px;line-height:22px;transform:translateX(1rem)}:host(:state(state)) .checkbox__state{display:block}:host(:state(state):state(error)){--_border-color:var(--_error);--_text-idle:var(--_error);--_text-active:var(--_error)}:host(:state(state):state(error)) #active-text,:host(:state(state):state(error)) #inactive-text{color:var(--_error)!important}:host(:state(helper)) #inactive-text{display:block}:host(:state(helper)) #active-text{display:none}:host(:state(helper)) #native-input:checked #inactive-text,:host([checked]:state(helper)) #inactive-text{display:none}:host(:state(helper)) #native-input:checked #active-text,:host([checked]:state(helper)) #active-text{display:block}:host([disabled]){opacity:.5;pointer-events:none}";
-var style$f = css_248z$f;
+var css_248z$n = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_idle:var(--bnum-checkbox-idle,var(--bnum-color-background,#fff));--_active:var(--bnum-checkbox-active,var(--bnum-color-primary,#000091));--_border-color:var(--bnum-checkbox-border-color,var(--_active,#000091));--__base-border:var(--bnum-border-width-s,1px) var(--bnum-border-style-default,solid) var(--_border-color,#000091);--_border:var(--bnum-checkbox-border,var(--__base-border,1px solid #000091));--_icon-active-color:var(--bnum-checkbox-icon-active-color,var(--bnum-color-primary,#000091));--_text-idle:var(--bnum-checkbox-text-idle,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-active:var(--bnum-checkbox-text-active,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-desc:var(--bnum-checkbox-text-desc,var(--bnum-color-primary,#000091));--_error:var(--bnum-checkbox-error,var(--bnum-color-danger,#ce0500))}:host .checkbox__label{align-content:center;align-items:center;color:var(--_text-idle);display:inline-flex;flex-direction:row;height:1.5rem;position:relative;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .checkbox__label:before{background:var(--_idle);border:var(--_border);border-radius:500px;box-sizing:border-box;content:\"\";cursor:pointer;display:inline-block;height:1.5rem;transition:background .2s ease,border-color .2s ease;width:2.5rem}:host .checkbox__label:after{background-color:var(--_idle);border:var(--_border);border-radius:100%;box-sizing:border-box;content:\"\";cursor:pointer;display:block;height:1.5rem;left:0;position:absolute;transition:transform .2s ease,background-color .2s ease;width:1.5rem}:host .checkbox__label__desc{color:var(--_text-desc)!important;display:none;left:0;position:absolute;top:24px}:host .checkbox__state{display:none}:host .checkbox__label--hint{display:block;margin-top:1rem;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(no-hint)) .checkbox__label--hint{display:none;margin:0}#native-input{height:0;opacity:0;position:absolute;width:0}#native-input:focus-visible~.checkbox__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}#native-input:checked~.checkbox__label{color:var(--_text-active)}#native-input:checked~.checkbox__label:before{background:var(--_active)}#native-input:checked~.checkbox__label:after{color:var(--_active);content:\"\\e5ca\";font-family:var(--bnum-icon-font-family);font-size:21px;line-height:22px;transform:translateX(1rem)}:host(:state(state)) .checkbox__state{display:block}:host(:state(state):state(error)){--_border-color:var(--_error);--_text-idle:var(--_error);--_text-active:var(--_error)}:host(:state(state):state(error)) #active-text,:host(:state(state):state(error)) #inactive-text{color:var(--_error)!important}:host(:state(helper)) #inactive-text{display:block}:host(:state(helper)) #active-text{display:none}:host(:state(helper)) #native-input:checked #inactive-text,:host([checked]:state(helper)) #inactive-text{display:none}:host(:state(helper)) #native-input:checked #active-text,:host([checked]:state(helper)) #active-text{display:block}:host([disabled]){opacity:.5;pointer-events:none}";
+var style$n = css_248z$n;
 
 //#region Utilities
 /**
@@ -10276,7 +11314,7 @@ var style$f = css_248z$f;
  * @internal
  */
 function OnCheckedChangeInitializer(event, instance) {
-    instance.addEventListener(EVENT_CHANGE$2, (e) => {
+    instance.addEventListener(EVENT_CHANGE$3, (e) => {
         if (event.haveEvents())
             event.call(e);
     });
@@ -10309,7 +11347,7 @@ const ATTRIBUTE_HELPER = 'helper';
  * Nom de l'événement 'change'.
  * @internal
  */
-const EVENT_CHANGE$2 = 'change';
+const EVENT_CHANGE$3 = 'change';
 /**
  * Tag utilisé pour les messages de log du composant.
  * @internal
@@ -10405,7 +11443,7 @@ const SYNCED_ATTRIBUTES = ['name', 'checked', 'value', 'disabled', 'required'];
  *
  * @internal
  */
-const TEMPLATE$b = (h(HTMLBnumFragment, { children: [h("input", { id: "native-input", type: "checkbox", role: "switch" }), h("label", { class: "checkbox__label label-container hint-label", for: "native-input", children: [h("span", { class: "checkbox__label--legend label-container--label ", children: h("slot", { id: "legend" }) }), h("span", { id: "active-text", class: "checkbox__label__desc checkbox__label__desc--ok label-container--hint", children: h("slot", { name: "activeText", children: TEXT_ACTIVE_DEFAULT }) }), h("span", { id: "inactive-text", class: "checkbox__label__desc checkbox__label__desc--no label-container--hint", children: h("slot", { name: "inactiveText", children: TEXT_INACTIVE_DEFAULT }) })] }), h("span", { class: "checkbox__label--hint hint-label label-container--hint", children: h("slot", { id: ID_HINT$1, name: ID_HINT$1 }) }), h("div", { class: "checkbox__state state", children: [h(HTMLBnumIcon, { id: "icon" }), h("span", { id: ID_VALIDITY_TEXT })] })] }));
+const TEMPLATE$j = (h(HTMLBnumFragment, { children: [h("input", { id: "native-input", type: "checkbox", role: "switch" }), h("label", { class: "checkbox__label label-container hint-label", for: "native-input", children: [h("span", { class: "checkbox__label--legend label-container--label ", children: h("slot", { id: "legend" }) }), h("span", { id: "active-text", class: "checkbox__label__desc checkbox__label__desc--ok label-container--hint", children: h("slot", { name: "activeText", children: TEXT_ACTIVE_DEFAULT }) }), h("span", { id: "inactive-text", class: "checkbox__label__desc checkbox__label__desc--no label-container--hint", children: h("slot", { name: "inactiveText", children: TEXT_INACTIVE_DEFAULT }) })] }), h("span", { class: "checkbox__label--hint hint-label label-container--hint", children: h("slot", { id: ID_HINT$1, name: ID_HINT$1 }) }), h("div", { class: "checkbox__state state", children: [h(HTMLBnumIcon, { id: "icon" }), h("span", { id: ID_VALIDITY_TEXT })] })] }));
 //#endregion Template
 /**
  * Composant personnalisé représentant un checkbox avec support de formulaire.
@@ -10486,8 +11524,8 @@ const TEMPLATE$b = (h(HTMLBnumFragment, { children: [h("input", { id: "native-in
 let HTMLBnumSwitch = (() => {
     let _classDecorators = [Define({
             tag: 'bnum-switch',
-            template: TEMPLATE$b,
-            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, style$f],
+            template: TEMPLATE$j,
+            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, style$n],
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -10570,7 +11608,7 @@ let HTMLBnumSwitch = (() => {
             _oncheckedchange_decorators = [Listener(OnCheckedChangeInitializer)];
             _private__checkValidity_decorators = [Risky()];
             _private__reportValidity_decorators = [Risky()];
-            _private__change_decorators = [Fire(EVENT_CHANGE$2)];
+            _private__change_decorators = [Fire(EVENT_CHANGE$3)];
             _private__setText_decorators = [Risky()];
             _private__setInternalError_decorators = [Risky()];
             _private__setValidity_decorators = [Risky()];
@@ -11013,7 +12051,7 @@ let HTMLBnumSwitch = (() => {
          * @private
          */
         #_listenChange() {
-            this.#_ui.input.addEventListener(EVENT_CHANGE$2, e => {
+            this.#_ui.input.addEventListener(EVENT_CHANGE$3, e => {
                 this.#_change(e);
             });
             return this;
@@ -11494,8 +12532,8 @@ let HTMLBnumToggleButton = (() => {
          * Indique si le bouton ne doit pas réagir au clic (désactivé ou en chargement).
          */
         #_isInteractionBlocked() {
-            return (this.#_toBool(this.getAttribute(ATTR_DISABLED$1)) ||
-                this.#_toBool(this.getAttribute(ATTR_LOADING)));
+            return (this.#_toBool(this.getAttribute(ATTR_DISABLED$3)) ||
+                this.#_toBool(this.getAttribute(ATTR_LOADING$1)));
         }
         /**
          * Normalise une valeur d'attribut en booléen (présent et différent de `"false"`).
@@ -11553,10 +12591,10 @@ let HTMLBnumToggleButton = (() => {
     return _classThis;
 })();
 
-var css_248z$e = ":host #action{display:none}:host(:state(action)) #action,:host(:state(forced)) #action{display:block}:host(:state(action)) #avatar,:host(:state(forced)) #avatar{display:none}";
-var style$e = css_248z$e;
+var css_248z$m = ":host #action{display:none}:host(:state(action)) #action,:host(:state(forced)) #action{display:block}:host(:state(action)) #avatar,:host(:state(forced)) #avatar{display:none}";
+var style$m = css_248z$m;
 
-const TEMPLATE$a = (h(HTMLBnumFragment, { children: [h("span", { id: "avatar", children: h("slot", { name: "avatar" }) }), h("span", { id: "action", children: h("slot", { name: "action" }) })] }));
+const TEMPLATE$i = (h(HTMLBnumFragment, { children: [h("span", { id: "avatar", children: h("slot", { name: "avatar" }) }), h("span", { id: "action", children: h("slot", { name: "action" }) })] }));
 /**
  * Ensemble des états possibles d'un {@link HTMLBnumAvatarAction}.
  */
@@ -11609,7 +12647,7 @@ const STATES = {
  *
  */
 let HTMLBnumAvatarAction = (() => {
-    let _classDecorators = [Define({ template: TEMPLATE$a, styles: style$e, tag: 'bnum-avatar-action' })];
+    let _classDecorators = [Define({ template: TEMPLATE$i, styles: style$m, tag: 'bnum-avatar-action' })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -11813,8 +12851,99 @@ let HTMLBnumAvatarAction = (() => {
     return _classThis;
 })();
 
-var css_248z$d = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{background-color:var(--bnum-card-item-background-color,var(--bnum-color-surface,#f6f6f7));cursor:var(--bnum-card-item-cursor,pointer);display:var(--bnum-card-item-display,block);padding:var(--bnum-card-item-padding,5px 15px);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;width:calc(var(--bnum-card-item-width-percent, 100%) - var(--bnum-card-item-width-modifier, 0))}:host(:hover){background-color:var(--bnum-card-item-background-color-hover,var(--bnum-color-surface-hover,#eaeaea))}:host(:active){background-color:var(--bnum-card-item-background-color-active,var(--bnum-color-surface-active,#dfdfdf))}:host(:disabled),:host(:state(disabled)),:host([disabled]){cursor:not-allowed;opacity:.6;pointer-events:none}";
-var style$d = css_248z$d;
+var css_248z$l = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.group{align-items:center;display:flex;flex-wrap:wrap;gap:var(--bnum-button-group-gap,var(--bnum-space-m,15px));justify-content:flex-start}:host([data-align=right]) .group{justify-content:flex-end}:host([data-align=between]) .group{justify-content:space-between}";
+var style$l = css_248z$l;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_ALIGN = 'data-align';
+const DEFAULT_ALIGN = 'left';
+const ALIGNS = ['left', 'right', 'between'];
+const ROLE_GROUP$1 = 'group';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE$h = (h("div", { class: "group", part: "group", children: h("slot", {}) }));
+//#endregion Template
+/**
+ * Regroupe des boutons sur une ligne, avec retour à la ligne automatique
+ * (par exemple le pied d'une modale, y compris avec un zoom à 200 %).
+ *
+ * Le composant expose `role="group"` : ajoutez `aria-label` pour nommer le
+ * groupe quand son rôle n'est pas évident.
+ *
+ * @structure Aligné à droite
+ * <bnum-button-group data-align="right">
+ *   <bnum-button data-variation="secondary">Annuler</bnum-button>
+ *   <bnum-button>Enregistrer</bnum-button>
+ * </bnum-button-group>
+ *
+ * @structure Répartis aux extrémités
+ * <bnum-button-group data-align="between">
+ *   <bnum-button data-variation="tertiary">Retour</bnum-button>
+ *   <bnum-button>Continuer</bnum-button>
+ * </bnum-button-group>
+ *
+ * @slot (default) - Les boutons du groupe.
+ *
+ * @attr {'left' | 'right' | 'between'} (optional) (default:'left') data-align - Alignement des boutons.
+ *
+ * @cssvar {1rem} --bnum-button-group-gap - Espacement entre les boutons.
+ */
+let HTMLBnumButtonGroup = (() => {
+    let _classDecorators = [Define({ tag: TAG_BUTTON_GROUP, template: TEMPLATE$h, styles: style$l })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        //#region Getters/Setters
+        /**
+         * Alignement des boutons (`left` si l'attribut est absent ou invalide).
+         */
+        get align() {
+            const align = this.getAttribute(ATTR_ALIGN);
+            return ALIGNS.includes(align) ? align : DEFAULT_ALIGN;
+        }
+        set align(value) {
+            this.setAttribute(ATTR_ALIGN, value);
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        _p_preload() {
+            super._p_preload();
+            if (!this.hasAttribute('role'))
+                this.setAttribute('role', ROLE_GROUP$1);
+        }
+        //#endregion Lifecycle
+        //#region Static Methods
+        /**
+         * Crée un groupe de boutons via JavaScript.
+         * @param align Alignement des boutons (`left` par défaut)
+         * @param buttons Boutons à ajouter au groupe
+         */
+        static Create(align = DEFAULT_ALIGN, ...buttons) {
+            const group = document.createElement(this.TAG);
+            group.align = align;
+            group.append(...buttons);
+            return group;
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$k = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{background-color:var(--bnum-card-item-background-color,var(--bnum-color-surface,#f6f6f7));cursor:var(--bnum-card-item-cursor,pointer);display:var(--bnum-card-item-display,block);padding:var(--bnum-card-item-padding,5px 15px);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;width:calc(var(--bnum-card-item-width-percent, 100%) - var(--bnum-card-item-width-modifier, 0))}:host(:hover){background-color:var(--bnum-card-item-background-color-hover,var(--bnum-color-surface-hover,#eaeaea))}:host(:active){background-color:var(--bnum-card-item-background-color-active,var(--bnum-color-surface-active,#dfdfdf))}:host(:disabled),:host(:state(disabled)),:host([disabled]){cursor:not-allowed;opacity:.6;pointer-events:none}";
+var style$k = css_248z$k;
 
 /**
  * Rendu du template de l'item de carte.
@@ -11887,7 +13016,7 @@ const ROLE = 'listitem';
  * @cssvar {block} --bnum-card-item-display - Type d'affichage
  */
 let HTMLBnumCardItem = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_ITEM, styles: style$d, template: render(DEFAULT) }), UpdateAll(), Observe('disabled')];
+    let _classDecorators = [Define({ tag: TAG_CARD_ITEM, styles: style$k, template: render(DEFAULT) }), UpdateAll(), Observe('disabled')];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -11977,8 +13106,8 @@ let HTMLBnumCardItem = (() => {
     return _classThis;
 })();
 
-var css_248z$c = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}.bold{font-weight:var(--bnum-card-item-agenda-date-bold,var(--bnum-font-weight-bold,bold))}.bold-500{font-weight:var(--bnum-card-item-agenda-date-bold-medium,var(--bnum-font-weight-medium,500))}:host{display:flex;flex-direction:column;gap:var(--bnum-card-item-agenda-gap,5px);position:relative}:host .bnum-card-item-agenda-horizontal{display:flex;flex-direction:row;gap:var(--bnum-card-item-agenda-gap,5px);justify-content:space-between}:host .bnum-card-item-agenda-vertical{display:flex;flex:1;flex-direction:column;gap:var(--bnum-card-item-agenda-gap,5px);min-width:0}:host .bnum-card-item-agenda-block{display:flex;flex:1;flex-direction:row;gap:var(--bnum-card-item-agenda-gap,5px);min-width:0}:host .bnum-card-item-agenda-hour{border-bottom:var(--bnum-card-item-agenda-date-border-bottom,none);border-left:var(--bnum-card-item-agenda-date-border-left,none);border-right:var(--bnum-card-item-agenda-date-border-right,var(--bnum-border-surface,solid 4px #000091));border-top:var(--bnum-card-item-agenda-date-border-top,none);display:flex;flex-direction:column;flex-shrink:0;gap:var(--bnum-card-item-agenda-gap,5px);padding:var(--bnum-card-item-agenda-padding-top-hour,0) var(--bnum-card-item-agenda-padding-right-hour,var(--bnum-space-s,10px)) var(--bnum-card-item-agenda-padding-bottom-hour,0) var(--bnum-card-item-agenda-padding-left-hour,0)}:host .bnum-card-item-agenda-location{font-size:var(--bnum-card-item-agenda-location-font-size,var(--bnum-font-size-xs,.75rem))}:host .bnum-card-item-agenda-location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host .bnum-card-item-agenda-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host [hidden]{display:none}:host(:state(private)) .bnum-card-item-agenda-private-icon{position:absolute;right:var(--bnum-card-item-agenda-private-icon-right,10px);top:var(--bnum-card-item-agenda-private-icon-top,10px)}:host(:state(all-day)) .bnum-card-item-agenda-hour .bnum-card-item-agenda-all-day{margin-bottom:auto;margin-top:auto}:host(:state(mode-telework)){font-style:var(--bnum-card-item-agenda-telework-font-style,italic)}:host(:state(mode-telework)):before{bottom:var(--bnum-card-item-agenda-telework-icon-bottom,10px);content:var(--bnum-card-item-agenda-telework-icon-content,\"\\e88a\");font-family:var(--bnum-card-item-agenda-telework-icon-font-family,var(--bnum-icon-font-family,\"Material Symbols Outlined\"));font-size:var(--bnum-card-item-agenda-telework-icon-font-size,var(--bnum-font-size-xxl,1.5rem));font-style:normal;position:absolute;right:var(--bnum-card-item-agenda-telework-icon-right,10px)}:host(:state(mode-telework):state(action)) .bnum-card-item-agenda-action{margin-right:var(--bnum-card-item-agenda-telework-action-margin-right,20px)}:host(:state(other-mode-hovered)){background-color:var(--bnum-card-item-background-color)}";
-var style$c = css_248z$c;
+var css_248z$j = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}.bold{font-weight:var(--bnum-card-item-agenda-date-bold,var(--bnum-font-weight-bold,bold))}.bold-500{font-weight:var(--bnum-card-item-agenda-date-bold-medium,var(--bnum-font-weight-medium,500))}:host{display:flex;flex-direction:column;gap:var(--bnum-card-item-agenda-gap,5px);position:relative}:host .bnum-card-item-agenda-horizontal{display:flex;flex-direction:row;gap:var(--bnum-card-item-agenda-gap,5px);justify-content:space-between}:host .bnum-card-item-agenda-vertical{display:flex;flex:1;flex-direction:column;gap:var(--bnum-card-item-agenda-gap,5px);min-width:0}:host .bnum-card-item-agenda-block{display:flex;flex:1;flex-direction:row;gap:var(--bnum-card-item-agenda-gap,5px);min-width:0}:host .bnum-card-item-agenda-hour{border-bottom:var(--bnum-card-item-agenda-date-border-bottom,none);border-left:var(--bnum-card-item-agenda-date-border-left,none);border-right:var(--bnum-card-item-agenda-date-border-right,var(--bnum-border-surface,solid 4px #000091));border-top:var(--bnum-card-item-agenda-date-border-top,none);display:flex;flex-direction:column;flex-shrink:0;gap:var(--bnum-card-item-agenda-gap,5px);padding:var(--bnum-card-item-agenda-padding-top-hour,0) var(--bnum-card-item-agenda-padding-right-hour,var(--bnum-space-s,10px)) var(--bnum-card-item-agenda-padding-bottom-hour,0) var(--bnum-card-item-agenda-padding-left-hour,0)}:host .bnum-card-item-agenda-location{font-size:var(--bnum-card-item-agenda-location-font-size,var(--bnum-font-size-xs,.75rem))}:host .bnum-card-item-agenda-location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host .bnum-card-item-agenda-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host [hidden]{display:none}:host(:state(private)) .bnum-card-item-agenda-private-icon{position:absolute;right:var(--bnum-card-item-agenda-private-icon-right,10px);top:var(--bnum-card-item-agenda-private-icon-top,10px)}:host(:state(all-day)) .bnum-card-item-agenda-hour .bnum-card-item-agenda-all-day{margin-bottom:auto;margin-top:auto}:host(:state(mode-telework)){font-style:var(--bnum-card-item-agenda-telework-font-style,italic)}:host(:state(mode-telework)):before{bottom:var(--bnum-card-item-agenda-telework-icon-bottom,10px);content:var(--bnum-card-item-agenda-telework-icon-content,\"\\e88a\");font-family:var(--bnum-card-item-agenda-telework-icon-font-family,var(--bnum-icon-font-family,\"Material Symbols Outlined\"));font-size:var(--bnum-card-item-agenda-telework-icon-font-size,var(--bnum-font-size-xxl,1.5rem));font-style:normal;position:absolute;right:var(--bnum-card-item-agenda-telework-icon-right,10px)}:host(:state(mode-telework):state(action)) .bnum-card-item-agenda-action{margin-right:var(--bnum-card-item-agenda-telework-action-margin-right,20px)}:host(:state(other-mode-hovered)){background-color:var(--bnum-card-item-background-color)}";
+var style$j = css_248z$j;
 
 //CLASS
 const CLASS_DAY = 'bnum-card-item-agenda-day';
@@ -12012,7 +13141,7 @@ const STATE_NO_LOCATION = 'no-location';
 const STATE_ACTION_DEFINED = 'action';
 
 //#region Global Constants
-const SHEET$1 = HTMLBnumCardItem.ConstructCSSStyleSheet(style$c);
+const SHEET$1 = HTMLBnumCardItem.ConstructCSSStyleSheet(style$j);
 /** Format par défaut pour la date (ex: 2024-01-01) */
 const FORMAT_DATE_DEFAULT = 'yyyy-MM-dd';
 /** Format par défaut pour la date et l'heure (ex: 2024-01-01 08:00:00) */
@@ -12780,8 +13909,8 @@ let HTMLBnumCardItemAgenda = (() => {
     return _classThis;
 })();
 
-var css_248z$b = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{align-items:center;display:flex;justify-content:space-between}:host .main-content{max-width:var(--main-content-max-width,100%)}:host .sender{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-size-m);font-weight:var(--bnum-card-item-mail-font-weight-bold,var(--bnum-font-weight-bold,bold));margin-bottom:var(--bnum-card-item-mail-margin-bottom,var(--bnum-space-s,10px));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host .subject{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-size-s);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host(:state(read)) .sender{font-weight:var(--bnum-card-item-mail-sender-read-font-weight,initial)}:host(:state(read)) .subject{font-style:var(--bnum-card-item-mail-subject-read-font-style,italic)}";
-var style$b = css_248z$b;
+var css_248z$i = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{align-items:center;display:flex;justify-content:space-between}:host .main-content{max-width:var(--main-content-max-width,100%)}:host .sender{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-size-m);font-weight:var(--bnum-card-item-mail-font-weight-bold,var(--bnum-font-weight-bold,bold));margin-bottom:var(--bnum-card-item-mail-margin-bottom,var(--bnum-space-s,10px));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host .subject{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-size-s);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host(:state(read)) .sender{font-weight:var(--bnum-card-item-mail-sender-read-font-weight,initial)}:host(:state(read)) .subject{font-style:var(--bnum-card-item-mail-subject-read-font-style,italic)}";
+var style$i = css_248z$i;
 
 function _baseInitializer(event, instance, eventName) {
     event.add(EVENT_DEFAULT, ((sender) => {
@@ -12834,7 +13963,7 @@ const STATE_READ = 'read';
 
 //#endregion Types
 //#region Global Constants
-const SHEET = HTMLBnumCardItem.ConstructCSSStyleSheet(style$b);
+const SHEET = HTMLBnumCardItem.ConstructCSSStyleSheet(style$i);
 const EVENTS$2 = {
     CHANGED: {
         SENDER: EVENT_SENDER_CHANGED,
@@ -12857,7 +13986,7 @@ const WEEK_FORMAT = 'E - HH:mm';
 const SYMBOL_RESET$2 = Symbol('reset');
 //#endregion Global Constants
 //#region Template
-const TEMPLATE$9 = (h(HTMLBnumFragment, { children: [h("div", { class: CLASS_MAIN_CONTENT, part: CLASS_MAIN_CONTENT, children: [h("div", { class: CLASS_SENDER, part: CLASS_SENDER, children: [h("slot", { id: ID_SENDER_SLOT, name: SLOT_SENDER_NAME }), h("span", { class: PART_SENDER_OVERRIDE, part: PART_SENDER_OVERRIDE, hidden: true })] }), h("div", { class: CLASS_SUBJECT, part: CLASS_SUBJECT, children: [h("slot", { id: ID_SUBJECT_SLOT, name: SLOT_SUBJECT_NAME }), h("span", { class: PART_SUBJECT_OVERRIDE, part: PART_SUBJECT_OVERRIDE, hidden: true })] })] }), h("div", { class: CLASS_DATE, children: [h("slot", { id: ID_DATE_SLOT, name: SLOT_DATE_NAME }), h("span", { class: PART_DATE_OVERRIDE, part: PART_DATE_OVERRIDE, hidden: true, children: h(HTMLBnumDate, { id: ID_DATE_ELEMENT_OVERRIDE }) })] })] }));
+const TEMPLATE$g = (h(HTMLBnumFragment, { children: [h("div", { class: CLASS_MAIN_CONTENT, part: CLASS_MAIN_CONTENT, children: [h("div", { class: CLASS_SENDER, part: CLASS_SENDER, children: [h("slot", { id: ID_SENDER_SLOT, name: SLOT_SENDER_NAME }), h("span", { class: PART_SENDER_OVERRIDE, part: PART_SENDER_OVERRIDE, hidden: true })] }), h("div", { class: CLASS_SUBJECT, part: CLASS_SUBJECT, children: [h("slot", { id: ID_SUBJECT_SLOT, name: SLOT_SUBJECT_NAME }), h("span", { class: PART_SUBJECT_OVERRIDE, part: PART_SUBJECT_OVERRIDE, hidden: true })] })] }), h("div", { class: CLASS_DATE, children: [h("slot", { id: ID_DATE_SLOT, name: SLOT_DATE_NAME }), h("span", { class: PART_DATE_OVERRIDE, part: PART_DATE_OVERRIDE, hidden: true, children: h(HTMLBnumDate, { id: ID_DATE_ELEMENT_OVERRIDE }) })] })] }));
 //#endregion Template
 /**
  * Composant HTML personnalisé représentant un élément de carte mail.
@@ -12904,7 +14033,7 @@ const TEMPLATE$9 = (h(HTMLBnumFragment, { children: [h("div", { class: CLASS_MAI
  * @slot date - Contenu de la date. /!\ Si vous passez par ce slot, la mécanique de formatage automatique de la date ne s'appliquera pas.
  */
 let HTMLBnumCardItemMail = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_ITEM_MAIL, template: render(TEMPLATE$9, NO_DEFAULT) }), UpdateAll()];
+    let _classDecorators = [Define({ tag: TAG_CARD_ITEM_MAIL, template: render(TEMPLATE$g, NO_DEFAULT) }), UpdateAll()];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -13310,8 +14439,8 @@ let HTMLBnumCardItemMail = (() => {
     return _classThis;
 })();
 
-var css_248z$a = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{padding:var(--bnum-card-list-padding,0)}:host ::slotted([role=listitem]){border-bottom:var(--bnum-border-in-surface,solid 1px #ddd)}:host ::slotted(.last),:host ::slotted([role=listitem]:last-child){border-bottom:none}:host ::slotted([hidden]),:host [hidden]{display:none}";
-var style$a = css_248z$a;
+var css_248z$h = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{padding:var(--bnum-card-list-padding,0)}:host ::slotted([role=listitem]){border-bottom:var(--bnum-border-in-surface,solid 1px #ddd)}:host ::slotted(.last),:host ::slotted([role=listitem]:last-child){border-bottom:none}:host ::slotted([hidden]),:host [hidden]{display:none}";
+var style$h = css_248z$h;
 
 //#region Global Constants
 const SYMBOL_RESET$1 = Symbol('reset');
@@ -13368,7 +14497,7 @@ const SYMBOL_RESET$1 = Symbol('reset');
  *
  */
 let HTMLBnumCardList = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_LIST, styles: style$a })];
+    let _classDecorators = [Define({ tag: TAG_CARD_LIST, styles: style$h })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -13455,8 +14584,8 @@ let HTMLBnumCardList = (() => {
     return _classThis;
 })();
 
-var css_248z$9 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host a{align-items:var(--bnum-card-title-align-items,normal);display:var(--bnum-card-title-display,flex);gap:var(--bnum-card-title-gap,var(--bnum-space-s,10px))}:host(:state(url)) a{color:var(--a-color,var(--bnum-text-primary,#000));-webkit-text-decoration:var(--a-text-decoration,none);text-decoration:var(--a-text-decoration,none)}:host(:state(url)) a:hover{color:var(--a-hover-color,var(--bnum-text-primary,#000));-webkit-text-decoration:var(--a-hover-text-decoration,underline);text-decoration:var(--a-hover-text-decoration,underline)}h2{font-size:var(--bnum-card-title-font-size,var(--bnum-font-size-h6,1.25rem));margin:var(--bnum-card-title-margin,0)}";
-var style$9 = css_248z$9;
+var css_248z$g = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host a{align-items:var(--bnum-card-title-align-items,normal);display:var(--bnum-card-title-display,flex);gap:var(--bnum-card-title-gap,var(--bnum-space-s,10px))}:host(:state(url)) a{color:var(--a-color,var(--bnum-text-primary,#000));-webkit-text-decoration:var(--a-text-decoration,none);text-decoration:var(--a-text-decoration,none)}:host(:state(url)) a:hover{color:var(--a-hover-color,var(--bnum-text-primary,#000));-webkit-text-decoration:var(--a-hover-text-decoration,underline);text-decoration:var(--a-hover-text-decoration,underline)}h2{font-size:var(--bnum-card-title-font-size,var(--bnum-font-size-h6,1.25rem));margin:var(--bnum-card-title-margin,0)}";
+var style$g = css_248z$g;
 
 //#region Global Constants
 const ATTRIBUTE_URL = 'url';
@@ -13471,7 +14600,7 @@ const ID_SLOT_TEXT = 'mainslot';
 const ID_CUSTOM_BODY = 'custombody';
 //#endregion Global Constants
 //#region Template
-const TEMPLATE$8 = (h("h2", { children: h("a", { class: CLASS_LINK, children: [h("span", { class: "container", children: [h("slot", { id: ID_SLOT_ICON, name: SLOT_NAME_ICON }), h(HTMLBnumIcon, { class: CLASS_ICON_TITLE, hidden: true })] }), h("span", { class: "container", children: [h("slot", { id: ID_SLOT_TEXT }), h("span", { id: ID_CUSTOM_BODY, hidden: true })] })] }) }));
+const TEMPLATE$f = (h("h2", { children: h("a", { class: CLASS_LINK, children: [h("span", { class: "container", children: [h("slot", { id: ID_SLOT_ICON, name: SLOT_NAME_ICON }), h(HTMLBnumIcon, { class: CLASS_ICON_TITLE, hidden: true })] }), h("span", { class: "container", children: [h("slot", { id: ID_SLOT_TEXT }), h("span", { id: ID_CUSTOM_BODY, hidden: true })] })] }) }));
 //#endregion Template
 /**
  * Composant représentant le titre d'une carte, pouvant inclure une icône et un lien.
@@ -13512,7 +14641,7 @@ const TEMPLATE$8 = (h("h2", { children: h("a", { class: CLASS_LINK, children: [h
  * @cssvar {var(--bnum-space-s, 10px)} --bnum-card-title-gap - Définit l'espacement entre l'icône et le texte du titre.
  */
 let HTMLBnumCardTitle = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_TITLE, styles: style$9, template: TEMPLATE$8 }), UpdateAll(), Observe(ATTRIBUTE_URL)];
+    let _classDecorators = [Define({ tag: TAG_CARD_TITLE, styles: style$g, template: TEMPLATE$f }), UpdateAll(), Observe(ATTRIBUTE_URL)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -13732,6 +14861,158 @@ let HTMLBnumCardTitle = (() => {
     return HTMLBnumCardTitle = _classThis;
 })();
 
+var css_248z$f = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.trigger{align-items:center;background:transparent;border:0;box-sizing:border-box;color:var(--bnum-disclosure-color,var(--bnum-color-primary,#000091));cursor:pointer;display:flex;font:inherit;font-weight:700;gap:var(--bnum-space-s,.5rem);min-height:2.75rem;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem);text-align:left;width:100%}.trigger:hover{background-color:var(--bnum-color-list-alt,#f6f6f6)}.trigger:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}.label{flex:1}.chevron{flex:none;transition:transform var(--bnum-disclosure-transition,.2s) ease}.trigger[aria-expanded=true] .chevron{transform:rotate(180deg)}.panel{padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}.icon[hidden],.panel[hidden]{display:none}@media (prefers-reduced-motion:reduce){.chevron{transition:none}}";
+var style$f = css_248z$f;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_OPEN = 'open';
+const ATTR_LABEL$4 = 'data-label';
+const ATTR_ICON$3 = 'data-icon';
+const EVENT_TOGGLE$2 = 'bnum-disclosure:toggle';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE$e = (h("div", { class: "disclosure", part: "disclosure", children: [h("button", { id: "trigger", class: "trigger", part: "trigger", type: "button", "aria-expanded": "false", "aria-controls": "panel", children: [h(HTMLBnumIcon, { id: "icon", class: "icon", hidden: true }), h("span", { class: "label", children: h("slot", { id: "label", name: "label" }) }), h(HTMLBnumIcon, { class: "chevron", children: "expand_more" })] }), h("div", { id: "panel", class: "panel", part: "panel", role: "region", "aria-labelledby": "trigger", hidden: true, children: h("slot", {}) })] }));
+//#endregion Template
+/**
+ * Section repliable (style DSFR) : un bouton révèle ou masque son contenu.
+ *
+ * Le bouton natif porte `aria-expanded` et `aria-controls` ; le panneau est une
+ * région nommée par ce bouton. Le contenu masqué n'est pas atteignable au clavier.
+ *
+ * @structure Repliée
+ * <bnum-disclosure data-label="Choisir un autre dossier">
+ *   <p>Contenu de la section.</p>
+ * </bnum-disclosure>
+ *
+ * @structure Dépliée, avec icône
+ * <bnum-disclosure open data-label="Options avancées" data-icon="tune">
+ *   <p>Contenu de la section.</p>
+ * </bnum-disclosure>
+ *
+ * @slot (default) - Contenu de la section repliable.
+ * @slot label - Libellé du bouton (prioritaire sur `data-label`).
+ *
+ * @attr {boolean} (optional) open - Section dépliée.
+ * @attr {string} (optional) data-label - Libellé du bouton.
+ * @attr {string} (optional) data-icon - Icône (Material Symbols) affichée avant le libellé.
+ *
+ * @event {CustomEvent<BnumDisclosureToggleDetail>} bnum-disclosure:toggle - Déclenché quand la section s'ouvre ou se ferme.
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-disclosure-color - Couleur du bouton.
+ * @cssvar {0.2s} --bnum-disclosure-transition - Durée de la rotation du chevron.
+ */
+let HTMLBnumDisclosure = (() => {
+    let _classDecorators = [Define({ tag: TAG_DISCLOSURE, template: TEMPLATE$e, styles: style$f })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    let _instanceExtraInitializers = [];
+    let _private__ui_decorators;
+    let _private__ui_initializers = [];
+    let _private__ui_extraInitializers = [];
+    let _private__ui_descriptor;
+    let _private__fireToggle_decorators;
+    let _private__fireToggle_descriptor;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _private__ui_decorators = [UI({
+                    trigger: '#trigger',
+                    panel: '#panel',
+                    label: '#label',
+                    icon: '#icon',
+                })];
+            _private__fireToggle_decorators = [Fire(EVENT_TOGGLE$2)];
+            __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
+            __esDecorate(this, _private__fireToggle_descriptor = { value: __setFunctionName(function (open) {
+                    return { open, caller: this };
+                }, "#_fireToggle") }, _private__fireToggle_decorators, { kind: "method", name: "#_fireToggle", static: false, private: true, access: { has: obj => #_fireToggle in obj, get: obj => obj.#_fireToggle }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        #_ui_accessor_storage = (__runInitializers(this, _instanceExtraInitializers), __runInitializers(this, _private__ui_initializers, void 0));
+        //#region Private fields
+        get #_ui() { return _private__ui_descriptor.get.call(this); }
+        set #_ui(value) { return _private__ui_descriptor.set.call(this, value); }
+        /** Dernier état notifié, pour ne déclencher l'événement que sur un vrai changement. */
+        #_lastOpen = (__runInitializers(this, _private__ui_extraInitializers), false);
+        //#endregion Private fields
+        //#region Getters/Setters
+        /**
+         * Indique si la section est dépliée.
+         */
+        get open() {
+            return this.hasAttribute(ATTR_OPEN) && this.getAttribute(ATTR_OPEN) !== 'false';
+        }
+        set open(value) {
+            this.toggleAttribute(ATTR_OPEN, value);
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        _p_buildDOM() {
+            this.#_ui.trigger.addEventListener('click', () => this.toggle());
+            this.#_lastOpen = this.open;
+            this.#_sync();
+        }
+        _p_update() {
+            if (this.alreadyLoaded)
+                this.#_sync();
+        }
+        //#endregion Lifecycle
+        //#region Public methods
+        /**
+         * Bascule l'état de la section (dépliée / repliée).
+         */
+        toggle() {
+            this.open = !this.open;
+        }
+        //#endregion Public methods
+        //#region Private methods
+        #_sync() {
+            const open = this.open;
+            const icon = this.getAttribute(ATTR_ICON$3);
+            this.#_ui.trigger.setAttribute('aria-expanded', String(open));
+            this.#_ui.panel.hidden = !open;
+            this.#_ui.label.textContent = this.getAttribute(ATTR_LABEL$4) ?? EMPTY_STRING;
+            this.#_ui.icon.hidden = !icon;
+            if (icon)
+                this.#_ui.icon.icon = icon;
+            if (open !== this.#_lastOpen) {
+                this.#_lastOpen = open;
+                this.#_fireToggle(open);
+            }
+        }
+        get #_fireToggle() { return _private__fireToggle_descriptor.value; }
+        //#endregion Private methods
+        //#region Static methods
+        static _p_observedAttributes() {
+            return [ATTR_OPEN, ATTR_LABEL$4, ATTR_ICON$3];
+        }
+        /**
+         * Crée une section repliable via JavaScript.
+         * @param label Libellé du bouton
+         * @param content Contenu de la section
+         * @param open Section dépliée au départ (repliée par défaut)
+         */
+        static Create(label, content, open = false) {
+            const disclosure = document.createElement(this.TAG);
+            disclosure.setAttribute(ATTR_LABEL$4, label);
+            disclosure.open = open;
+            disclosure.append(content);
+            return disclosure;
+        }
+    });
+    return _classThis;
+})();
+
 /**
  * Représente un élément personnalisé de type liste de dossiers (Folder List) pour l'interface Bnum.
  * Cet élément utilise le tag HTML défini par `TAG_FOLDER_LIST` et est rendu dans le Light DOM (pas de Shadow DOM).
@@ -13789,8 +15070,8 @@ let HTMLBnumFolderList = (() => {
     return HTMLBnumFolderList = _classThis;
 })();
 
-var css_248z$8 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_local-indent:calc(var(--bnum-folder-indentation-base, 0.5em)*var(--internal-bnum-folder-level, 0));display:var(--bnum-folder-display,block);padding-left:var(--bnum-folder-indentation,var(--_local-indent));width:var(--bnum-folder-width,100%)}:host .bal-container{display:flex;justify-content:space-between;padding:var(--bnum-folder-title-padding,10px 15px);transition:background-color .2s ease}:host .bal-container__left,:host .bal-container__title{align-content:center;align-items:center;display:flex;gap:var(--bnum-folder-gap,var(--bnum-space-s,10px))}:host .bal-container__title{width:calc(100% - 55px)}:host .bal-container__title__name{text-wrap:nowrap;max-width:none;overflow:hidden;text-overflow:ellipsis}:host .bal-container__title__icon{--bnum-icon-weight:var(--bnum-folder-icon-weight,300);--bnum-icon-opsz:var(--bnum-folder-icon-opsz,24);color:var(--bnum-folder-icon-color,inherit);flex-shrink:0}:host bnum-badge{font-size:12px;font-weight:700;height:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2);transition:all .2s ease;width:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2)}:host bnum-badge:state(no-value){display:none}:host([level=\"0\"]){border-bottom:var(--bnum-border-in-column)}:host([level=\"0\"]) .bal-container{font-weight:var(--bnum-font-weight-bold,bold);padding:var(--bnum-folder-bal-title-padding,15px 15px)}:host([level=\"0\"]) .bal-container__title__icon{display:none}:host([level=\"0\"]) .bal-container__left{justify-content:flex-end}:host(:state(no-subfolders)) .bal-container__toggle{display:none}:host(:state(double-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem)}:host(:state(triple-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem);height:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2);width:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2)}:host([is-collapsed=true]) .bal-sub-folders{display:none}:host([is-virtual=false]){cursor:pointer}:host([is-virtual=false]) .bal-container__title__name{pointer-events:all}:host([is-virtual=false]) .bal-container:hover{background-color:var(--bnum-color-list-hover)}:host(:focus),:host(:focus-visible){outline:none}:host([is-selected=true]) .bal-container{background-color:var(--bnum-color-list-active);cursor:default}:host([is-selected=true]) .bal-container:hover{background-color:var(--bnum-color-list-active)}:host(.dragover) .bal-container{background-color:var(--bnum-color-list-drag)}";
-var style$8 = css_248z$8;
+var css_248z$e = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_local-indent:calc(var(--bnum-folder-indentation-base, 0.5em)*var(--internal-bnum-folder-level, 0));display:var(--bnum-folder-display,block);padding-left:var(--bnum-folder-indentation,var(--_local-indent));width:var(--bnum-folder-width,100%)}:host .bal-container{display:flex;justify-content:space-between;padding:var(--bnum-folder-title-padding,10px 15px);transition:background-color .2s ease}:host .bal-container__left,:host .bal-container__title{align-content:center;align-items:center;display:flex;gap:var(--bnum-folder-gap,var(--bnum-space-s,10px))}:host .bal-container__title{width:calc(100% - 55px)}:host .bal-container__title__name{text-wrap:nowrap;max-width:none;overflow:hidden;text-overflow:ellipsis}:host .bal-container__title__icon{--bnum-icon-weight:var(--bnum-folder-icon-weight,300);--bnum-icon-opsz:var(--bnum-folder-icon-opsz,24);color:var(--bnum-folder-icon-color,inherit);flex-shrink:0}:host bnum-badge{font-size:12px;font-weight:700;height:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2);transition:all .2s ease;width:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2)}:host bnum-badge:state(no-value){display:none}:host([level=\"0\"]){border-bottom:var(--bnum-border-in-column)}:host([level=\"0\"]) .bal-container{font-weight:var(--bnum-font-weight-bold,bold);padding:var(--bnum-folder-bal-title-padding,15px 15px)}:host([level=\"0\"]) .bal-container__title__icon{display:none}:host([level=\"0\"]) .bal-container__left{justify-content:flex-end}:host(:state(no-subfolders)) .bal-container__toggle{display:none}:host(:state(double-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem)}:host(:state(triple-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem);height:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2);width:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2)}:host([is-collapsed=true]) .bal-sub-folders{display:none}:host([is-virtual=false]){cursor:pointer}:host([is-virtual=false]) .bal-container__title__name{pointer-events:all}:host([is-virtual=false]) .bal-container:hover{background-color:var(--bnum-color-list-hover)}:host(:focus),:host(:focus-visible){outline:none}:host(:focus-visible) .bal-container{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host([is-selected=true]) .bal-container{background-color:var(--bnum-color-list-active);cursor:default}:host([is-selected=true]) .bal-container:hover{background-color:var(--bnum-color-list-active)}:host(.dragover) .bal-container{background-color:var(--bnum-color-list-drag)}";
+var style$e = css_248z$e;
 
 //type: consts
 // Attributes
@@ -13799,14 +15080,14 @@ const ATTR_IS_VIRTUAL = 'is-virtual';
 const ATTR_IS_SELECTED = 'is-selected';
 const ATTR_UNREAD = 'unread';
 const ATTR_LEVEL = 'level';
-const ATTR_LABEL = 'label';
-const ATTR_ICON = 'icon';
+const ATTR_LABEL$3 = 'label';
+const ATTR_ICON$2 = 'icon';
 const ATTR_ROLE = 'role';
 // Events
 const EVENT_CLICK$1 = 'click';
 const EVENT_UNREAD_CHANGED = 'bnum-folder:unread-changed';
 const EVENT_SELECT = 'bnum-folder:select';
-const EVENT_TOGGLE = 'bnum-folder:toggle';
+const EVENT_TOGGLE$1 = 'bnum-folder:toggle';
 // Classes
 const CLASS_CONTAINER = 'bal-container';
 const CLASS_TITLE_ICON = 'bal-container__title__icon';
@@ -13828,14 +15109,15 @@ const VAL_TRUE = 'true';
 const VAL_FALSE = 'false';
 const VAL_99_PLUS = `${VAL_MAX_UNREAD}+`;
 const VAL_ROLE_TREEITEM = 'treeitem';
-const ARIA_EXPANDED = 'aria-expanded';
-const ARIA_SELECTED = 'aria-selected';
-const CSS_VAR_LEVEL = '--internal-bnum-folder-level';
+const ARIA_EXPANDED$1 = 'aria-expanded';
+const ARIA_SELECTED$1 = 'aria-selected';
+const ARIA_LEVEL$1 = 'aria-level';
+const CSS_VAR_LEVEL$1 = '--internal-bnum-folder-level';
 const ICON_ARROW_DOWN = 'keyboard_arrow_down';
 const ICON_ARROW_UP = 'keyboard_arrow_up';
 
 //#region Template
-const TEMPLATE$7 = (h(HTMLBnumFragment, { children: [h("div", { class: "bal-container", children: [h("div", { class: "bal-container__title", children: [h(HTMLBnumIcon, { class: "bal-container__title__icon", children: "square" }), h("a", { tabindex: "-1", id: "bal-name", class: "bal-container__title__name" })] }), h("div", { class: "bal-container__left", children: [h(HTMLBnumBadge, { circle: true, class: "bal-container__left__badge", children: "0" }), h(HTMLBnumButtonIcon, { tabindex: "-1", class: "bal-container__toggle flex", children: "keyboard_arrow_down" })] })] }), h(HTMLBnumFolderList, { class: "bal-sub-folders", children: h("slot", { name: "folders" }) })] }));
+const TEMPLATE$d = (h(HTMLBnumFragment, { children: [h("div", { class: "bal-container", children: [h("div", { class: "bal-container__title", children: [h(HTMLBnumIcon, { class: "bal-container__title__icon", children: "square" }), h("a", { tabindex: "-1", id: "bal-name", class: "bal-container__title__name" })] }), h("div", { class: "bal-container__left", children: [h(HTMLBnumBadge, { circle: true, class: "bal-container__left__badge", children: "0" }), h(HTMLBnumButtonIcon, { tabindex: "-1", class: "bal-container__toggle flex", children: "keyboard_arrow_down" })] })] }), h(HTMLBnumFolderList, { class: "bal-sub-folders", children: h("slot", { name: "folders" }) })] }));
 //#endregion Template
 /**
  * Composant Web Component représentant un dossier dans une structure arborescente.
@@ -13954,7 +15236,7 @@ const TEMPLATE$7 = (h(HTMLBnumFragment, { children: [h("div", { class: "bal-cont
  * @cssvar {#adadf9} --bnum-color-list-drag - Couleur de fond lors du dragover (Blue List Active).
  */
 let HTMLBnumFolder = (() => {
-    let _classDecorators = [Define({ styles: style$8, template: TEMPLATE$7, tag: TAG_FOLDER }), Observe(ATTR_LABEL, ATTR_UNREAD, ATTR_ICON, ATTR_IS_COLLAPSED, ATTR_LEVEL, ATTR_IS_SELECTED)];
+    let _classDecorators = [Define({ styles: style$e, template: TEMPLATE$d, tag: TAG_FOLDER }), Observe(ATTR_LABEL$3, ATTR_UNREAD, ATTR_ICON$2, ATTR_IS_COLLAPSED, ATTR_LEVEL, ATTR_IS_SELECTED)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -14059,8 +15341,8 @@ let HTMLBnumFolder = (() => {
             this.addEventListener(EVENT_SELECT, this.#_onFolderSelect.bind(this));
             // Initialisation des valeurs visuelles basées sur les attributs initiaux
             this.attr(ATTR_ROLE, VAL_ROLE_TREEITEM)
-                .#_updateIcon(this.attr(ATTR_ICON) ?? EMPTY_STRING)
-                .#_updateLabel(this.attr(ATTR_LABEL) ?? EMPTY_STRING)
+                .#_updateIcon(this.attr(ATTR_ICON$2) ?? EMPTY_STRING)
+                .#_updateLabel(this.attr(ATTR_LABEL$3) ?? EMPTY_STRING)
                 .#_updateLevel(this.attr(ATTR_LEVEL) ? +this.attr(ATTR_LEVEL) : 0)
                 .#_updateSelected(this.attr(ATTR_IS_SELECTED) === VAL_TRUE)
                 .#_updateIsCollapsed(this.attr(ATTR_IS_COLLAPSED) === VAL_TRUE)
@@ -14109,13 +15391,13 @@ let HTMLBnumFolder = (() => {
             if (oldVal === newVal)
                 return;
             switch (name) {
-                case ATTR_LABEL:
+                case ATTR_LABEL$3:
                     this.#_updateLabel(newVal ?? EMPTY_STRING);
                     break;
                 case ATTR_UNREAD:
                     this.#_updateUnread(newVal ? +newVal : 0);
                     break;
-                case ATTR_ICON:
+                case ATTR_ICON$2:
                     this.#_updateIcon(newVal ?? EMPTY_STRING);
                     break;
                 case ATTR_IS_COLLAPSED:
@@ -14270,7 +15552,7 @@ let HTMLBnumFolder = (() => {
                     ? ICON_ARROW_DOWN
                     : ICON_ARROW_UP;
             }
-            this.setAttribute(ARIA_EXPANDED, String(!isCollapsed));
+            this.setAttribute(ARIA_EXPANDED$1, String(!isCollapsed));
             return this;
         }
         /**
@@ -14293,7 +15575,8 @@ let HTMLBnumFolder = (() => {
          */
         #_updateLevel(level) {
             const levelClamped = Math.max(0, Math.min(level, 10));
-            this.style.setProperty(CSS_VAR_LEVEL, levelClamped.toString());
+            this.style.setProperty(CSS_VAR_LEVEL$1, levelClamped.toString());
+            this.setAttribute(ARIA_LEVEL$1, String(levelClamped + 1));
             return this;
         }
         /**
@@ -14303,7 +15586,7 @@ let HTMLBnumFolder = (() => {
          * @returns {this}
          */
         #_updateSelected(isSelected) {
-            return this.attr(ARIA_SELECTED, isSelected.toString());
+            return this.attr(ARIA_SELECTED$1, isSelected.toString());
         }
         //#endregion Private methods
         //#region Public methods
@@ -14318,7 +15601,7 @@ let HTMLBnumFolder = (() => {
             innerEvent?.stopPropagation?.();
             const isCollapsed = this.getAttribute(ATTR_IS_COLLAPSED) === VAL_TRUE;
             this.setAttribute(ATTR_IS_COLLAPSED, isCollapsed ? VAL_FALSE : VAL_TRUE);
-            this.trigger(EVENT_TOGGLE, {
+            this.trigger(EVENT_TOGGLE$1, {
                 innerEvent,
                 caller: this,
                 collapsed: !isCollapsed,
@@ -14567,24 +15850,29 @@ let HTMLBnumHide = (() => {
     return _classThis;
 })();
 
-var css_248z$7 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--internal-gap:var(--bnum-radio-group-gap,var(--bnum-space-m,15px))}.group__label__group{display:flex;flex-direction:column;gap:var(--internal-gap)}:host(:state(inline)) .group__label__group{flex-direction:row}::slotted(bnum-radio){user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}";
-var style$7 = css_248z$7;
+var css_248z$d = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--internal-gap:var(--bnum-radio-group-gap,var(--bnum-space-m,15px))}.group__label__group{display:flex;flex-direction:column;gap:var(--internal-gap)}:host(:state(inline)) .group__label__group{flex-direction:row}::slotted(bnum-radio){user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}";
+var style$d = css_248z$d;
 
 //#endregion Types
 //#region Global constants
 // eslint-disable-next-line quotes
-const DEFAULT_LABEL = "Perdu dans l'arbre";
+const DEFAULT_LABEL = EMPTY_STRING;
 const DEFAULT_HINT = EMPTY_STRING;
 const ID_GROUP = 'group';
 const ID_LEGEND = 'legend';
 const ID_HINT = 'hint';
+const ID_LEGEND_TEXT = 'legend-text';
+const ID_HINT_TEXT = 'hint-text';
 const DATA_INLINE = 'inline';
 const STATE_INLINE = DATA_INLINE;
 const ATTR_NAME = 'name';
-const EVENT_CHANGE$1 = 'change';
+const EVENT_CHANGE$2 = 'change';
+/** Les radios classiques et les radios en tuile se comportent de la même façon dans le groupe. */
+const SELECTOR_RADIOS = `${TAG_RADIO}, ${TAG_RADIO_TILE}`;
+const EVENT_RADIO_TILE_CHANGE = `${TAG_RADIO_TILE}:change`;
 //#endregion Global constants
 //#region Template
-const TEMPLATE$6 = (h(HTMLBnumFragment, { children: [h("div", { class: "group__label label-container", id: "label", children: [h("div", { class: "group__label--legend label-container--label", children: h("slot", { id: ID_LEGEND, name: "legend", children: DEFAULT_LABEL }) }), h("div", { class: "group__label--hint label-container--hint", children: h("slot", { id: ID_HINT, name: "hint", children: DEFAULT_HINT }) })] }), h("div", { id: ID_GROUP, role: "radiogroup", class: "group__label__group", "aria-describedby": "label", children: h("slot", {}) })] }));
+const TEMPLATE$c = (h(HTMLBnumFragment, { children: [h("div", { class: "group__label label-container", id: "label", children: [h("div", { class: "group__label--legend label-container--label", id: ID_LEGEND_TEXT, children: h("slot", { id: ID_LEGEND, name: "legend", children: DEFAULT_LABEL }) }), h("div", { class: "group__label--hint label-container--hint", id: ID_HINT_TEXT, children: h("slot", { id: ID_HINT, name: "hint", children: DEFAULT_HINT }) })] }), h("div", { id: ID_GROUP, role: "radiogroup", class: "group__label__group", "aria-labelledby": ID_LEGEND_TEXT, "aria-describedby": ID_HINT_TEXT, children: h("slot", {}) })] }));
 //#endregion Template
 /**
  * Composant `bnum-radio-group`
@@ -14624,8 +15912,8 @@ const TEMPLATE$6 = (h(HTMLBnumFragment, { children: [h("div", { class: "group__l
 let HTMLBnumRadioGroup = (() => {
     let _classDecorators = [Define({
             tag: TAG_RADIO_GROUP,
-            template: TEMPLATE$6,
-            styles: [INPUT_BASE_STYLE, style$7],
+            template: TEMPLATE$c,
+            styles: [INPUT_BASE_STYLE, style$d],
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -14657,6 +15945,8 @@ let HTMLBnumRadioGroup = (() => {
     let _private__setDefaultRadioFromValue_descriptor;
     let _private__listenRadioChange_decorators;
     let _private__listenRadioChange_descriptor;
+    let _private__listenRadioTileChange_decorators;
+    let _private__listenRadioTileChange_descriptor;
     let _private__handleKeyboardNavigation_decorators;
     let _private__handleKeyboardNavigation_descriptor;
     let _private__handleRadioChange_decorators;
@@ -14679,7 +15969,8 @@ let HTMLBnumRadioGroup = (() => {
             _private__hint_decorators = [Data(NO_SETTER)];
             _private__value_decorators = [Data(NO_SETTER)];
             _private__setDefaultRadioFromValue_decorators = [Risky()];
-            _private__listenRadioChange_decorators = [Listen(HTMLBnumRadio.EVENT_CHANGE, { selector: HTMLBnumRadio.TAG })];
+            _private__listenRadioChange_decorators = [Listen(HTMLBnumRadio.EVENT_CHANGE, { selector: SELECTOR_RADIOS })];
+            _private__listenRadioTileChange_decorators = [Listen(EVENT_RADIO_TILE_CHANGE, { selector: SELECTOR_RADIOS })];
             _private__handleKeyboardNavigation_decorators = [Listen('keydown')];
             _private__handleRadioChange_decorators = [Autobind];
             _private__fireChange_decorators = [Fire('change')];
@@ -14705,6 +15996,9 @@ let HTMLBnumRadioGroup = (() => {
             __esDecorate(this, _private__listenRadioChange_descriptor = { value: __setFunctionName(function () {
                     return this.#_handleRadioChange;
                 }, "#_listenRadioChange") }, _private__listenRadioChange_decorators, { kind: "method", name: "#_listenRadioChange", static: false, private: true, access: { has: obj => #_listenRadioChange in obj, get: obj => obj.#_listenRadioChange }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(this, _private__listenRadioTileChange_descriptor = { value: __setFunctionName(function () {
+                    return this.#_handleRadioChange;
+                }, "#_listenRadioTileChange") }, _private__listenRadioTileChange_decorators, { kind: "method", name: "#_listenRadioTileChange", static: false, private: true, access: { has: obj => #_listenRadioTileChange in obj, get: obj => obj.#_listenRadioTileChange }, metadata: _metadata }, null, _instanceExtraInitializers);
             __esDecorate(this, _private__handleKeyboardNavigation_descriptor = { value: __setFunctionName(function () {
                     return (e) => {
                         const isRTL = getComputedStyle(this).direction === 'rtl';
@@ -14720,8 +16014,7 @@ let HTMLBnumRadioGroup = (() => {
                         const currentRadio = radios.find(r => r.checked);
                         const currentIndex = currentRadio ? radios.indexOf(currentRadio) : -1;
                         const direction = KEY_PREV.includes(e.key) ? -1 : 1;
-                        const nextIndex = (currentIndex + direction + radios.length) % radios.length;
-                        const targetRadio = radios[nextIndex];
+                        const targetRadio = this.#_findEnabledRadio(radios, currentIndex, direction);
                         if (targetRadio) {
                             this.#_check(targetRadio, { fire: true });
                             targetRadio.internalCheckbox.focus();
@@ -14810,8 +16103,20 @@ let HTMLBnumRadioGroup = (() => {
          *
          * @returns {HTMLBnumRadio[]} Un tableau contenant les éléments `HTMLBnumRadio`.
          */
+        /**
+         * Valeur du radio coché (chaîne vide si aucun).
+         * Affecter une valeur coche le radio correspondant ; une valeur inconnue est ignorée.
+         */
+        get value() {
+            return this.radios.find(radio => radio.checked)?.value ?? EMPTY_STRING;
+        }
+        set value(value) {
+            const radio = this.radios.find(r => r.value === value);
+            if (radio)
+                this.#_check(radio);
+        }
         get radios() {
-            return Array.from(this.querySelectorAll(HTMLBnumRadio.TAG));
+            return Array.from(this.querySelectorAll(SELECTOR_RADIOS));
         }
         //#endregion Getters/Setters
         //#region Lifecycle
@@ -14834,7 +16139,8 @@ let HTMLBnumRadioGroup = (() => {
          * @protected
          */
         _p_buildDOM() {
-            this.#_init();
+            this.#_init().#_syncAccessibleName();
+            this.#_applyDefaultValueOnceTilesAreDefined();
         }
         /**
          * Méthode protégée appelée lorsqu'un attribut observé change.
@@ -14875,6 +16181,33 @@ let HTMLBnumRadioGroup = (() => {
          * Propage le nom du groupe à tous les boutons radio enfants.
          * @private
          */
+        /**
+         * Sans légende, `aria-labelledby` pointerait vers un nom vide : on le retire.
+         */
+        #_syncAccessibleName() {
+            const hasLegend = this.#_label !== EMPTY_STRING ||
+                this.querySelector('[slot="legend"]') !== null;
+            if (hasLegend)
+                this.#_ui.group.setAttribute('aria-labelledby', ID_LEGEND_TEXT);
+            else {
+                this.#_ui.group.removeAttribute('aria-labelledby');
+                Log.warn(this.constructor.name, 'Le groupe de radios doit avoir une légende.');
+            }
+            return this;
+        }
+        /**
+         * Les tuiles peuvent être définies après le groupe (ordre alphabétique des
+         * barrels) : leur `value` n'est lisible qu'une fois upgradées, on réapplique
+         * donc la valeur par défaut à ce moment-là si rien n'est encore coché.
+         */
+        #_applyDefaultValueOnceTilesAreDefined() {
+            if (!this.#_value || customElements.get(TAG_RADIO_TILE))
+                return;
+            customElements.whenDefined(TAG_RADIO_TILE).then(() => {
+                if (this.isConnected && !this.value)
+                    this.#_setDefaultValue();
+            });
+        }
         #_setName() {
             for (const radio of this.radios) {
                 radio.name = this.name;
@@ -14960,6 +16293,7 @@ let HTMLBnumRadioGroup = (() => {
          */
         #_setListeners() {
             this.#_listenRadioChange();
+            this.#_listenRadioTileChange();
             this.#_handleKeyboardNavigation();
             return this;
         }
@@ -14968,6 +16302,12 @@ let HTMLBnumRadioGroup = (() => {
          * @private
          */
         get #_listenRadioChange() { return _private__listenRadioChange_descriptor.value; }
+        /**
+         * `CheckedChangeEvent` nomme l'événement d'après la balise de l'émetteur :
+         * une tuile émet `bnum-radio-tile:change`, pas `bnum-radio:change`.
+         * @private
+         */
+        get #_listenRadioTileChange() { return _private__listenRadioTileChange_descriptor.value; }
         /**
          * Gère la navigation au clavier (flèches directionnelles) entre les boutons radio.
          * @private
@@ -14980,6 +16320,23 @@ let HTMLBnumRadioGroup = (() => {
          * @param {CustomEvent} e - L'événement de changement.
          * @private
          */
+        /**
+         * Cherche le prochain radio activé dans une direction, de façon circulaire.
+         * @param radios Radios du groupe.
+         * @param fromIndex Index de départ (exclu), -1 si aucun radio n'est coché.
+         * @param direction 1 pour avancer, -1 pour reculer.
+         * @returns Le radio activé trouvé, ou `undefined` si tous sont désactivés.
+         */
+        #_findEnabledRadio(radios, fromIndex, direction) {
+            for (let step = 1; step <= radios.length; ++step) {
+                const raw = fromIndex + direction * step;
+                const index = ((raw % radios.length) + radios.length) % radios.length;
+                const radio = radios[index];
+                if (!radio.hasAttribute('disabled') && !radio.disabled)
+                    return radio;
+            }
+            return undefined;
+        }
         get #_handleRadioChange() { return _private__handleRadioChange_descriptor.value; }
         /**
          * Notifie les écouteurs externes qu'un changement de sélection a eu lieu.
@@ -15100,8 +16457,108 @@ let HTMLBnumRadioGroup = (() => {
          */
         static get EVENTS() {
             return {
-                [EVENT_CHANGE$1]: EVENT_CHANGE$1,
+                [EVENT_CHANGE$2]: EVENT_CHANGE$2,
             };
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$c = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_tile-padding:var(--bnum-space-m,1rem);border:1px solid var(--bnum-radio-tile-border-color,var(--bnum-color-border,#ddd));box-sizing:border-box;cursor:pointer;display:block;padding:var(--_tile-padding);transition:background-color .2s ease}:host(:hover){background-color:var(--bnum-color-list-alt,#f6f6f6)}:host(:state(checked)),:host([checked]){background-color:var(--bnum-radio-tile-checked-background,var(--bnum-color-list,#f5f5fe));border-color:var(--bnum-radio-tile-checked-border-color,var(--bnum-color-primary,#000091))}.radio__label{cursor:pointer}.radio__label:after,.radio__label:before{margin:var(--_tile-padding) 0 0 var(--_tile-padding)}.tile__title{font-weight:700}.tile__badge{position:absolute;right:var(--_tile-padding);top:var(--_tile-padding)}.tile__badge[hidden]{display:none}";
+var style$c = css_248z$c;
+
+//#region Global Constants
+const ATTR_BADGE$1 = 'data-badge';
+const ATTR_BADGE_VARIANT$1 = 'data-badge-variant';
+const DEFAULT_BADGE_VARIANT$1 = 'info';
+const ID_BADGE = 'badge';
+//#endregion Global Constants
+//#region Template
+// Les identifiants `radio`, `legend` et `hint` sont ceux attendus par bnum-radio.
+const TEMPLATE$b = (h(HTMLBnumFragment, { children: [h("input", { type: "radio", id: "radio", class: "radio" }), h("label", { part: "label", for: "radio", class: "radio__label", children: [h("span", { class: "radio__label--legend tile__title", children: h("slot", { id: "legend" }) }), h("span", { class: "radio--hint label-container--hint tile__subtitle", children: h("slot", { id: "hint", name: "hint" }) })] }), h(HTMLBnumBadge, { id: ID_BADGE, class: "tile__badge", hidden: true })] }));
+//#endregion Template
+/**
+ * Radio présenté en tuile (style DSFR) : titre, sous-titre et badge optionnel.
+ *
+ * Hérite de `bnum-radio` (valeur, `name`, `checked`, `disabled`, intégration au
+ * formulaire, événement `bnum-radio-tile:change`) et s'utilise dans un `bnum-radio-group`,
+ * qui gère la sélection unique et la navigation aux flèches.
+ *
+ * @structure Tuiles dans un groupe
+ * <bnum-radio-group name="folder" data-label="Accès rapide" data-value="docs">
+ *   <bnum-radio-tile value="docs" data-badge="Dernier utilisé">
+ *     Documents
+ *     <span slot="hint">Mes fichiers / Documents</span>
+ *   </bnum-radio-tile>
+ *   <bnum-radio-tile value="photos" data-badge="Fréquent" data-badge-variant="neutral">
+ *     Photos
+ *     <span slot="hint">Mes fichiers / Photos</span>
+ *   </bnum-radio-tile>
+ * </bnum-radio-group>
+ *
+ * @slot (default) - Titre de la tuile (ou attribut `data-legend`).
+ * @slot hint - Sous-titre de la tuile (ou attribut `data-hint`).
+ *
+ * @attr {string} (optional) data-badge - Texte du badge (aucun badge si absent).
+ * @attr {'info' | 'neutral' | 'success' | 'error'} (optional) (default:'info') data-badge-variant - Variation du badge.
+ *
+ * @cssvar {var(--bnum-color-list)} --bnum-radio-tile-checked-background - Fond de la tuile cochée.
+ * @cssvar {var(--bnum-color-primary)} --bnum-radio-tile-checked-border-color - Bordure de la tuile cochée.
+ * @cssvar {var(--bnum-color-border)} --bnum-radio-tile-border-color - Bordure de la tuile.
+ */
+let HTMLBnumRadioTile = (() => {
+    let _classDecorators = [Define({
+            tag: TAG_RADIO_TILE,
+            template: TEMPLATE$b,
+            styles: [INPUT_BASE_STYLE, radioStyle, style$c],
+        })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = HTMLBnumRadio;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        _p_buildDOM() {
+            super._p_buildDOM();
+            this.#_syncBadge();
+        }
+        _p_update(name, oldVal, newVal) {
+            const result = super._p_update(name, oldVal, newVal);
+            if (name === ATTR_BADGE$1 || name === ATTR_BADGE_VARIANT$1)
+                this.#_syncBadge();
+            return result;
+        }
+        //#endregion Lifecycle
+        //#region Private methods
+        /**
+         * Affiche le badge selon `data-badge` et `data-badge-variant` ; le masque sans texte.
+         */
+        #_syncBadge() {
+            const badge = this.shadowRoot?.querySelector(`#${ID_BADGE}`);
+            if (!badge)
+                return;
+            const text = this.getAttribute(ATTR_BADGE$1);
+            badge.hidden = !text;
+            if (!text)
+                return;
+            badge.variation = this.getAttribute(ATTR_BADGE_VARIANT$1) ?? DEFAULT_BADGE_VARIANT$1;
+            badge.forceValue(text);
+        }
+        //#endregion Private methods
+        //#region Static methods
+        static _p_observedAttributes() {
+            return [...super._p_observedAttributes(), ATTR_BADGE$1, ATTR_BADGE_VARIANT$1];
         }
     });
     return _classThis;
@@ -15119,8 +16576,8 @@ var States;
     States["ICON"] = "icon";
 })(States || (States = {}));
 
-var css_248z$6 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal_font_size:var(--bnum-segmented-item-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-background-color:var(--bnum-segmented-item-background-color,var(--bnum-color-secondary-alt,transparent));--_internal-background-color-hover:var(--bnum-segmented-item-background-color-hover,var(--bnum-color-secondary-hover,#f6f6f6));--_internal-background-color-active:var(--bnum-segmented-item-background-color-active,var(--bnum-color-secondary-active,#ededed));--_internal-background-color-selected:var(--bnum-segmented-item-background-color-selected,var(--bnum-segmented-item-background-color,var(--bnum-color-secondary,transparent)));--_internal-color-selected:var(--bnum-segmented-item-color-selected,var(--bnum-color-primary,#000091));--_internal-gap:var(--bnum-segmented-item-gap,var(--bnum-space-s,10px));--_internal-padding:var(--bnum-segmented-item-padding,var(--bnum-space-s,10px) var(--bnum-space-m,15px));--_internal-border-radius:var(--bnum-segmented-item-border-radius,var(--bnum-radius-m,5px));--_internal-border-color-active:var(--bnum-segmented-item-border-color-active,var(--bnum-color-primary,#000091));--_internal-border-shadow-active:inset 0 0 0 1px var(--_internal-border-color-active);--_internal-border-color:none;--_internal-border-shadow:none;--bnum-icon-font-size:var(--_internal_font_size);cursor:pointer;display:inline-block;font-size:var(--_internal_font_size);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .segmented-item__container{align-items:center;background-color:var(--_internal-background-color);border-radius:var(--_internal-border-radius);box-shadow:var(--_internal-border-shadow);display:inline-flex;gap:var(--_internal-gap);justify-content:center;padding:var(--_internal-padding)}:host .segmented-item__container__icon{display:none}:host(:hover){--_internal-background-color:var(--_internal-background-color-hover)}:host(:active){--_internal-background-color:var(--_internal-background-color-active)}:host(:state(selected)){--_internal-background-color:var(--_internal-background-color-selected);color:var(--_internal-color-selected);cursor:default}:host(:state(selected)) .segmented-item__container{box-shadow:var(--_internal-border-shadow-active)}:host(:state(icon)) .segmented-item__container__icon{display:inline-block}:host(:state(disabled)){cursor:not-allowed;opacity:.5;pointer-events:none}";
-var style$6 = css_248z$6;
+var css_248z$b = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal_font_size:var(--bnum-segmented-item-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-background-color:var(--bnum-segmented-item-background-color,var(--bnum-color-secondary-alt,transparent));--_internal-background-color-hover:var(--bnum-segmented-item-background-color-hover,var(--bnum-color-secondary-hover,#f6f6f6));--_internal-background-color-active:var(--bnum-segmented-item-background-color-active,var(--bnum-color-secondary-active,#ededed));--_internal-background-color-selected:var(--bnum-segmented-item-background-color-selected,var(--bnum-segmented-item-background-color,var(--bnum-color-secondary,transparent)));--_internal-color-selected:var(--bnum-segmented-item-color-selected,var(--bnum-color-primary,#000091));--_internal-gap:var(--bnum-segmented-item-gap,var(--bnum-space-s,10px));--_internal-padding:var(--bnum-segmented-item-padding,var(--bnum-space-s,10px) var(--bnum-space-m,15px));--_internal-border-radius:var(--bnum-segmented-item-border-radius,var(--bnum-radius-m,5px));--_internal-border-color-active:var(--bnum-segmented-item-border-color-active,var(--bnum-color-primary,#000091));--_internal-border-shadow-active:inset 0 0 0 1px var(--_internal-border-color-active);--_internal-border-color:none;--_internal-border-shadow:none;--bnum-icon-font-size:var(--_internal_font_size);cursor:pointer;display:inline-block;font-size:var(--_internal_font_size);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .segmented-item__container{align-items:center;background-color:var(--_internal-background-color);border-radius:var(--_internal-border-radius);box-shadow:var(--_internal-border-shadow);display:inline-flex;gap:var(--_internal-gap);justify-content:center;padding:var(--_internal-padding)}:host .segmented-item__container__icon{display:none}:host(:hover){--_internal-background-color:var(--_internal-background-color-hover)}:host(:active){--_internal-background-color:var(--_internal-background-color-active)}:host(:state(selected)){--_internal-background-color:var(--_internal-background-color-selected);color:var(--_internal-color-selected);cursor:default}:host(:state(selected)) .segmented-item__container{box-shadow:var(--_internal-border-shadow-active)}:host(:state(icon)) .segmented-item__container__icon{display:inline-block}:host(:state(disabled)){cursor:not-allowed;opacity:.5;pointer-events:none}";
+var style$b = css_248z$b;
 
 //#region Global constants
 // --- FLAT CONSTANTS ---
@@ -15136,8 +16593,8 @@ const SEL_LABEL = `#${ID_LABEL}`;
 const EVT_SELECTED = 'bnum-segmented-item:selected';
 const EVT_ERROR = 'bnum-segmented-item:error';
 // Attributes
-const ATTR_SELECTED$1 = 'selected';
-const ATTR_DISABLED = 'disabled';
+const ATTR_SELECTED$2 = 'selected';
+const ATTR_DISABLED$1 = 'disabled';
 // States
 const STATE_SELECTED = States.SELECTED;
 const STATE_DISABLED = States.DISABLED;
@@ -15152,7 +16609,7 @@ const EVENTS$1 = {
 };
 //#endregion Global constants
 //#region Template
-const TEMPLATE$5 = (h("div", { class: "segmented-item__container", id: ID_CONTAINER, children: [h(HTMLBnumIcon, { class: "segmented-item__container__icon", id: ID_ICON }), h("span", { class: "segmented-item__container__label", id: ID_LABEL, children: h("slot", {}) })] }));
+const TEMPLATE$a = (h("div", { class: "segmented-item__container", id: ID_CONTAINER, children: [h(HTMLBnumIcon, { class: "segmented-item__container__icon", id: ID_ICON }), h("span", { class: "segmented-item__container__label", id: ID_LABEL, children: h("slot", {}) })] }));
 //#endregion Template
 /**
  *
@@ -15182,8 +16639,8 @@ const TEMPLATE$5 = (h("div", { class: "segmented-item__container", id: ID_CONTAI
 let HTMLBnumSegmentedItem = (() => {
     let _classDecorators = [Define({
             tag: TAG_SEGMENTED_ITEM$1,
-            styles: style$6,
-            template: TEMPLATE$5,
+            styles: style$b,
+            template: TEMPLATE$a,
         }), UpdateAll()];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -15304,7 +16761,7 @@ let HTMLBnumSegmentedItem = (() => {
                     this._p_addState(STATE_DISABLED);
                 }, "#_disable") }, _private__disable_decorators, { kind: "method", name: "#_disable", static: false, private: true, access: { has: obj => #_disable in obj, get: obj => obj.#_disable }, metadata: _metadata }, null, _instanceExtraInitializers);
             __esDecorate(this, _private__enable_descriptor = { value: __setFunctionName(function () {
-                    if (!this.hasAttribute(ATTR_SELECTED$1))
+                    if (!this.hasAttribute(ATTR_SELECTED$2))
                         this.#_unselect();
                 }, "#_enable") }, _private__enable_decorators, { kind: "method", name: "#_enable", static: false, private: true, access: { has: obj => #_enable in obj, get: obj => obj.#_enable }, metadata: _metadata }, null, _instanceExtraInitializers);
             __esDecorate(this, _private__select_descriptor = { value: __setFunctionName(function () {
@@ -15403,10 +16860,10 @@ let HTMLBnumSegmentedItem = (() => {
             let result;
             switch (state) {
                 case States.SELECTED:
-                    result = this.hasAttribute(ATTR_SELECTED$1);
+                    result = this.hasAttribute(ATTR_SELECTED$2);
                     break;
                 case States.DISABLED:
-                    result = this.hasAttribute(ATTR_DISABLED);
+                    result = this.hasAttribute(ATTR_DISABLED$1);
                     break;
                 case States.ICON:
                     result = this.#_icon !== EMPTY_STRING;
@@ -15488,7 +16945,7 @@ let HTMLBnumSegmentedItem = (() => {
         }
         /** Met à jour l'UI en fonction de l'attribut selected. */
         #_updateSelected() {
-            if (this.hasAttribute(ATTR_SELECTED$1))
+            if (this.hasAttribute(ATTR_SELECTED$2))
                 this.#_select();
             else
                 this.#_unselect();
@@ -15496,7 +16953,7 @@ let HTMLBnumSegmentedItem = (() => {
         }
         /** Met à jour l'UI en fonction de l'attribut disabled. */
         #_updateDisabled() {
-            if (this.hasAttribute(ATTR_DISABLED))
+            if (this.hasAttribute(ATTR_DISABLED$1))
                 this.#_disable();
             else
                 this.#_enable();
@@ -15556,7 +17013,7 @@ let HTMLBnumSegmentedItem = (() => {
         //#endregion Protected Methods
         //#region Static Methods
         static _p_observedAttributes() {
-            return [...super._p_observedAttributes(), ATTR_SELECTED$1, ATTR_DISABLED];
+            return [...super._p_observedAttributes(), ATTR_SELECTED$2, ATTR_DISABLED$1];
         }
         /**
          * Crée un élément segmented-item.
@@ -15575,8 +17032,8 @@ let HTMLBnumSegmentedItem = (() => {
             return node
                 .attr('value', value)
                 .condAttr(options?.iconName, 'data-icon', options.iconName)
-                .condAttr(options?.selected, ATTR_SELECTED$1, true)
-                .condAttr(options?.disabled, ATTR_DISABLED, true);
+                .condAttr(options?.selected, ATTR_SELECTED$2, true)
+                .condAttr(options?.disabled, ATTR_DISABLED$1, true);
         }
         /**
          * Accès aux états disponibles pour cet élément.
@@ -15602,13 +17059,13 @@ function OnSelectListenerInitializer(listener, instance) {
     });
 }
 
-var css_248z$5 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-display:var(--bnum-segmented-control-display,inline-block);--_internal-border-color:var(--bnum-segmented-control-border-color,var(--bnum-color-border,#ddd));--_internal-border:var(--bnum-segmented-control-border,inset 0 0 0 1px var(--_internal-border-color,var(--bnum-segmented-control-border-color,var(--bnum-color-border,#ddd))));--_internal-border-radius:var(--bnum-segmented-control-border-radius,5px);--_internal-hover-padding:var(--bnum-segmented-control-hover-padding,var(--bnum-space-xs,5px) var(--bnum-space-s,10px));--_internal-margin-right-correction:calc(var(--bnum-space-m, 15px) - var(--bnum-space-s, 10px));--_internal-margin-left-correction:var(--_internal-margin-right-correction);box-sizing:border-box;display:var(--_internal-display)}:host .bnum-segmented-control__legend{display:block;margin-bottom:.75rem}:host .bnum-segmented-control__items{border-radius:var(--_internal-border-radius);box-shadow:var(--_internal-border);display:inline-block}:host(:state(no-legend)) .bnum-segmented-control__legend{display:none}::slotted(bnum-segmented-item:not([selected]):hover){--bnum-segmented-item-padding:var(--_internal-hover-padding);margin-inline-end:var(--_internal-margin-right-correction);margin-inline-start:var(--_internal-margin-left-correction)}";
-var style$5 = css_248z$5;
+var css_248z$a = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-display:var(--bnum-segmented-control-display,inline-block);--_internal-border-color:var(--bnum-segmented-control-border-color,var(--bnum-color-border,#ddd));--_internal-border:var(--bnum-segmented-control-border,inset 0 0 0 1px var(--_internal-border-color,var(--bnum-segmented-control-border-color,var(--bnum-color-border,#ddd))));--_internal-border-radius:var(--bnum-segmented-control-border-radius,5px);--_internal-hover-padding:var(--bnum-segmented-control-hover-padding,var(--bnum-space-xs,5px) var(--bnum-space-s,10px));--_internal-margin-right-correction:calc(var(--bnum-space-m, 15px) - var(--bnum-space-s, 10px));--_internal-margin-left-correction:var(--_internal-margin-right-correction);box-sizing:border-box;display:var(--_internal-display)}:host .bnum-segmented-control__legend{display:block;margin-bottom:.75rem}:host .bnum-segmented-control__items{border-radius:var(--_internal-border-radius);box-shadow:var(--_internal-border);display:inline-block}:host(:state(no-legend)) .bnum-segmented-control__legend{display:none}::slotted(bnum-segmented-item:not([selected]):hover){--bnum-segmented-item-padding:var(--_internal-hover-padding);margin-inline-end:var(--_internal-margin-right-correction);margin-inline-start:var(--_internal-margin-left-correction)}";
+var style$a = css_248z$a;
 
 //#region Global constants
 const SELECTOR_SELECTED = '[selected]';
 const STATE_NO_LEGEND = 'no-legend';
-const EVENT_CHANGE = 'bnum-segmented-control:change';
+const EVENT_CHANGE$1 = 'bnum-segmented-control:change';
 const EVENT_ERROR = 'bnum-segmented-control:error';
 const TAG_SEGMENTED_ITEM = HTMLBnumSegmentedItem.TAG;
 /**
@@ -15627,12 +17084,12 @@ const TAG_SEGMENTED_ITEM = HTMLBnumSegmentedItem.TAG;
  * ```
  */
 const EVENTS = {
-    CHANGE: EVENT_CHANGE,
+    CHANGE: EVENT_CHANGE$1,
     ERROR: EVENT_ERROR,
 };
 //#endregion Global constants
 //#region Template
-const TEMPLATE$4 = (h("div", { id: "container", children: [h("label", { class: "bnum-segmented-control__legend", children: h("slot", {}) }), h("div", { class: "bnum-segmented-control__items", children: [' ', h("slot", { name: "items" })] })] }));
+const TEMPLATE$9 = (h("div", { id: "container", children: [h("label", { class: "bnum-segmented-control__legend", children: h("slot", {}) }), h("div", { class: "bnum-segmented-control__items", children: [' ', h("slot", { name: "items" })] })] }));
 //#endregion Template
 /**
  * Élément de contrôle segmenté (groupe de boutons radio).
@@ -15696,8 +17153,8 @@ const TEMPLATE$4 = (h("div", { id: "container", children: [h("label", { class: "
 let HTMLBnumSegmentedControl = (() => {
     let _classDecorators = [Define({
             tag: TAG_SEGMENTED_CONTROL,
-            styles: style$5,
-            template: TEMPLATE$4,
+            styles: style$a,
+            template: TEMPLATE$9,
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -15725,7 +17182,7 @@ let HTMLBnumSegmentedControl = (() => {
             _private__onItemSelected_decorators = [Listen(HTMLBnumSegmentedItem.Events.SELECTED, {
                     selector: TAG_SEGMENTED_ITEM,
                 })];
-            __onItemSelectedAction_decorators = [Fire(EVENT_CHANGE)];
+            __onItemSelectedAction_decorators = [Fire(EVENT_CHANGE$1)];
             __onError_decorators = [Fire(EVENT_ERROR)];
             __esDecorate(this, _private__legend_descriptor = { get: __setFunctionName(function () { return this.#_legend_accessor_storage; }, "#_legend", "get"), set: __setFunctionName(function (value) { this.#_legend_accessor_storage = value; }, "#_legend", "set") }, _private__legend_decorators, { kind: "accessor", name: "#_legend", static: false, private: true, access: { has: obj => #_legend in obj, get: obj => obj.#_legend, set: (obj, value) => { obj.#_legend = value; } }, metadata: _metadata }, _private__legend_initializers, _private__legend_extraInitializers);
             __esDecorate(this, null, __p_buildDOM_decorators, { kind: "method", name: "_p_buildDOM", static: false, private: false, access: { has: obj => "_p_buildDOM" in obj, get: obj => obj._p_buildDOM }, metadata: _metadata }, null, _instanceExtraInitializers);
@@ -16068,6 +17525,778 @@ let HTMLBnumSegmentedControl = (() => {
     return _classThis;
 })();
 
+var css_248z$9 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{border-bottom:1px solid var(--bnum-color-border,#ddd);display:block;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}:host(:hover){background-color:var(--bnum-select-list-item-hover-background,var(--bnum-color-list-alt,#f6f6f6))}:host([checked]){background-color:var(--bnum-select-list-item-checked-background,var(--bnum-color-selected,#e3e3fd))}bnum-checkbox{display:flex;width:100%}.row{align-items:center;display:inline-flex;gap:var(--bnum-space-s,.5rem);vertical-align:top}.name{word-break:break-word}.badge[hidden],.icon[hidden]{display:none}";
+var style$9 = css_248z$9;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_CHECKED = 'checked';
+const ATTR_DISABLED = 'disabled';
+const ATTR_VALUE = 'value';
+const ATTR_LABEL$2 = 'data-label';
+const ATTR_ICON$1 = 'data-icon';
+const ATTR_BADGE = 'data-badge';
+const ATTR_BADGE_VARIANT = 'data-badge-variant';
+const DEFAULT_BADGE_VARIANT = 'neutral';
+const EVENT_CHANGE = 'bnum-select-list-item:change';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE$8 = (h(HTMLBnumFragment, { children: h(HTMLBnumCheckbox, { id: "check", children: h("span", { class: "row", children: [h(HTMLBnumIcon, { id: "icon", class: "icon", hidden: true }), h("span", { id: "name", class: "name" }), h(HTMLBnumBadge, { id: "badge", class: "badge", hidden: true })] }) }) }));
+//#endregion Template
+/**
+ * Ligne cochable d'un `bnum-select-list` : case à cocher, icône, nom et badge.
+ *
+ * @structure Fichier
+ * <bnum-select-list-item data-label="rapport.pdf" data-icon="picture_as_pdf" data-badge="PDF" value="42"></bnum-select-list-item>
+ *
+ * @attr {string} data-label - Nom affiché (et nom accessible de la case).
+ * @attr {string} (optional) value - Valeur de l'item (le libellé par défaut).
+ * @attr {string} (optional) data-icon - Icône (Material Symbols) affichée avant le nom.
+ * @attr {string} (optional) data-badge - Texte du badge (par exemple l'extension du fichier).
+ * @attr {'info' | 'neutral' | 'success' | 'error'} (optional) (default:'neutral') data-badge-variant - Variation du badge.
+ * @attr {boolean} (optional) checked - Item coché.
+ * @attr {boolean} (optional) disabled - Item désactivé (ignoré par « Tout sélectionner »).
+ *
+ * @event {CustomEvent<BnumSelectListItemChangeDetail>} bnum-select-list-item:change - Déclenché quand l'état coché change (clic ou code).
+ *
+ * @cssvar {var(--bnum-color-selected)} --bnum-select-list-item-checked-background - Fond de la ligne cochée.
+ * @cssvar {var(--bnum-color-list-alt)} --bnum-select-list-item-hover-background - Fond de la ligne au survol.
+ */
+let HTMLBnumSelectListItem = (() => {
+    let _classDecorators = [Define({ tag: TAG_SELECT_LIST_ITEM, template: TEMPLATE$8, styles: style$9 })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    let _instanceExtraInitializers = [];
+    let _private__ui_decorators;
+    let _private__ui_initializers = [];
+    let _private__ui_extraInitializers = [];
+    let _private__ui_descriptor;
+    let _private__fireChange_decorators;
+    let _private__fireChange_descriptor;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _private__ui_decorators = [UI({ check: '#check', icon: '#icon', name: '#name', badge: '#badge' })];
+            _private__fireChange_decorators = [Fire(EVENT_CHANGE)];
+            __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
+            __esDecorate(this, _private__fireChange_descriptor = { value: __setFunctionName(function (checked) {
+                    return { checked, caller: this };
+                }, "#_fireChange") }, _private__fireChange_decorators, { kind: "method", name: "#_fireChange", static: false, private: true, access: { has: obj => #_fireChange in obj, get: obj => obj.#_fireChange }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        #_ui_accessor_storage = (__runInitializers(this, _instanceExtraInitializers), __runInitializers(this, _private__ui_initializers, void 0));
+        //#region Private fields
+        get #_ui() { return _private__ui_descriptor.get.call(this); }
+        set #_ui(value) { return _private__ui_descriptor.set.call(this, value); }
+        /** Dernier état notifié : l'événement ne part que sur un vrai changement. */
+        #_lastChecked = (__runInitializers(this, _private__ui_extraInitializers), false);
+        //#endregion Private fields
+        //#region Getters/Setters
+        /**
+         * Indique si l'item est coché.
+         */
+        get checked() {
+            return this.#_hasFlag(ATTR_CHECKED);
+        }
+        set checked(value) {
+            this.toggleAttribute(ATTR_CHECKED, value);
+        }
+        /**
+         * Indique si l'item est désactivé.
+         */
+        get disabled() {
+            return this.#_hasFlag(ATTR_DISABLED);
+        }
+        set disabled(value) {
+            this.toggleAttribute(ATTR_DISABLED, value);
+        }
+        /**
+         * Valeur de l'item (son libellé si `value` est absent).
+         */
+        get value() {
+            return this.getAttribute(ATTR_VALUE) ?? this.getAttribute(ATTR_LABEL$2) ?? EMPTY_STRING;
+        }
+        set value(value) {
+            this.setAttribute(ATTR_VALUE, value);
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        _p_buildDOM() {
+            this.#_ui.check.addEventListener('change', (event) => {
+                // La case interne notifie en bouillonnant hors du composant : on ne
+                // laisse sortir que l'événement propre à l'item.
+                event.stopPropagation();
+                this.checked = this.#_ui.check.checked;
+                this.#_notifyIfChanged();
+            });
+            this.#_lastChecked = this.checked;
+            this.#_sync();
+        }
+        _p_update() {
+            if (!this.alreadyLoaded)
+                return;
+            this.#_sync();
+            this.#_notifyIfChanged();
+        }
+        //#endregion Lifecycle
+        //#region Private methods
+        #_hasFlag(attribute) {
+            return this.hasAttribute(attribute) && this.getAttribute(attribute) !== 'false';
+        }
+        #_sync() {
+            const { check, icon, name, badge } = this.#_ui;
+            const iconName = this.getAttribute(ATTR_ICON$1);
+            const badgeText = this.getAttribute(ATTR_BADGE);
+            check.checked = this.checked;
+            check.disabled = this.disabled;
+            name.textContent = this.getAttribute(ATTR_LABEL$2) ?? EMPTY_STRING;
+            icon.hidden = !iconName;
+            if (iconName)
+                icon.icon = iconName;
+            badge.hidden = !badgeText;
+            if (badgeText) {
+                badge.variation =
+                    this.getAttribute(ATTR_BADGE_VARIANT) ?? DEFAULT_BADGE_VARIANT;
+                badge.forceValue(badgeText);
+            }
+        }
+        #_notifyIfChanged() {
+            const checked = this.checked;
+            if (checked === this.#_lastChecked)
+                return;
+            this.#_lastChecked = checked;
+            this.#_fireChange(checked);
+        }
+        get #_fireChange() { return _private__fireChange_descriptor.value; }
+        //#endregion Private methods
+        //#region Static methods
+        static get EVENT_CHANGE() {
+            return EVENT_CHANGE;
+        }
+        static _p_observedAttributes() {
+            return [
+                ATTR_CHECKED,
+                ATTR_DISABLED,
+                ATTR_VALUE,
+                ATTR_LABEL$2,
+                ATTR_ICON$1,
+                ATTR_BADGE,
+                ATTR_BADGE_VARIANT,
+            ];
+        }
+        /**
+         * Crée un item via JavaScript.
+         * @param label Nom affiché
+         * @param options Valeur, icône, badge et état initial
+         */
+        static Create(label, { value, icon, badge, checked = false, disabled = false, } = {}) {
+            const item = document.createElement(this.TAG);
+            item.setAttribute(ATTR_LABEL$2, label);
+            if (value !== undefined)
+                item.value = value;
+            if (icon)
+                item.setAttribute(ATTR_ICON$1, icon);
+            if (badge)
+                item.setAttribute(ATTR_BADGE, badge);
+            item.checked = checked;
+            item.disabled = disabled;
+            return item;
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$8 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.title{color:var(--bnum-text-title-primary,#161616);font-size:var(--bnum-stepper-title-font-size,1.375rem);font-weight:700;line-height:1.75rem;margin:0}.state{color:var(--bnum-text-hint,#666);display:block;font-size:var(--bnum-font-size-s,.875rem);font-weight:400;line-height:1.5rem;margin-bottom:var(--bnum-space-xs,.25rem)}.steps{display:flex;gap:4px;margin-top:var(--bnum-space-m,1rem)}.step{background-color:var(--bnum-stepper-todo-color,var(--bnum-color-selected,#e3e3fd));flex:1;height:var(--bnum-stepper-bar-height,4px)}.step.step--current,.step.step--done{background-color:var(--bnum-stepper-color,var(--bnum-color-primary,#000091))}.next{color:var(--bnum-text-hint,#666);font-size:var(--bnum-font-size-s,.875rem);line-height:1.5rem;margin:var(--bnum-space-m,1rem) 0 0}.next[hidden]{display:none}.next__label{font-weight:700}";
+var style$8 = css_248z$8;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_CURRENT = 'data-current';
+const ATTR_TOTAL = 'data-total';
+const ATTR_LABEL_STEP = 'data-label-step';
+const ATTR_LABEL_OF = 'data-label-of';
+const ATTR_LABEL_NEXT = 'data-label-next';
+const DEFAULT_LABEL_STEP = 'Étape';
+const DEFAULT_LABEL_OF = 'sur';
+const DEFAULT_LABEL_NEXT = 'Étape suivante :';
+const SLOT_NEXT = 'next';
+const ARIA_CURRENT = 'aria-current';
+const CLASS_STEP = 'step';
+const CLASS_STEP_DONE = 'step--done';
+const CLASS_STEP_CURRENT = 'step--current';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE$7 = (h("div", { class: "stepper", part: "stepper", children: [h("div", { class: "title", part: "title", children: [h("span", { id: "state", class: "state", part: "state" }), h("slot", {})] }), h("div", { id: "steps", class: "steps", part: "steps", "aria-hidden": "true" }), h("p", { id: "next", class: "next", part: "next", hidden: true, children: [h("span", { id: "next-label", class: "next__label" }), h("slot", { id: "next-slot", name: SLOT_NEXT })] })] }));
+//#endregion Template
+/**
+ * Indicateur d'étapes (style DSFR) : « Étape 2 sur 4 », titre de l'étape en
+ * cours, barre de progression et titre de l'étape suivante.
+ *
+ * L'information est portée par le texte « Étape N sur M » ; la barre est
+ * décorative (`aria-hidden`). Le niveau de titre est laissé à l'appelant :
+ * placez un `<h2>` (ou autre) dans le slot par défaut si besoin.
+ *
+ * @structure Étape 2 sur 4
+ * <bnum-stepper data-current="2" data-total="4">
+ *   Informations personnelles
+ *   <span slot="next">Pièces justificatives</span>
+ * </bnum-stepper>
+ *
+ * @structure Dernière étape (sans étape suivante)
+ * <bnum-stepper data-current="3" data-total="3">Récapitulatif</bnum-stepper>
+ *
+ * @slot (default) - Titre de l'étape en cours.
+ * @slot next - Titre de l'étape suivante (la ligne est masquée si le slot est vide).
+ *
+ * @attr {number} (optional) (default:1) data-current - Numéro de l'étape en cours (à partir de 1).
+ * @attr {number} (optional) (default:1) data-total - Nombre total d'étapes.
+ * @attr {string} (optional) (default:'Étape') data-label-step - Mot « Étape » (traduction).
+ * @attr {string} (optional) (default:'sur') data-label-of - Mot « sur » (traduction).
+ * @attr {string} (optional) (default:'Étape suivante :') data-label-next - Intitulé de la ligne « étape suivante ».
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-stepper-color - Couleur des étapes faites et en cours.
+ * @cssvar {var(--bnum-color-selected)} --bnum-stepper-todo-color - Couleur des étapes à venir.
+ * @cssvar {4px} --bnum-stepper-bar-height - Épaisseur de la barre.
+ * @cssvar {1.375rem} --bnum-stepper-title-font-size - Taille du titre de l'étape.
+ */
+let HTMLBnumStepper = (() => {
+    let _classDecorators = [Define({ tag: TAG_STEPPER, template: TEMPLATE$7, styles: style$8 })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    let _private__ui_decorators;
+    let _private__ui_initializers = [];
+    let _private__ui_extraInitializers = [];
+    let _private__ui_descriptor;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _private__ui_decorators = [UI({
+                    state: '#state',
+                    steps: '#steps',
+                    next: '#next',
+                    nextLabel: '#next-label',
+                    nextSlot: '#next-slot',
+                })];
+            __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        #_ui_accessor_storage = __runInitializers(this, _private__ui_initializers, void 0);
+        //#region Private fields
+        get #_ui() { return _private__ui_descriptor.get.call(this); }
+        set #_ui(value) { return _private__ui_descriptor.set.call(this, value); }
+        //#endregion Private fields
+        //#region Getters/Setters
+        /**
+         * Nombre total d'étapes (au moins 1).
+         */
+        get total() {
+            return this.#_positiveInt(ATTR_TOTAL);
+        }
+        set total(value) {
+            this.setAttribute(ATTR_TOTAL, String(value));
+        }
+        /**
+         * Numéro de l'étape en cours, borné entre 1 et `total`.
+         */
+        get current() {
+            return Math.min(this.#_positiveInt(ATTR_CURRENT), this.total);
+        }
+        set current(value) {
+            this.setAttribute(ATTR_CURRENT, String(value));
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+            __runInitializers(this, _private__ui_extraInitializers);
+        }
+        _p_buildDOM() {
+            this.#_ui.nextSlot.addEventListener('slotchange', () => this.#_syncNext());
+            this.#_sync();
+        }
+        _p_update() {
+            if (this.alreadyLoaded)
+                this.#_sync();
+        }
+        //#endregion Lifecycle
+        //#region Private methods
+        #_positiveInt(attribute) {
+            const value = Number.parseInt(this.getAttribute(attribute) ?? '', 10);
+            return Number.isNaN(value) || value < 1 ? 1 : value;
+        }
+        #_label(attribute, fallback) {
+            return this.getAttribute(attribute) ?? fallback;
+        }
+        #_sync() {
+            const { current, total } = this;
+            this.setAttribute(ARIA_CURRENT, 'step');
+            this.#_ui.state.textContent = [
+                this.#_label(ATTR_LABEL_STEP, DEFAULT_LABEL_STEP),
+                current,
+                this.#_label(ATTR_LABEL_OF, DEFAULT_LABEL_OF),
+                total,
+            ].join(' ');
+            this.#_ui.nextLabel.textContent = this.#_label(ATTR_LABEL_NEXT, DEFAULT_LABEL_NEXT);
+            this.#_renderSteps(current, total).#_syncNext();
+        }
+        #_renderSteps(current, total) {
+            const steps = this.#_ui.steps;
+            steps.replaceChildren();
+            for (let index = 1; index <= total; ++index) {
+                const step = document.createElement('span');
+                step.className = CLASS_STEP;
+                if (index < current)
+                    step.classList.add(CLASS_STEP_DONE);
+                else if (index === current)
+                    step.classList.add(CLASS_STEP_CURRENT);
+                steps.appendChild(step);
+            }
+            return this;
+        }
+        /**
+         * Masque la ligne « étape suivante » quand son slot est vide ou à la dernière étape.
+         */
+        #_syncNext() {
+            const hasNext = this.current < this.total && this.#_ui.nextSlot.assignedNodes().length > 0;
+            this.#_ui.next.hidden = !hasNext;
+        }
+        //#endregion Private methods
+        //#region Static methods
+        static _p_observedAttributes() {
+            return [
+                ATTR_CURRENT,
+                ATTR_TOTAL,
+                ATTR_LABEL_STEP,
+                ATTR_LABEL_OF,
+                ATTR_LABEL_NEXT,
+            ];
+        }
+        /**
+         * Crée un indicateur d'étapes via JavaScript.
+         * @param current Numéro de l'étape en cours
+         * @param total Nombre total d'étapes
+         * @param title Titre de l'étape en cours
+         * @param nextTitle Titre de l'étape suivante (aucun par défaut)
+         */
+        static Create(current, total, title, nextTitle = EMPTY_STRING) {
+            const stepper = document.createElement(this.TAG);
+            stepper.total = total;
+            stepper.current = current;
+            stepper.append(document.createTextNode(title));
+            if (nextTitle) {
+                const next = document.createElement('span');
+                next.slot = SLOT_NEXT;
+                next.textContent = nextTitle;
+                stepper.append(next);
+            }
+            return stepper;
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$7 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block;outline:none}.row{align-items:center;box-sizing:border-box;cursor:pointer;display:flex;gap:var(--bnum-space-xs,.25rem);min-height:2.75rem;padding:0 var(--bnum-space-s,.5rem) 0 calc(var(--bnum-space-s, .5rem) + var(--bnum-tree-item-level, 0)*var(--bnum-tree-item-indent, 1.25rem))}.row:hover{background-color:var(--bnum-color-list-alt,#f6f6f6)}:host(:focus-visible) .row{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-offset:-2px;outline-style:solid;outline-width:2px}:host([is-selected=true])>.row{background-color:var(--bnum-color-selected,#e3e3fd);font-weight:700}.toggle{display:inline-flex;flex:none;justify-content:center;width:1.5rem}.toggle.toggle--hidden{visibility:hidden}.icon{color:var(--bnum-color-primary,#000091);flex:none}.icon[hidden]{display:none}.label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spinner{animation:spin .75s linear infinite;flex:none}.spinner[hidden]{display:none}.children{display:block}:host([is-collapsed=true])>.children{display:none}@keyframes spin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}";
+var style$7 = css_248z$7;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_LABEL$1 = 'label';
+const ATTR_ICON = 'icon';
+const ATTR_ID = 'data-id';
+const ATTR_HAS_CHILDREN = 'has-children';
+const ATTR_COLLAPSED$1 = 'is-collapsed';
+const ATTR_SELECTED$1 = 'is-selected';
+const ATTR_LOADING = 'loading';
+const ARIA_EXPANDED = 'aria-expanded';
+const ARIA_SELECTED = 'aria-selected';
+const ARIA_LEVEL = 'aria-level';
+const ARIA_BUSY = 'aria-busy';
+const CSS_VAR_LEVEL = '--bnum-tree-item-level';
+const EVENT_EXPAND = 'bnum-tree-item:expand';
+const EVENT_TOGGLE = 'bnum-tree-item:toggle';
+/** Les événements remontent jusqu'à l'arbre et au consommateur. */
+const EVENT_OPTIONS = { bubbles: true, composed: true };
+const TREE_ITEM_SELECTOR = '[role="treeitem"]';
+// Un enfant non encore upgradé n'a pas son `role` : on le reconnaît à sa balise.
+const CHILD_ITEM_SELECTOR = `:scope > ${TREE_ITEM_SELECTOR}, :scope > ${TAG_TREE_ITEM}`;
+const ICON_COLLAPSED = 'chevron_right';
+const ICON_EXPANDED = 'expand_more';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE$6 = (h(HTMLBnumFragment, { children: [h("div", { class: "row", part: "row", children: [h("span", { id: "toggle", class: "toggle", part: "toggle", children: h(HTMLBnumIcon, { children: ICON_COLLAPSED }) }), h(HTMLBnumIcon, { id: "icon", class: "icon", hidden: true }), h("span", { id: "label", class: "label", part: "label" }), h(HTMLBnumIcon, { id: "spinner", class: "spinner", hidden: true, children: "progress_activity" })] }), h("div", { class: "children", role: "group", children: h("slot", {}) })] }));
+//#endregion Template
+/**
+ * Libellé d'un item d'arbre : attribut `label`, sinon son texte.
+ * @param item Élément `treeitem` (bnum-tree-item, bnum-folder ou autre)
+ */
+function GetTreeItemLabel(item) {
+    return (item.getAttribute(ATTR_LABEL$1) ?? item.textContent ?? EMPTY_STRING).trim();
+}
+/**
+ * Chemin d'un item : libellés de ses ancêtres `treeitem`, puis le sien.
+ * @param item Élément `treeitem`
+ */
+function GetTreeItemPath(item) {
+    const path = [GetTreeItemLabel(item)];
+    let parent = item.parentElement?.closest(TREE_ITEM_SELECTOR);
+    while (parent) {
+        path.unshift(GetTreeItemLabel(parent));
+        parent = parent.parentElement?.closest(TREE_ITEM_SELECTOR);
+    }
+    return path;
+}
+/**
+ * Item d'un `bnum-tree` (style DSFR) : libellé, icône, enfants repliables, et
+ * chargement paresseux des enfants.
+ *
+ * Il imbrique d'autres items dans son slot. Avec `has-children` et sans enfant
+ * présent, le premier dépliage passe l'item en `loading`, déclenche
+ * `bnum-tree-item:expand` puis attend que l'appelant fournisse les enfants avec
+ * `setChildren()` (ou `addChild()`). Les attributs `is-collapsed` et `is-selected`
+ * sont ceux que `bnum-tree` pilote (clavier, sélection).
+ *
+ * @structure Arborescence de dossiers
+ * <bnum-tree aria-label="Mes fichiers">
+ *   <bnum-tree-item label="Mes fichiers" icon="folder" data-id="root" is-collapsed="false">
+ *     <bnum-tree-item label="Documents" icon="folder" data-id="docs"></bnum-tree-item>
+ *     <bnum-tree-item label="Photos" icon="folder" data-id="photos" has-children></bnum-tree-item>
+ *   </bnum-tree-item>
+ * </bnum-tree>
+ *
+ * @slot (default) - Les `bnum-tree-item` enfants.
+ *
+ * @state loading - Les enfants sont en cours de chargement.
+ *
+ * @attr {string} label - Libellé de l'item.
+ * @attr {string} (optional) icon - Icône (Material Symbols).
+ * @attr {string} (optional) data-id - Identifiant métier, repris dans les événements.
+ * @attr {boolean} (optional) has-children - L'item a des enfants, même s'ils ne sont pas encore chargés.
+ * @attr {'true' | 'false'} (optional) is-collapsed - Replié (`true`) ou déplié (`false`). Absent pour une feuille.
+ * @attr {'true' | 'false'} (optional) is-selected - Item sélectionné (piloté par `bnum-tree`).
+ * @attr {boolean} (optional) loading - Chargement des enfants en cours.
+ *
+ * @event {CustomEvent<BnumTreeItemExpandDetail>} bnum-tree-item:expand - Déplié alors que ses enfants ne sont pas chargés.
+ * @event {CustomEvent<BnumTreeItemToggleDetail>} bnum-tree-item:toggle - Replié ou déplié.
+ *
+ * @cssvar {1.25rem} --bnum-tree-item-indent - Décalage par niveau d'imbrication.
+ */
+let HTMLBnumTreeItem = (() => {
+    let _classDecorators = [Define({ tag: TAG_TREE_ITEM, template: TEMPLATE$6, styles: style$7 })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    let _private__ui_decorators;
+    let _private__ui_initializers = [];
+    let _private__ui_extraInitializers = [];
+    let _private__ui_descriptor;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _private__ui_decorators = [UI({
+                    toggle: '#toggle',
+                    icon: '#icon',
+                    label: '#label',
+                    spinner: '#spinner',
+                })];
+            __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        #_ui_accessor_storage = __runInitializers(this, _private__ui_initializers, void 0);
+        //#region Private fields
+        get #_ui() { return _private__ui_descriptor.get.call(this); }
+        set #_ui(value) { return _private__ui_descriptor.set.call(this, value); }
+        //#endregion Private fields
+        //#region Getters/Setters
+        /**
+         * Libellé de l'item.
+         */
+        get label() {
+            return this.getAttribute(ATTR_LABEL$1) ?? EMPTY_STRING;
+        }
+        set label(value) {
+            this.setAttribute(ATTR_LABEL$1, value);
+        }
+        /**
+         * Identifiant métier (`data-id`).
+         */
+        get itemId() {
+            return this.getAttribute(ATTR_ID);
+        }
+        set itemId(value) {
+            if (value === null)
+                this.removeAttribute(ATTR_ID);
+            else
+                this.setAttribute(ATTR_ID, value);
+        }
+        /**
+         * Indique si l'item a ou aura des enfants.
+         */
+        get hasChildren() {
+            return this.hasAttribute(ATTR_HAS_CHILDREN) || this.childItems.length > 0;
+        }
+        set hasChildren(value) {
+            this.toggleAttribute(ATTR_HAS_CHILDREN, value);
+        }
+        /**
+         * Indique si l'item est replié (toujours `false` pour une feuille).
+         */
+        get collapsed() {
+            return this.hasChildren && this.getAttribute(ATTR_COLLAPSED$1) !== 'false';
+        }
+        /**
+         * Indique si les enfants sont en cours de chargement.
+         */
+        get loading() {
+            return this.hasAttribute(ATTR_LOADING);
+        }
+        /**
+         * Indique si l'item est sélectionné.
+         */
+        get selected() {
+            return this.getAttribute(ATTR_SELECTED$1) === 'true';
+        }
+        /**
+         * Items enfants directement présents dans le DOM.
+         */
+        get childItems() {
+            return Array.from(this.querySelectorAll(CHILD_ITEM_SELECTOR));
+        }
+        /**
+         * Libellés des ancêtres puis de l'item.
+         */
+        get path() {
+            return GetTreeItemPath(this);
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+            __runInitializers(this, _private__ui_extraInitializers);
+        }
+        _p_preload() {
+            super._p_preload();
+            if (!this.hasAttribute('role'))
+                this.setAttribute('role', 'treeitem');
+        }
+        _p_buildDOM() {
+            this.#_ui.toggle.addEventListener('click', (event) => {
+                // Le chevron déplie sans sélectionner l'item.
+                event.stopPropagation();
+                this.toggle();
+            });
+            // Les enfants peuvent arriver (ou être upgradés) après le parent.
+            this.shadowRoot
+                ?.querySelector('slot')
+                ?.addEventListener('slotchange', () => this.#_sync());
+            this.#_sync();
+            this.#_loadChildrenIfExpanded();
+        }
+        /**
+         * Appelé à chaque connexion : la profondeur dépend de l'endroit où l'item est placé.
+         */
+        _p_DOM() {
+            super._p_DOM();
+            if (this.alreadyLoaded)
+                this.#_syncLevel();
+        }
+        _p_update(name, oldVal, newVal) {
+            if (!this.alreadyLoaded)
+                return;
+            this.#_sync();
+            if (name === ATTR_COLLAPSED$1 && oldVal !== newVal) {
+                this.trigger(EVENT_TOGGLE, {
+                    collapsed: this.collapsed,
+                    caller: this,
+                }, EVENT_OPTIONS);
+                this.#_loadChildrenIfExpanded();
+            }
+        }
+        //#endregion Lifecycle
+        //#region Public methods
+        /**
+         * Déplie l'item (sans effet sur une feuille).
+         */
+        expand() {
+            if (this.hasChildren)
+                this.setAttribute(ATTR_COLLAPSED$1, 'false');
+        }
+        /**
+         * Replie l'item (sans effet sur une feuille).
+         */
+        collapse() {
+            if (this.hasChildren)
+                this.setAttribute(ATTR_COLLAPSED$1, 'true');
+        }
+        /**
+         * Bascule entre replié et déplié.
+         */
+        toggle() {
+            if (this.collapsed)
+                this.expand();
+            else
+                this.collapse();
+        }
+        /**
+         * Remplace les enfants par ceux fournis et met fin au chargement.
+         * Une liste vide transforme l'item en feuille.
+         * @param children Nouveaux items enfants
+         */
+        setChildren(children) {
+            for (const child of this.childItems)
+                child.remove();
+            this.append(...children);
+            this.hasChildren = children.length > 0;
+            this.endLoading();
+        }
+        /**
+         * Ajoute un enfant, déplie l'item et met fin au chargement.
+         * @param child Item enfant à ajouter
+         */
+        addChild(child) {
+            this.append(child);
+            this.hasChildren = true;
+            this.expand();
+            this.endLoading();
+        }
+        /**
+         * Met fin au chargement (succès ou échec). Après un échec sans enfant,
+         * l'item se replie : un nouveau dépliage relancera le chargement.
+         */
+        endLoading() {
+            this.removeAttribute(ATTR_LOADING);
+            if (this.hasChildren && this.childItems.length === 0)
+                this.collapse();
+        }
+        //#endregion Public methods
+        //#region Private methods
+        /**
+         * Aligne l'affichage et l'ARIA sur les attributs.
+         * `aria-expanded` n'existe que sur un item qui a des enfants (jamais sur une feuille).
+         */
+        #_sync() {
+            const { icon, label, spinner } = this.#_ui;
+            const iconName = this.getAttribute(ATTR_ICON);
+            const hasChildren = this.hasChildren;
+            const collapsed = this.collapsed;
+            label.textContent = this.label;
+            icon.hidden = !iconName;
+            if (iconName)
+                icon.icon = iconName;
+            spinner.hidden = !this.loading;
+            this.#_syncAria(hasChildren, collapsed);
+            this.#_syncToggleIcon(hasChildren, collapsed);
+            this.#_syncLevel();
+        }
+        #_syncAria(hasChildren, collapsed) {
+            this.setAttribute(ARIA_SELECTED, String(this.selected));
+            if (hasChildren) {
+                // Un item déplié par défaut (sans is-collapsed) est considéré replié : on l'écrit.
+                if (!this.hasAttribute(ATTR_COLLAPSED$1))
+                    this.setAttribute(ATTR_COLLAPSED$1, 'true');
+                this.setAttribute(ARIA_EXPANDED, String(!collapsed));
+            }
+            else {
+                this.removeAttribute(ARIA_EXPANDED);
+            }
+            if (this.loading)
+                this.setAttribute(ARIA_BUSY, 'true');
+            else
+                this.removeAttribute(ARIA_BUSY);
+        }
+        #_syncToggleIcon(hasChildren, collapsed) {
+            const toggle = this.#_ui.toggle;
+            const icon = toggle.querySelector(HTMLBnumIcon.TAG);
+            toggle.classList.toggle('toggle--hidden', !hasChildren);
+            if (icon)
+                icon.icon = collapsed ? ICON_COLLAPSED : ICON_EXPANDED;
+        }
+        /**
+         * Profondeur d'imbrication : `aria-level` (à partir de 1) et décalage visuel.
+         */
+        #_syncLevel() {
+            let level = 1;
+            let parent = this.parentElement?.closest(TREE_ITEM_SELECTOR);
+            while (parent) {
+                ++level;
+                parent = parent.parentElement?.closest(TREE_ITEM_SELECTOR);
+            }
+            this.setAttribute(ARIA_LEVEL, String(level));
+            this.style.setProperty(CSS_VAR_LEVEL, String(level - 1));
+        }
+        /**
+         * Déplié alors que les enfants ne sont pas là : lance le chargement paresseux.
+         */
+        #_loadChildrenIfExpanded() {
+            const needsChildren = this.hasAttribute(ATTR_HAS_CHILDREN) &&
+                this.childItems.length === 0 &&
+                !this.collapsed &&
+                !this.loading;
+            if (!needsChildren)
+                return;
+            this.setAttribute(ATTR_LOADING, 'true');
+            this.trigger(EVENT_EXPAND, {
+                id: this.itemId,
+                path: this.path,
+                caller: this,
+            }, EVENT_OPTIONS);
+        }
+        //#endregion Private methods
+        //#region Static methods
+        static get EVENT_EXPAND() {
+            return EVENT_EXPAND;
+        }
+        static get EVENT_TOGGLE() {
+            return EVENT_TOGGLE;
+        }
+        static _p_observedAttributes() {
+            return [
+                ATTR_LABEL$1,
+                ATTR_ICON,
+                ATTR_HAS_CHILDREN,
+                ATTR_COLLAPSED$1,
+                ATTR_SELECTED$1,
+                ATTR_LOADING,
+            ];
+        }
+        /**
+         * Crée un item via JavaScript.
+         * @param label Libellé de l'item
+         * @param options Identifiant, icône, présence d'enfants à charger
+         */
+        static Create(label, { id, icon, hasChildren = false, } = {}) {
+            const item = document.createElement(this.TAG);
+            item.label = label;
+            if (id !== undefined)
+                item.itemId = id;
+            if (icon)
+                item.setAttribute(ATTR_ICON, icon);
+            item.hasChildren = hasChildren;
+            return item;
+        }
+    });
+    return _classThis;
+})();
+
 /**
  * Définit le rôle du bouton sur l'élément donné.
  * @param element Élément Bnum à modifier.
@@ -16091,8 +18320,8 @@ function removeButtonRole(element) {
     return element;
 }
 
-var css_248z$4 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{background-color:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));border-bottom:var(--bnum-card-border-bottom,var(--bnum-border-on-surface-bottom,solid 4px #000091));border-left:var(--bnum-card-border-left,var(--bnum-border-on-surface-left,none));border-right:var(--bnum-card-border-right,var(--bnum-border-on-surface-right,none));border-top:var(--bnum-card-border-top,var(--bnum-border-on-surface-top,none));display:var(--bnum-card-display,block);height:var(--bnum-card-height,auto);overflow-y:auto;padding:var(--bnum-card-padding,var(--bnum-space-m,15px));position:relative;width:var(--bnum-card-width,auto)}:host .card-loading{display:none}:host(:state(clickable)){cursor:var(--bnum-card-clickable-cursor,pointer)}:host(:hover:state(clickable)){background-color:var(--bnum-card-background-color-hover,var(--bnum-color-surface-hover,#dfdfdf))}:host(:active:state(clickable)){background-color:var(--bnum-card-background-color-active,var(--bnum-color-surface-active,#cfcfcf))}:host(:state(loading)){--bnum-card-background-color-hover:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));--bnum-card-background-color-active:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));opacity:.8;pointer-events:none}:host(:state(loading)) .card-loading{align-items:center;display:flex;inset:0;justify-content:center;position:absolute;z-index:10}:host(:state(loading)) .card-loading .loader{animation:var(--bnum-card-loader-animation-rotate360,var(--bnum-animation-rotate360,rotate360 1s linear infinite))}:host(:state(loading)) .card-body slot{visibility:hidden}";
-var style$4 = css_248z$4;
+var css_248z$6 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{background-color:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));border-bottom:var(--bnum-card-border-bottom,var(--bnum-border-on-surface-bottom,solid 4px #000091));border-left:var(--bnum-card-border-left,var(--bnum-border-on-surface-left,none));border-right:var(--bnum-card-border-right,var(--bnum-border-on-surface-right,none));border-top:var(--bnum-card-border-top,var(--bnum-border-on-surface-top,none));display:var(--bnum-card-display,block);height:var(--bnum-card-height,auto);overflow-y:auto;padding:var(--bnum-card-padding,var(--bnum-space-m,15px));position:relative;width:var(--bnum-card-width,auto)}:host .card-loading{display:none}:host(:state(clickable)){cursor:var(--bnum-card-clickable-cursor,pointer)}:host(:hover:state(clickable)){background-color:var(--bnum-card-background-color-hover,var(--bnum-color-surface-hover,#dfdfdf))}:host(:active:state(clickable)){background-color:var(--bnum-card-background-color-active,var(--bnum-color-surface-active,#cfcfcf))}:host(:state(loading)){--bnum-card-background-color-hover:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));--bnum-card-background-color-active:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));opacity:.8;pointer-events:none}:host(:state(loading)) .card-loading{align-items:center;display:flex;inset:0;justify-content:center;position:absolute;z-index:10}:host(:state(loading)) .card-loading .loader{animation:var(--bnum-card-loader-animation-rotate360,var(--bnum-animation-rotate360,rotate360 1s linear infinite))}:host(:state(loading)) .card-body slot{visibility:hidden}";
+var style$6 = css_248z$6;
 
 //type: class
 /**
@@ -16141,7 +18370,7 @@ const ICON_SPINNER = 'progress_activity';
 const SYMBOL_RESET = Symbol('reset');
 // #endregion Global constants
 //#region Template
-const TEMPLATE$3 = (h(HTMLBnumFragment, { children: [h("div", { class: CSS_CLASS_TITLE, children: h("slot", { name: SLOT_TITLE }) }), h("div", { class: CSS_CLASS_BODY, children: h("slot", { id: "mainslot" }) })] }));
+const TEMPLATE$5 = (h(HTMLBnumFragment, { children: [h("div", { class: CSS_CLASS_TITLE, children: h("slot", { name: SLOT_TITLE }) }), h("div", { class: CSS_CLASS_BODY, children: h("slot", { id: "mainslot" }) })] }));
 //#endregion Template
 /**
  * Élément HTML représentant une carte personnalisée Bnum.
@@ -16213,8 +18442,8 @@ const TEMPLATE$3 = (h(HTMLBnumFragment, { children: [h("div", { class: CSS_CLASS
 let HTMLBnumCardElement = (() => {
     let _classDecorators = [Define({
             tag: TAG_CARD,
-            styles: style$4,
-            template: TEMPLATE$3,
+            styles: style$6,
+            template: TEMPLATE$5,
         }), Observe(STATE_CLICKABLE, STATE_LOADING)];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -16636,8 +18865,8 @@ let HTMLBnumCardElement = (() => {
     return _classThis;
 })();
 
-var css_248z$3 = ":host{display:var(--bnum-card-agenda-display,block)}[hidden]{display:none}";
-var style$3 = css_248z$3;
+var css_248z$5 = ":host{display:var(--bnum-card-agenda-display,block)}[hidden]{display:none}";
+var style$5 = css_248z$5;
 
 /**
  * ID du titre de la carte.
@@ -16676,7 +18905,7 @@ const TEXT_NO_EVENTS = BnumConfig.Get('local_keys').no_events;
 const EVENT_URL_TITLE_CLICK$1 = 'bnum-card-agenda:title:url.click';
 //#endregion Global constants
 //#region Template
-const TEMPLATE$2 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { id: ID_CARD_TITLE$1, slot: "title", "data-icon": "today", children: TEXT_LAST_EVENTS }), h(HTMLBnumCardList, { children: [h("slot", {}), h(HTMLBnumCardItem, { id: ID_CARD_ITEM_NO_ELEMENTS$1, disabled: true, hidden: true, children: TEXT_NO_EVENTS })] })] }));
+const TEMPLATE$4 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { id: ID_CARD_TITLE$1, slot: "title", "data-icon": "today", children: TEXT_LAST_EVENTS }), h(HTMLBnumCardList, { children: [h("slot", {}), h(HTMLBnumCardItem, { id: ID_CARD_ITEM_NO_ELEMENTS$1, disabled: true, hidden: true, children: TEXT_NO_EVENTS })] })] }));
 //#endregion Template
 /**
  * Organisme qui permet d'afficher simplement une liste d'évènements dans une carte.
@@ -16724,7 +18953,7 @@ const TEMPLATE$2 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { i
  * @cssvar {block} --bnum-card-agenda - Définit le display du composant. Par défaut à "block".
  */
 let HTMLBnumCardAgenda = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_AGENDA, styles: style$3, template: TEMPLATE$2 }), Observe(ATTRIBUTE_LOADING$1)];
+    let _classDecorators = [Define({ tag: TAG_CARD_AGENDA, styles: style$5, template: TEMPLATE$4 }), Observe(ATTRIBUTE_LOADING$1)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -17017,8 +19246,8 @@ let HTMLBnumCardAgenda = (() => {
     return _classThis;
 })();
 
-var css_248z$2 = ":host{--main-content-max-width:80%;display:var(--bnum-card-email-display,block)}[hidden]{display:none}";
-var style$2 = css_248z$2;
+var css_248z$4 = ":host{--main-content-max-width:80%;display:var(--bnum-card-email-display,block)}[hidden]{display:none}";
+var style$4 = css_248z$4;
 
 /**
  * ID du titre de la carte.
@@ -17057,7 +19286,7 @@ const TEXT_NO_MAILS = BnumConfig.Get('local_keys').no_mails;
 const EVENT_URL_TITLE_CLICK = 'bnum-card-email:title:url.click';
 //#endregion Global constants
 //#region Template
-const TEMPLATE$1 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { id: ID_CARD_TITLE, slot: "title", "data-icon": "mail", children: TEXT_LAST_MAILS }), h(HTMLBnumCardList, { children: [h("slot", {}), h(HTMLBnumCardItem, { id: ID_CARD_ITEM_NO_ELEMENTS, disabled: true, hidden: true, children: TEXT_NO_MAILS })] })] }));
+const TEMPLATE$3 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { id: ID_CARD_TITLE, slot: "title", "data-icon": "mail", children: TEXT_LAST_MAILS }), h(HTMLBnumCardList, { children: [h("slot", {}), h(HTMLBnumCardItem, { id: ID_CARD_ITEM_NO_ELEMENTS, disabled: true, hidden: true, children: TEXT_NO_MAILS })] })] }));
 //#endregion Template
 /**
  * Organisme qui permet d'afficher simplement une liste de mails dans une carte.
@@ -17094,7 +19323,7 @@ const TEMPLATE$1 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { i
  * @cssvar {block} --bnum-card-email-display - Définit le display du composant. Par défaut à "block".
  */
 let HTMLBnumCardEmail = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_EMAIL, styles: style$2, template: TEMPLATE$1 }), Observe(ATTRIBUTE_LOADING)];
+    let _classDecorators = [Define({ tag: TAG_CARD_EMAIL, styles: style$4, template: TEMPLATE$3 }), Observe(ATTRIBUTE_LOADING)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -17321,8 +19550,8 @@ let HTMLBnumCardEmail = (() => {
     return _classThis;
 })();
 
-var css_248z$1 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-weight:300;background-color:var(--bnum-header-background-color,var(--bnum-color-surface,#f6f6f6));border-bottom:var(--bnum-header-border-bottom,var(--bnum-border-in-surface,solid 1px #ddd));box-sizing:border-box;display:var(--bnum-header-display,block);height:var(--bnum-header-height,60px)}:host .header-modifier{height:100%}:host .bnum-header-container{box-sizing:border-box;display:flex;height:100%;padding:0 1rem;width:100%}:host .header-left,:host .header-right{align-items:center;display:flex;flex:1}:host .header-left{gap:var(--bnum-header-left-gap,var(--bnum-space-s,10px));justify-content:flex-start}:host .header-left ::slotted(div),:host .header-left ::slotted(h1),:host .header-left ::slotted(h2),:host .header-left ::slotted(p),:host .header-left ::slotted(span),:host .header-left h1{--_internal-font-size:var(--bnum-font-size-xl,1.25rem);--bnum-font-size-h1:var(--bnum-header-title-font-size,var(--_internal-font-size));align-items:center;display:flex;font-weight:var(--bnum-header-title-font-weight,bold);line-height:1.2;margin:var(--bnum-header-title-margin,0)!important}:host .header-right{gap:var(--bnum-header-right-gap,var(--bnum-space-l,20px));justify-content:flex-end}:host ::slotted(bnum-img),:host ::slotted(img),:host bnum-img,:host img{display:block;height:var(--bnum-header-logo-height,45px);-o-object-fit:contain;object-fit:contain;width:auto}:host(:state(with-background)){--bnum-title-text-color:var(--bnum-header-with-background-color,#fff);background-color:unset!important;background-image:var(--bnum-header-background-image);background-position:50%!important;background-size:cover!important;color:var(--bnum-header-with-background-color,#fff)}:host(:state(with-background)) .header-modifier{background:linear-gradient(90deg,#161616,transparent) 0 /50% 100% no-repeat,linear-gradient(270deg,#161616,transparent) 100% /50% 100% no-repeat}:host(:state(with-background)) ::slotted(.main-action-button),:host(:state(with-background)) ::slotted(bnum-secondary-button){background-color:#1616164d;border-color:var(--bnum-header-main-action-border-color,#fff);color:var(--bnum-header-main-action-color,#fff)}:host(:state(with-background)) ::slotted(.main-action-button):hover,:host(:state(with-background)) ::slotted(bnum-secondary-button):hover{background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button):active,:host(:state(with-background)) ::slotted(bnum-secondary-button):active{background-color:#474747ee}:host(:state(with-background)) ::slotted(.main-action-button:hover),:host(:state(with-background)) ::slotted(bnum-secondary-button:hover){background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button:active),:host(:state(with-background)) ::slotted(bnum-secondary-button:active){background-color:#474747ee}::slotted(bnum-icon-button),bnum-icon-button{--bnum-icon-line-height:1.5}";
-var style$1 = css_248z$1;
+var css_248z$3 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-weight:300;background-color:var(--bnum-header-background-color,var(--bnum-color-surface,#f6f6f6));border-bottom:var(--bnum-header-border-bottom,var(--bnum-border-in-surface,solid 1px #ddd));box-sizing:border-box;display:var(--bnum-header-display,block);height:var(--bnum-header-height,60px)}:host .header-modifier{height:100%}:host .bnum-header-container{box-sizing:border-box;display:flex;height:100%;padding:0 1rem;width:100%}:host .header-left,:host .header-right{align-items:center;display:flex;flex:1}:host .header-left{gap:var(--bnum-header-left-gap,var(--bnum-space-s,10px));justify-content:flex-start}:host .header-left ::slotted(div),:host .header-left ::slotted(h1),:host .header-left ::slotted(h2),:host .header-left ::slotted(p),:host .header-left ::slotted(span),:host .header-left h1{--_internal-font-size:var(--bnum-font-size-xl,1.25rem);--bnum-font-size-h1:var(--bnum-header-title-font-size,var(--_internal-font-size));align-items:center;display:flex;font-weight:var(--bnum-header-title-font-weight,bold);line-height:1.2;margin:var(--bnum-header-title-margin,0)!important}:host .header-right{gap:var(--bnum-header-right-gap,var(--bnum-space-l,20px));justify-content:flex-end}:host ::slotted(bnum-img),:host ::slotted(img),:host bnum-img,:host img{display:block;height:var(--bnum-header-logo-height,45px);-o-object-fit:contain;object-fit:contain;width:auto}:host(:state(with-background)){--bnum-title-text-color:var(--bnum-header-with-background-color,#fff);background-color:unset!important;background-image:var(--bnum-header-background-image);background-position:50%!important;background-size:cover!important;color:var(--bnum-header-with-background-color,#fff)}:host(:state(with-background)) .header-modifier{background:linear-gradient(90deg,#161616,transparent) 0 /50% 100% no-repeat,linear-gradient(270deg,#161616,transparent) 100% /50% 100% no-repeat}:host(:state(with-background)) ::slotted(.main-action-button),:host(:state(with-background)) ::slotted(bnum-secondary-button){background-color:#1616164d;border-color:var(--bnum-header-main-action-border-color,#fff);color:var(--bnum-header-main-action-color,#fff)}:host(:state(with-background)) ::slotted(.main-action-button):hover,:host(:state(with-background)) ::slotted(bnum-secondary-button):hover{background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button):active,:host(:state(with-background)) ::slotted(bnum-secondary-button):active{background-color:#474747ee}:host(:state(with-background)) ::slotted(.main-action-button:hover),:host(:state(with-background)) ::slotted(bnum-secondary-button:hover){background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button:active),:host(:state(with-background)) ::slotted(bnum-secondary-button:active){background-color:#474747ee}::slotted(bnum-icon-button),bnum-icon-button{--bnum-icon-line-height:1.5}";
+var style$3 = css_248z$3;
 
 const DATA_BACKGROUND = 'background';
 const CLASS_HEADER_CONTAINER = 'bnum-header-container';
@@ -17354,7 +19583,7 @@ function onBackgroundChangedInitializer(event, instance) {
 
 //#endregion Types
 //#region Template
-const TEMPLATE = (h("div", { class: CLASS_HEADER_MODIFIER, part: CLASS_HEADER_MODIFIER, children: h("div", { part: PART_HEADER_CONTAINER, class: CLASS_HEADER_CONTAINER, children: [h("div", { part: PART_HEADER_LEFT, class: CLASS_HEADER_LEFT, children: [h(HTMLBnumHide, { breakdown: "touch", mode: "up", children: h(HTMLBnumButtonIcon, { id: "menu", children: "menu" }) }), h("slot", { name: SLOT_NAME_LOGO }), h(HTMLBnumHide, { breakdown: "touch", children: [h("slot", { name: SLOT_NAME_TITLE }), h("h1", { part: PART_HEADER_TITLE, id: ID_TITLE_TEXT, class: CLASS_HEADER_TITLE, hidden: true }), h("div", { part: PART_HEADER_CUSTOM, id: ID_TITLE_CUSTOM, class: CLASS_HEADER_CUSTOM, hidden: true })] })] }), h("div", { part: PART_HEADER_RIGHT, class: CLASS_HEADER_RIGHT, children: [h("slot", { name: SLOT_NAME_ACTIONS }), h("slot", { name: SLOT_NAME_AVATAR })] })] }) }));
+const TEMPLATE$2 = (h("div", { class: CLASS_HEADER_MODIFIER, part: CLASS_HEADER_MODIFIER, children: h("div", { part: PART_HEADER_CONTAINER, class: CLASS_HEADER_CONTAINER, children: [h("div", { part: PART_HEADER_LEFT, class: CLASS_HEADER_LEFT, children: [h(HTMLBnumHide, { breakdown: "touch", mode: "up", children: h(HTMLBnumButtonIcon, { id: "menu", children: "menu" }) }), h("slot", { name: SLOT_NAME_LOGO }), h(HTMLBnumHide, { breakdown: "touch", children: [h("slot", { name: SLOT_NAME_TITLE }), h("h1", { part: PART_HEADER_TITLE, id: ID_TITLE_TEXT, class: CLASS_HEADER_TITLE, hidden: true }), h("div", { part: PART_HEADER_CUSTOM, id: ID_TITLE_CUSTOM, class: CLASS_HEADER_CUSTOM, hidden: true })] })] }), h("div", { part: PART_HEADER_RIGHT, class: CLASS_HEADER_RIGHT, children: [h("slot", { name: SLOT_NAME_ACTIONS }), h("slot", { name: SLOT_NAME_AVATAR })] })] }) }));
 //#endregion Template
 /**
  * Composant Header du Bnum
@@ -17415,7 +19644,7 @@ const TEMPLATE = (h("div", { class: CLASS_HEADER_MODIFIER, part: CLASS_HEADER_MO
  * @cssvar {1.25rem} --bnum-header-title-font-size - Taille de la police du titre
  */
 let HTMLBnumHeader = (() => {
-    let _classDecorators = [Define({ tag: TAG_HEADER, styles: style$1, template: TEMPLATE })];
+    let _classDecorators = [Define({ tag: TAG_HEADER, styles: style$3, template: TEMPLATE$2 })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -17649,7 +19878,522 @@ let HTMLBnumHeader = (() => {
     return _classThis;
 })();
 
-var css_248z = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}bnum-tree{display:block}bnum-tree:focus{position:relative}";
+var css_248z$2 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_width:var(--bnum-modal-width-md,560px)}:host([data-size=lg]){--_width:var(--bnum-modal-width-lg,880px)}.dialog{background:var(--bnum-color-background,#fff);border:0;box-sizing:border-box;color:var(--bnum-text-primary,#161616);max-height:calc(100vh - 2rem);overflow:hidden;padding:0;width:min(var(--_width),calc(100vw - 2rem))}.dialog[open]{display:flex;flex-direction:column}.dialog::backdrop{background:var(--bnum-modal-overlay,hsla(0,0%,9%,.64))}.header{display:flex;flex:none;justify-content:flex-end;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem) 0}.title{color:var(--bnum-text-title-primary,#161616);flex:none;font-size:var(--bnum-modal-title-font-size,1.375rem);font-weight:700;line-height:1.75rem;margin:0;padding:0 var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem)}.title:focus{outline:none}.body{flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem)}.footer{flex:none;padding:var(--bnum-space-m,1rem) var(--bnum-space-xl,2rem) var(--bnum-space-xl,2rem)}.footer[hidden]{display:none}";
+var style$2 = css_248z$2;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_SIZE = 'data-size';
+const ATTR_CLOSE_LABEL = 'data-close-label';
+const DEFAULT_SIZE = 'md';
+const DEFAULT_CLOSE_LABEL = 'Fermer';
+const SIZES = ['md', 'lg'];
+const EVENT_CLOSE = 'close';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE$1 = (h("dialog", { id: "dialog", class: "dialog", part: "dialog", "aria-labelledby": "title", children: [h("div", { class: "header", part: "header", children: h(HTMLBnumButton, { id: "close", class: "close", "data-variation": "tertiary-no-outline", "data-size": "sm", "data-icon": "close" }) }), h("h2", { id: "title", class: "title", part: "title", tabindex: "-1", children: h("slot", { name: "title" }) }), h("div", { class: "body", part: "body", children: h("slot", { name: "body" }) }), h("div", { id: "footer", class: "footer", part: "footer", hidden: true, children: h("slot", { id: "footer-slot", name: "footer" }) })] }));
+//#endregion Template
+/**
+ * Fenêtre modale (style DSFR) construite sur l'élément natif `<dialog>`.
+ *
+ * Le navigateur apporte le piège de focus, l'inertie du reste de la page et la
+ * fermeture par Échap. Le composant y ajoute :
+ * - le focus placé sur le titre à l'ouverture ;
+ * - le retour du focus sur l'élément déclencheur à la fermeture ;
+ * - un bouton « Fermer » en haut à droite ;
+ * - les slots `title`, `body` et `footer`.
+ *
+ * @structure Modale standard
+ * <bnum-modal id="demo-modal">
+ *   <span slot="title">Enregistrer dans le stockage</span>
+ *   <p slot="body">Les pièces jointes seront enregistrées dans le dossier sélectionné.</p>
+ *   <bnum-button-group slot="footer" data-align="right">
+ *     <bnum-button data-variation="secondary">Annuler</bnum-button>
+ *     <bnum-button>Enregistrer</bnum-button>
+ *   </bnum-button-group>
+ * </bnum-modal>
+ *
+ * @structure Modale large
+ * <bnum-modal data-size="lg">
+ *   <span slot="title">Joindre des fichiers depuis le stockage</span>
+ *   <div slot="body">Contenu</div>
+ * </bnum-modal>
+ *
+ * @slot title - Titre de la modale (nom accessible du dialogue).
+ * @slot body - Contenu de la modale (défile si trop long).
+ * @slot footer - Pied de la modale (typiquement un `bnum-button-group`).
+ *
+ * @attr {'md' | 'lg'} (optional) (default:'md') data-size - Largeur : `md` (560px) ou `lg` (880px).
+ * @attr {string} (optional) (default:'Fermer') data-close-label - Libellé du bouton de fermeture.
+ *
+ * @event {CustomEvent<BnumModalCloseDetail>} close - Déclenché à la fermeture (bouton, Échap ou `close()`).
+ *
+ * @cssvar {560px} --bnum-modal-width-md - Largeur de la taille `md`.
+ * @cssvar {880px} --bnum-modal-width-lg - Largeur de la taille `lg`.
+ * @cssvar {rgba(22, 22, 22, 0.64)} --bnum-modal-overlay - Couleur du voile derrière la modale.
+ * @cssvar {1.375rem} --bnum-modal-title-font-size - Taille du titre.
+ */
+let HTMLBnumModal = (() => {
+    var _HTMLBnumModal_DeepActiveElement;
+    let _classDecorators = [Define({ tag: TAG_MODAL, template: TEMPLATE$1, styles: style$2 })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    let _private__ui_decorators;
+    let _private__ui_initializers = [];
+    let _private__ui_extraInitializers = [];
+    let _private__ui_descriptor;
+    var HTMLBnumModal = class extends _classSuper {
+        static { _classThis = this; }
+        static { __setFunctionName(this, "HTMLBnumModal"); }
+        static { _HTMLBnumModal_DeepActiveElement = function _HTMLBnumModal_DeepActiveElement() {
+            let active = document.activeElement;
+            while (active?.shadowRoot?.activeElement)
+                active = active.shadowRoot.activeElement;
+            return active instanceof HTMLElement ? active : null;
+        }; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _private__ui_decorators = [UI({
+                    dialog: '#dialog',
+                    title: '#title',
+                    close: '#close',
+                    footer: '#footer',
+                    footerSlot: '#footer-slot',
+                })];
+            __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            HTMLBnumModal = _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        #_ui_accessor_storage = __runInitializers(this, _private__ui_initializers, void 0);
+        //#region Private fields
+        get #_ui() { return _private__ui_descriptor.get.call(this); }
+        set #_ui(value) { return _private__ui_descriptor.set.call(this, value); }
+        /** Élément qui avait le focus à l'ouverture, pour le lui rendre à la fermeture. */
+        #_returnFocusTo = (__runInitializers(this, _private__ui_extraInitializers), null);
+        //#endregion Private fields
+        //#region Getters/Setters
+        /**
+         * Taille de la modale (`md` si l'attribut est absent ou invalide).
+         */
+        get size() {
+            const size = this.getAttribute(ATTR_SIZE);
+            return SIZES.includes(size) ? size : DEFAULT_SIZE;
+        }
+        set size(value) {
+            this.setAttribute(ATTR_SIZE, value);
+        }
+        /**
+         * Indique si la modale est actuellement ouverte.
+         */
+        get isOpen() {
+            return this.alreadyLoaded && this.#_ui.dialog.open;
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        _p_buildDOM() {
+            this.#_ui.close.addEventListener('click', () => this.close());
+            this.#_ui.dialog.addEventListener('close', () => this.#_onDialogClosed());
+            this.#_ui.footerSlot.addEventListener('slotchange', () => this.#_syncFooter());
+            this.#_syncCloseLabel();
+        }
+        _p_update() {
+            if (this.alreadyLoaded)
+                this.#_syncCloseLabel();
+        }
+        _p_detach() {
+            super._p_detach();
+            if (this.isOpen)
+                this.#_ui.dialog.close();
+        }
+        //#endregion Lifecycle
+        //#region Public methods
+        /**
+         * Ouvre la modale et place le focus sur son titre.
+         * Sans effet si elle est déjà ouverte. La modale doit déjà être dans le document.
+         */
+        open() {
+            if (!this.alreadyLoaded) {
+                Log.warn(TAG_MODAL, 'open() appelé avant que la modale soit ajoutée au document : elle reste fermée.');
+                return;
+            }
+            if (this.isOpen)
+                return;
+            this.#_returnFocusTo = __classPrivateFieldGet(HTMLBnumModal, _classThis, "m", _HTMLBnumModal_DeepActiveElement).call(HTMLBnumModal);
+            this.#_ui.dialog.showModal();
+            this.#_ui.title.focus();
+        }
+        /**
+         * Ferme la modale et rend le focus à l'élément déclencheur.
+         * Sans effet si elle est déjà fermée.
+         */
+        close() {
+            if (this.isOpen)
+                this.#_ui.dialog.close();
+        }
+        //#endregion Public methods
+        //#region Private methods
+        /**
+         * Masque le pied quand aucun contenu n'est fourni, pour éviter une bande vide.
+         */
+        #_syncFooter() {
+            this.#_ui.footer.hidden = this.#_ui.footerSlot.assignedNodes().length === 0;
+        }
+        #_syncCloseLabel() {
+            const label = this.getAttribute(ATTR_CLOSE_LABEL) ?? DEFAULT_CLOSE_LABEL;
+            this.#_ui.close.textContent = label;
+        }
+        /**
+         * Appelé pour toute fermeture du `<dialog>` (bouton, Échap, `close()`).
+         * L'événement natif ne traverse pas le shadow DOM : on le relaie sur l'hôte.
+         */
+        #_onDialogClosed() {
+            const target = this.#_returnFocusTo;
+            this.#_returnFocusTo = null;
+            if (target?.isConnected)
+                target.focus();
+            const detail = { caller: this };
+            this.dispatchEvent(new CustomEvent(EVENT_CLOSE, { detail }));
+        }
+        //#endregion Private methods
+        //#region Static methods
+        static _p_observedAttributes() {
+            return [ATTR_SIZE, ATTR_CLOSE_LABEL];
+        }
+        /**
+         * Crée une modale via JavaScript.
+         * @param title Titre de la modale
+         * @param body Contenu de la modale
+         * @param options Taille, pied de modale et libellé du bouton de fermeture
+         */
+        static Create(title, body, { size = DEFAULT_SIZE, footer, closeLabel, } = {}) {
+            const modal = document.createElement(this.TAG);
+            const titleNode = document.createElement('span');
+            titleNode.slot = 'title';
+            titleNode.textContent = title;
+            const bodyNode = document.createElement('div');
+            bodyNode.slot = 'body';
+            bodyNode.append(body);
+            modal.size = size;
+            if (closeLabel)
+                modal.setAttribute(ATTR_CLOSE_LABEL, closeLabel);
+            modal.append(titleNode, bodyNode);
+            if (footer) {
+                footer.slot = 'footer';
+                modal.append(footer);
+            }
+            return modal;
+        }
+    };
+    return HTMLBnumModal = _classThis;
+})();
+
+var css_248z$1 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.list{border:1px solid var(--bnum-select-list-border-color,var(--bnum-color-border,#ddd))}.header{align-items:center;background-color:var(--bnum-color-surface,#f6f6f6);border-bottom:1px solid var(--bnum-color-border,#ddd);display:flex;flex-wrap:wrap;font-weight:700;gap:var(--bnum-space-s,.5rem);justify-content:space-between;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}.header[hidden],.select-all[hidden]{display:none}::slotted(bnum-select-list-item:last-child){border-bottom:0}.empty{color:var(--bnum-text-hint,#666);padding:var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem);text-align:center}.empty[hidden]{display:none}";
+var style$1 = css_248z$1;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_MULTIPLE = 'multiple';
+const ATTR_SELECT_ALL = 'data-select-all';
+const ATTR_SELECT_ALL_LABEL = 'data-select-all-label';
+const ATTR_LABEL = 'data-label';
+const DEFAULT_SELECT_ALL_LABEL = 'Tout sélectionner';
+const EVENT_SELECTION_CHANGE = 'selection-change';
+const ROLE_GROUP = 'group';
+//#endregion Global Constants
+//#region Template
+const TEMPLATE = (h("div", { class: "list", part: "list", children: [h("div", { id: "header", class: "header", part: "header", hidden: true, children: [h("div", { class: "header__path", children: h("slot", { id: "header-slot", name: "header" }) }), h(HTMLBnumCheckbox, { id: "select-all", class: "select-all", hidden: true })] }), h("div", { class: "items", part: "items", children: h("slot", { id: "items-slot" }) }), h("div", { id: "empty", class: "empty", part: "empty", hidden: true, children: h("slot", { name: "empty", children: "Aucun \u00E9l\u00E9ment." }) })] }));
+//#endregion Template
+/**
+ * Liste d'éléments cochables (style DSFR) : fichiers d'un dossier, par exemple.
+ *
+ * - `multiple` autorise plusieurs sélections ; sinon cocher un item décoche les autres.
+ * - `data-select-all` ajoute une case « Tout sélectionner » à trois états
+ *   (aucun / tous / partiel) qui ignore les items désactivés.
+ * - Le slot `empty` s'affiche quand la liste ne contient aucun item.
+ * - `selection-change` n'est émis que si la sélection change réellement, une seule
+ *   fois par lot de modifications (par exemple « Tout sélectionner »).
+ *
+ * Le compteur « N fichier(s) sélectionné(s) » n'en fait pas partie : c'est un simple
+ * texte à placer dans une zone `aria-live`, alimenté par `selection-change`.
+ *
+ * @structure Liste multiple avec « Tout sélectionner »
+ * <bnum-select-list multiple data-select-all data-label="Fichiers du dossier">
+ *   <span slot="header">Mes fichiers / Documents</span>
+ *   <bnum-select-list-item data-label="rapport.pdf" data-icon="picture_as_pdf" data-badge="PDF" value="1"></bnum-select-list-item>
+ *   <bnum-select-list-item data-label="photo.png" data-icon="image" data-badge="PNG" value="2"></bnum-select-list-item>
+ * </bnum-select-list>
+ *
+ * @structure État vide
+ * <bnum-select-list multiple data-select-all>
+ *   <span slot="empty">Ce dossier ne contient aucun fichier.</span>
+ * </bnum-select-list>
+ *
+ * @slot (default) - Les `bnum-select-list-item`.
+ * @slot header - En-tête de la liste (par exemple le chemin du dossier).
+ * @slot empty - Message affiché quand la liste est vide.
+ *
+ * @attr {boolean} (optional) multiple - Autorise plusieurs sélections.
+ * @attr {boolean} (optional) data-select-all - Affiche la case « Tout sélectionner » (avec `multiple`).
+ * @attr {string} (optional) (default:'Tout sélectionner') data-select-all-label - Libellé de la case « Tout sélectionner ».
+ * @attr {string} (optional) data-label - Nom accessible du groupe (`aria-label`).
+ *
+ * @event {CustomEvent<BnumSelectListChangeDetail>} selection-change - Déclenché quand la sélection change.
+ *
+ * @cssvar {var(--bnum-color-border)} --bnum-select-list-border-color - Bordure de la liste.
+ */
+let HTMLBnumSelectList = (() => {
+    let _classDecorators = [Define({ tag: TAG_SELECT_LIST, template: TEMPLATE, styles: style$1 })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    let _instanceExtraInitializers = [];
+    let _private__ui_decorators;
+    let _private__ui_initializers = [];
+    let _private__ui_extraInitializers = [];
+    let _private__ui_descriptor;
+    let _private__fireSelectionChange_decorators;
+    let _private__fireSelectionChange_descriptor;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            _private__ui_decorators = [UI({
+                    header: '#header',
+                    headerSlot: '#header-slot',
+                    selectAll: '#select-all',
+                    itemsSlot: '#items-slot',
+                    empty: '#empty',
+                })];
+            _private__fireSelectionChange_decorators = [Fire(EVENT_SELECTION_CHANGE)];
+            __esDecorate(this, _private__ui_descriptor = { get: __setFunctionName(function () { return this.#_ui_accessor_storage; }, "#_ui", "get"), set: __setFunctionName(function (value) { this.#_ui_accessor_storage = value; }, "#_ui", "set") }, _private__ui_decorators, { kind: "accessor", name: "#_ui", static: false, private: true, access: { has: obj => #_ui in obj, get: obj => obj.#_ui, set: (obj, value) => { obj.#_ui = value; } }, metadata: _metadata }, _private__ui_initializers, _private__ui_extraInitializers);
+            __esDecorate(this, _private__fireSelectionChange_descriptor = { value: __setFunctionName(function () {
+                    return {
+                        values: this.selectedValues,
+                        items: this.selectedItems,
+                        caller: this,
+                    };
+                }, "#_fireSelectionChange") }, _private__fireSelectionChange_decorators, { kind: "method", name: "#_fireSelectionChange", static: false, private: true, access: { has: obj => #_fireSelectionChange in obj, get: obj => obj.#_fireSelectionChange }, metadata: _metadata }, null, _instanceExtraInitializers);
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        #_ui_accessor_storage = (__runInitializers(this, _instanceExtraInitializers), __runInitializers(this, _private__ui_initializers, void 0));
+        //#region Private fields
+        get #_ui() { return _private__ui_descriptor.get.call(this); }
+        set #_ui(value) { return _private__ui_descriptor.set.call(this, value); }
+        /** Signature de la dernière sélection notifiée ; `null` avant la première synchronisation. */
+        #_lastSelectionKey = (__runInitializers(this, _private__ui_extraInitializers), null);
+        #_notifyScheduled = false;
+        //#endregion Private fields
+        //#region Getters/Setters
+        /**
+         * Indique si plusieurs items peuvent être cochés.
+         */
+        get multiple() {
+            return this.hasAttribute(ATTR_MULTIPLE) && this.getAttribute(ATTR_MULTIPLE) !== 'false';
+        }
+        set multiple(value) {
+            this.toggleAttribute(ATTR_MULTIPLE, value);
+        }
+        /**
+         * Tous les items de la liste.
+         */
+        get items() {
+            return Array.from(this.querySelectorAll(`:scope > ${TAG_SELECT_LIST_ITEM}`));
+        }
+        /**
+         * Items cochés.
+         */
+        get selectedItems() {
+            return this.items.filter(item => item.checked);
+        }
+        /**
+         * Valeurs des items cochés.
+         */
+        get selectedValues() {
+            return this.selectedItems.map(item => item.value);
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        _p_preload() {
+            super._p_preload();
+            if (!this.hasAttribute('role'))
+                this.setAttribute('role', ROLE_GROUP);
+        }
+        _p_buildDOM() {
+            this.addEventListener(HTMLBnumSelectListItem.EVENT_CHANGE, (event) => this.#_onItemChange(event));
+            this.#_ui.itemsSlot.addEventListener('slotchange', () => this.#_sync());
+            this.#_ui.headerSlot.addEventListener('slotchange', () => this.#_syncHeader());
+            this.#_ui.selectAll.addEventListener('change', (event) => {
+                event.stopPropagation();
+                this.#_toggleAll();
+            });
+            this.#_sync();
+            // La liste précède ses items dans le document : à ce stade ils peuvent ne pas
+            // être encore améliorés (checked / disabled illisibles). On resynchronise dès
+            // qu'ils le sont, en repartant de la sélection réelle sans la notifier.
+            void customElements.whenDefined(TAG_SELECT_LIST_ITEM).then(() => {
+                this.#_lastSelectionKey = null;
+                this.#_sync();
+            });
+        }
+        _p_update() {
+            if (this.alreadyLoaded)
+                this.#_sync();
+        }
+        //#endregion Lifecycle
+        //#region Public methods
+        /**
+         * Coche tous les items activés (sans effet hors mode `multiple`).
+         */
+        selectAll() {
+            if (!this.multiple)
+                return;
+            for (const item of this.#_enabledItems)
+                item.checked = true;
+        }
+        /**
+         * Décoche tous les items.
+         */
+        clearSelection() {
+            for (const item of this.items)
+                item.checked = false;
+        }
+        //#endregion Public methods
+        //#region Private methods
+        get #_enabledItems() {
+            return this.items.filter(item => !item.disabled);
+        }
+        /**
+         * Réagit au changement d'un item : en mode simple, décoche les autres.
+         */
+        #_onItemChange(event) {
+            const changed = event.detail.caller;
+            if (!this.multiple && changed.checked) {
+                for (const item of this.items)
+                    if (item !== changed)
+                        item.checked = false;
+            }
+            this.#_sync();
+            this.#_scheduleNotify();
+        }
+        /**
+         * « Tout sélectionner » : tout cocher, sauf si tout l'est déjà (alors tout décocher).
+         */
+        #_toggleAll() {
+            const enabled = this.#_enabledItems;
+            const allChecked = enabled.length > 0 && enabled.every(item => item.checked);
+            if (allChecked)
+                this.clearSelection();
+            else
+                this.selectAll();
+            this.#_sync();
+            this.#_scheduleNotify();
+        }
+        #_sync() {
+            this.#_syncAccessibleName().#_syncEmpty().#_syncSelectAll().#_syncHeader();
+            this.#_initSelectionKey();
+            this.#_scheduleNotify();
+        }
+        #_syncAccessibleName() {
+            const label = this.getAttribute(ATTR_LABEL);
+            if (label)
+                this.setAttribute('aria-label', label);
+            return this;
+        }
+        #_syncEmpty() {
+            this.#_ui.empty.hidden = this.items.length > 0;
+            return this;
+        }
+        /**
+         * État de la case « Tout sélectionner » : aucun, tous ou partiel.
+         */
+        #_syncSelectAll() {
+            const selectAll = this.#_ui.selectAll;
+            const enabled = this.#_enabledItems;
+            const checkedCount = enabled.filter(item => item.checked).length;
+            const visible = this.multiple && this.hasAttribute(ATTR_SELECT_ALL) && enabled.length > 0;
+            selectAll.hidden = !visible;
+            selectAll.setAttribute('label', this.getAttribute(ATTR_SELECT_ALL_LABEL) ?? DEFAULT_SELECT_ALL_LABEL);
+            selectAll.checked = enabled.length > 0 && checkedCount === enabled.length;
+            selectAll.indeterminate = checkedCount > 0 && checkedCount < enabled.length;
+            return this;
+        }
+        /**
+         * L'en-tête n'est affiché que s'il a un contenu ou la case « Tout sélectionner ».
+         */
+        #_syncHeader() {
+            const hasHeaderContent = this.#_ui.headerSlot.assignedNodes().length > 0;
+            this.#_ui.header.hidden = !hasHeaderContent && this.#_ui.selectAll.hidden;
+            return this;
+        }
+        /**
+         * Mémorise la sélection initiale sans la notifier (rien n'a changé pour l'extérieur).
+         */
+        #_initSelectionKey() {
+            this.#_lastSelectionKey ??= this.#_selectionKey();
+        }
+        #_selectionKey() {
+            return JSON.stringify(this.selectedValues);
+        }
+        /**
+         * Regroupe les changements d'un même lot (par exemple « Tout sélectionner »)
+         * en une seule notification.
+         */
+        #_scheduleNotify() {
+            if (this.#_notifyScheduled)
+                return;
+            this.#_notifyScheduled = true;
+            queueMicrotask(() => {
+                this.#_notifyScheduled = false;
+                this.#_notifyIfChanged();
+            });
+        }
+        #_notifyIfChanged() {
+            const key = this.#_selectionKey();
+            if (key === this.#_lastSelectionKey)
+                return;
+            this.#_lastSelectionKey = key;
+            this.#_syncSelectAll();
+            this.#_fireSelectionChange();
+        }
+        get #_fireSelectionChange() { return _private__fireSelectionChange_descriptor.value; }
+        //#endregion Private methods
+        //#region Static methods
+        static _p_observedAttributes() {
+            return [ATTR_MULTIPLE, ATTR_SELECT_ALL, ATTR_SELECT_ALL_LABEL, ATTR_LABEL];
+        }
+        /**
+         * Crée une liste de sélection via JavaScript.
+         * @param items Items de la liste
+         * @param options Multi-sélection, « Tout sélectionner » et nom accessible
+         */
+        static Create(items = [], { multiple = false, selectAll = false, label = EMPTY_STRING, } = {}) {
+            const list = document.createElement(this.TAG);
+            list.multiple = multiple;
+            list.toggleAttribute(ATTR_SELECT_ALL, selectAll);
+            if (label)
+                list.setAttribute(ATTR_LABEL, label);
+            list.append(...items);
+            return list;
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}bnum-tree{display:block}bnum-tree:focus{position:relative}bnum-tree:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}";
 var style = css_248z;
 
 //#region Global Constants
@@ -17658,7 +20402,22 @@ const ATTR_COLLAPSED = 'is-collapsed';
 const ROLE_ITEM = '[role="treeitem"]';
 //#endregion Global Constants
 /**
- * Webcomposant représentant un arbre.
+ * Webcomposant représentant un arbre (modèle WAI-ARIA « Tree View »).
+ *
+ * Les items sont des `bnum-tree-item`, des `bnum-folder` ou tout élément `role="treeitem"`.
+ * Une seule tabulation entre dans l'arbre (roving tabindex), puis :
+ *
+ * | Touche | Action |
+ * |---|---|
+ * | ↑ / ↓ | item visible précédent / suivant |
+ * | → | déplie, ou va au premier enfant si déjà déplié |
+ * | ← | replie, ou remonte au parent si déjà replié |
+ * | Début / Fin | premier / dernier item visible |
+ * | Entrée / Espace | sélectionne |
+ * | Une lettre | va au prochain item dont le libellé commence par elle |
+ *
+ * `SelectItem()` émet `bnum-tree:change` avec `{ item, id, path }` ; `AddItem()` ajoute
+ * un item, déplie ses ancêtres et peut le sélectionner.
  *
  * @category Group
  */
@@ -17698,6 +20457,8 @@ let HTMLBnumTree = (() => {
         //#region Private Fields
         #_selectedItem = (__runInitializers(this, _instanceExtraInitializers), null);
         #_focusedItem = null;
+        #_itemsObserver = null;
+        #_prepareScheduled = false;
         //#endregion Private Fields
         //#region Lifecycle
         constructor() {
@@ -17705,18 +20466,19 @@ let HTMLBnumTree = (() => {
         }
         _p_attach() {
             super._p_attach();
-            if (!this.attr('aria-label') && !this.attr('aria-labellerby')) {
+            if (!this.attr('aria-label') && !this.attr('aria-labelledby')) {
                 Log.warn('HTMLBnumTree', "Un arbre doit avoir un attribut aria-label ou aria-labelledby pour des raisons d'accessibilité.", 'Un texte par défaut a été ajouté.');
                 this.attr('aria-label', 'Arbre perdu dans la forêt');
             }
         }
         _p_DOM() {
             super._p_DOM();
-            this.#_initListeners().#_initializeRovingTabindex();
+            this.#_initListeners().#_initializeRovingTabindex().#_observeItems();
         }
         _p_detach() {
             super._p_detach();
             this.#_clearListeners();
+            this.#_itemsObserver?.disconnect();
             this.#_selectedItem = null;
             this.#_focusedItem = null;
         }
@@ -17745,7 +20507,11 @@ let HTMLBnumTree = (() => {
             // 3. Mise à jour du focus clavier (Roving Tabindex)
             this.#_updateFocus(item);
             // 4. Notification pour le reste de l'application
-            this.trigger('bnum-tree:change', { item });
+            this.trigger('bnum-tree:change', {
+                item,
+                id: item.getAttribute('data-id'),
+                path: GetTreeItemPath(item),
+            });
         }
         /**
          * Ajoute des nodes à l'arbre.
@@ -17756,6 +20522,28 @@ let HTMLBnumTree = (() => {
          * @param nodes Nodes à ajouter.
          * @returns L'instance courante.
          */
+        /**
+         * Ajoute un item à l'arbre (sous un parent, ou à la racine), déplie ses ancêtres
+         * pour qu'il soit visible et le sélectionne si demandé.
+         * @param parent Item parent, ou `null` pour la racine
+         * @param item Item à ajouter
+         * @param options `select` : sélectionne l'item ajouté (donc lui donne le focus)
+         */
+        AddItem(parent, item, { select = false } = {}) {
+            if (parent) {
+                // Les enfants d'un bnum-folder passent par son slot dédié.
+                if (parent instanceof HTMLBnumFolder)
+                    item.slot = 'folders';
+                parent.appendChild(item);
+                this.#_expandAncestors(parent);
+            }
+            else {
+                this.append(item);
+            }
+            this.#_prepareItems();
+            if (select)
+                this.SelectItem(item);
+        }
         append(...nodes) {
             const arrayOfNodes = [];
             for (const node of nodes) {
@@ -17789,15 +20577,60 @@ let HTMLBnumTree = (() => {
         /**
          * Initialise le focus : seul le premier élément est tabulable.
          */
+        #_expandAncestors(from) {
+            let current = from;
+            while (current) {
+                if (current.getAttribute(ATTR_COLLAPSED) === 'true')
+                    current.setAttribute(ATTR_COLLAPSED, 'false');
+                current = current.parentElement?.closest(ROLE_ITEM);
+            }
+        }
+        /**
+         * Surveille l'ajout d'items (chargement paresseux, création) pour leur donner
+         * leur place dans le roving tabindex.
+         */
+        #_observeItems() {
+            this.#_itemsObserver ??= new MutationObserver(() => {
+                if (this.#_prepareScheduled)
+                    return;
+                this.#_prepareScheduled = true;
+                requestAnimationFrame(() => {
+                    this.#_prepareScheduled = false;
+                    this.#_prepareItems();
+                });
+            });
+            this.#_itemsObserver.observe(this, { childList: true, subtree: true });
+            return this;
+        }
+        /**
+         * Roving tabindex : tout item sans tabindex en reçoit un à -1, et il y a toujours
+         * exactement une entrée dans l'arbre (le conteneur ne prend plus de tabulation
+         * dès que l'arbre contient des items).
+         */
+        #_prepareItems() {
+            const items = this.#_getAllItems();
+            for (const item of items)
+                if (!item.hasAttribute('tabindex'))
+                    item.setAttribute('tabindex', '-1');
+            this.tabIndex = items.length > 0 ? -1 : 0;
+            const hasTabStop = items.some(item => item.getAttribute('tabindex') === '0');
+            if (items.length > 0 && !hasTabStop) {
+                const first = items[0];
+                first.setAttribute('tabindex', '0');
+                this.#_focusedItem = first;
+            }
+        }
         #_initializeRovingTabindex() {
             const items = this.#_getAllItems();
             if (items.length === 0)
-                return;
+                return this;
             const selected = items.find(i => i.getAttribute(ATTR_SELECTED) === 'true');
             items.forEach(i => i.setAttribute('tabindex', '-1'));
             const initial = selected || items[0];
             initial.setAttribute('tabindex', '0');
             this.#_focusedItem = initial;
+            this.tabIndex = -1;
+            return this;
         }
         /**
          * Gestionnaire de sélection générique
@@ -17880,9 +20713,33 @@ let HTMLBnumTree = (() => {
                     e.preventDefault();
                     current.click();
                     break;
+                default:
+                    // Recherche au clavier : une lettre mène au prochain item qui commence par elle.
+                    if (this.#_isTypeAheadKey(e)) {
+                        next = this.#_findByInitial(visibleItems, index, e.key);
+                        if (next)
+                            e.preventDefault();
+                    }
+                    break;
             }
             if (next)
                 this.#_updateFocus(next);
+        }
+        #_isTypeAheadKey(e) {
+            return e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+        }
+        /**
+         * Cherche, après l'item courant et de façon circulaire, le premier item
+         * visible dont le libellé commence par la lettre donnée (sans tenir compte de la casse).
+         */
+        #_findByInitial(items, fromIndex, letter) {
+            const wanted = letter.toLocaleLowerCase();
+            for (let step = 1; step <= items.length; ++step) {
+                const item = items[(fromIndex + step) % items.length];
+                if (GetTreeItemLabel(item).toLocaleLowerCase().startsWith(wanted))
+                    return item;
+            }
+            return null;
         }
         #_updateFocus(target) {
             if (this.#_focusedItem) {
@@ -18223,5 +21080,5 @@ if (typeof window !== 'undefined' && window.DsBnumConfig) {
     });
 }
 
-export { BREAKPOINTS, BnumElement, BnumRadioCheckedChangeEvent, ButtonVariation, ColumnSlot, BnumConfig as Config, RotomecaCssProperty as DsCssProperty, RotomecaCssRule as DsCssRule, RotomecaDocument as DsDocument, HTMLBnumAlert, HTMLBnumAlertCustom, HTMLBnumAlertError, HTMLBnumAlertInfo, HTMLBnumAlertSuccess, HTMLBnumAlertWarning, HTMLBnumAvatarAction, HTMLBnumBadge, HTMLBnumButton, HTMLBnumButtonIcon, HTMLBnumCardAgenda, HTMLBnumCardElement, HTMLBnumCardEmail, HTMLBnumCardItem, HTMLBnumCardItemAgenda, HTMLBnumCardItemMail, HTMLBnumCardList, HTMLBnumCardTitle, HTMLBnumCerbereButton, HTMLBnumColumn, HTMLBnumDangerButton, HTMLBnumDate, HTMLBnumDivider, HTMLBnumFolder, HTMLBnumFolderList, HTMLBnumFragment, HTMLBnumHeader, HTMLBnumHide, HTMLBnumIcon, HTMLBnumInput, HTMLBnumInputDate, HTMLBnumInputNumber, HTMLBnumInputPassword, HTMLBnumInputSearch, HTMLBnumInputText, HTMLBnumInputTime, HTMLBnumInputUsername, HTMLBnumPlaceholder, HTMLBnumPrimaryButton, HTMLBnumRadio, HTMLBnumRadioGroup, HTMLBnumSecondaryButton, HTMLBnumSegmentedControl, HTMLBnumSegmentedItem, HTMLBnumSelect, HTMLBnumSwitch, HTMLBnumTertiaryButton, HTMLBnumToggleButton, HTMLBnumTree, HideTextOnLayoutSize, INPUT_BASE_STYLE, INPUT_STYLE_STATES, IconPosition, MODES };
+export { BREAKPOINTS, BnumElement, BnumRadioCheckedChangeEvent, ButtonVariation, ColumnSlot, BnumConfig as Config, RotomecaCssProperty as DsCssProperty, RotomecaCssRule as DsCssRule, RotomecaDocument as DsDocument, GetTreeItemLabel, GetTreeItemPath, HTMLBnumAlert, HTMLBnumAlertCustom, HTMLBnumAlertError, HTMLBnumAlertInfo, HTMLBnumAlertSuccess, HTMLBnumAlertWarning, HTMLBnumAvatarAction, HTMLBnumBadge, HTMLBnumButton, HTMLBnumButtonGroup, HTMLBnumButtonIcon, HTMLBnumCardAgenda, HTMLBnumCardElement, HTMLBnumCardEmail, HTMLBnumCardItem, HTMLBnumCardItemAgenda, HTMLBnumCardItemMail, HTMLBnumCardList, HTMLBnumCardTitle, HTMLBnumCerbereButton, HTMLBnumCheckbox, HTMLBnumColumn, HTMLBnumDangerButton, HTMLBnumDate, HTMLBnumDisclosure, HTMLBnumDivider, HTMLBnumFolder, HTMLBnumFolderList, HTMLBnumFragment, HTMLBnumHeader, HTMLBnumHide, HTMLBnumIcon, HTMLBnumInput, HTMLBnumInputDate, HTMLBnumInputNumber, HTMLBnumInputPassword, HTMLBnumInputSearch, HTMLBnumInputText, HTMLBnumInputTime, HTMLBnumInputUsername, HTMLBnumModal, HTMLBnumPicture, HTMLBnumPlaceholder, HTMLBnumPrimaryButton, HTMLBnumRadio, HTMLBnumRadioGroup, HTMLBnumRadioTile, HTMLBnumSecondaryButton, HTMLBnumSegmentedControl, HTMLBnumSegmentedItem, HTMLBnumSelect, HTMLBnumSelectList, HTMLBnumSelectListItem, HTMLBnumSkeleton, HTMLBnumStepper, HTMLBnumSwitch, HTMLBnumTertiaryButton, HTMLBnumToggleButton, HTMLBnumTree, HTMLBnumTreeItem, HideTextOnLayoutSize, INPUT_BASE_STYLE, INPUT_STYLE_STATES, IconPosition, MODES };
 //# sourceMappingURL=ds-module-bnum.js.map

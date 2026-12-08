@@ -74,6 +74,13 @@ const STYLE_LOADED = `
       }
       `;
 /**
+ * Nom de la balise du skeleton du design system, affiché pendant le chargement de l'avatar.
+ * @type {string}
+ * @constant
+ * @package
+ */
+const TAG_SKELETON = 'bnum-skeleton';
+/**
  * Style du host
  * @type {string}
  * @constant
@@ -742,7 +749,10 @@ class AvatarElement extends HtmlCustomTag {
       style = null;
     }
 
+    // L'image reste masquée tant que l'avatar n'est pas chargé : le skeleton prend sa place.
+    img.hidden = true;
     shadow.append(img);
+    this.#_show_skeleton(shadow);
 
     //end
     img = null;
@@ -765,6 +775,33 @@ class AvatarElement extends HtmlCustomTag {
     super.disconnectedCallback?.();
     AvatarIntersectionObserver.unobserve(this);
     // Don't evict from queue cache — other avatars for the same email still benefit.
+  }
+
+  /**
+   * Affiche un skeleton circulaire (design system) en attendant l'avatar.
+   *
+   * Le skeleton est décoratif (`aria-hidden` géré par le design system) : l'état de chargement
+   * est annoncé via `aria-busy` sur l'avatar.
+   * @param {ShadowRoot | HTMLElement} container Conteneur dans lequel insérer le skeleton
+   * @private
+   */
+  #_show_skeleton(container) {
+    const skeleton = document.createElement(TAG_SKELETON);
+    skeleton.setAttribute('data-shape', 'circle');
+    // Le skeleton occupe toute la taille de l'avatar (3rem par défaut dans le design system)
+    skeleton.style.setProperty('--bnum-skeleton-width', '100%');
+
+    container.append(skeleton);
+    this.setAttribute('aria-busy', 'true');
+  }
+
+  /**
+   * Retire le skeleton et l'état « occupé » de l'avatar.
+   * @private
+   */
+  #_hide_skeleton() {
+    this.navigator.querySelector(TAG_SKELETON)?.remove();
+    this.removeAttribute('aria-busy');
   }
 
   /**
@@ -863,6 +900,7 @@ class AvatarElement extends HtmlCustomTag {
     this.removeAttribute('data-needcreation');
 
     this.setAttribute('data-state', 'loaded');
+    this.#_hide_skeleton();
 
     if (this.shadowEnabled()) {
       let style = document.createElement('style');
@@ -873,6 +911,7 @@ class AvatarElement extends HtmlCustomTag {
     }
 
     let img = this.navigator.querySelector('img');
+    img.hidden = false;
     img.onload = null;
     img.onerror = null;
 
@@ -935,6 +974,9 @@ class AvatarElement extends HtmlCustomTag {
     this.removeAttribute('data-loading');
     this.removeAttribute('data-needcreation');
     this.setAttribute('data-state', 'error');
+    this.#_hide_skeleton();
+    // Si un listener stoppe le rendu par défaut, l'image de remplacement doit rester visible
+    this.navigator.querySelector('img').hidden = false;
 
     if (!this._cookie_exist(this._email)) this._add_cookie(this._email);
 

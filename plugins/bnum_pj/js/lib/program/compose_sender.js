@@ -254,6 +254,10 @@ export class ComposeSender {
    * @returns {void}
    */
   #_sendNormally(event) {
+    // `rcmail.command()` ignore toute commande tant que l'état « occupé » est actif
+    // (program/js/app.js) : il doit être levé avant de déclencher l'envoi natif.
+    BnumMessage.StopBusyLoading();
+
     // `event.currentTarget` est nul une fois le gestionnaire terminé (code asynchrone) :
     // on utilise le bouton mémorisé.
     this.#_helper.rcmail().command('send', '', this.#_sendButton, event);

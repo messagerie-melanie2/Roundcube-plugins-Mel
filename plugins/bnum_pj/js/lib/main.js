@@ -15,7 +15,6 @@ export class BnumPj extends MelObject {
    */
   constructor() {
     super();
-    // Le DOM (bouton « Envoyer », liste des pièces jointes) doit être présent.
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => this.#_start(), {
         once: true,
@@ -41,7 +40,6 @@ export class BnumPj extends MelObject {
         new MessageDetacher();
         break;
 
-      // Liste des messages : reçoit la demande de rafraîchissement de l'aperçu
       case '':
       case 'index':
       case undefined:

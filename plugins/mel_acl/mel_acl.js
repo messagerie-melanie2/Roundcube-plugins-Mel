@@ -46,7 +46,6 @@ if (window.rcmail) {
           if (e.field.id !== 'acluser') return;
 
           e.field.value = e.insert.replace(/[ ,;]+$/, '');
-          clearTimeout(rcmail.acl_policy_timer);
           rcmail.acl_refresh_recipient_rights(e.field.value);
         });
       }
@@ -410,23 +409,12 @@ rcube_webmail.prototype.acl_init_form = function (id) {
     name_input
       .off('.aclpolicy')
       .on('input.aclpolicy', function () {
-        clearTimeout(rcmail.acl_policy_timer);
+        // Invalidate any result for the previous value. Rights are looked up
+        // only after an autocomplete entry is selected.
         rcmail.env.acl_policy_reqid = (rcmail.env.acl_policy_reqid || 0) + 1;
-        rcmail.env.acl_policy_last_user = null;
-        // Reset to the mailbox's supported rights while the new beneficiary
-        // is being resolved. The server applies the beneficiary policy as
-        // soon as the lookup completes and always validates the save.
-        rcmail.acl_reset_recipient_rights(false);
-        rcmail.acl_policy_timer = setTimeout(function () {
-          rcmail.acl_refresh_recipient_rights(name_input.val());
-        }, 300);
-      })
-      .on('blur.aclpolicy', function () {
-        // Let autocomplete_insert update the field before resolving its type.
-        setTimeout(function () {
-          clearTimeout(rcmail.acl_policy_timer);
-          rcmail.acl_refresh_recipient_rights(name_input.val());
-        }, 0);
+        rcmail.env.acl_policy_last_key = null;
+        rcmail.env.acl_policy_request_mailbox = null;
+        rcmail.acl_recipient_rights([]);
       });
   }
 
@@ -504,10 +492,10 @@ rcube_webmail.prototype.acl_init_form = function (id) {
     }
   }
   if (this.env.type === 'm2mailbox') {
-    clearTimeout(this.acl_policy_timer);
     // Invalidate any lookup still in flight from the previous popup opening.
     this.env.acl_policy_reqid = (this.env.acl_policy_reqid || 0) + 1;
-    this.env.acl_policy_last_user = null;
+    this.env.acl_policy_last_key = null;
+    this.env.acl_policy_request_mailbox = null;
     this.acl_reset_recipient_rights(true);
   }
   this.acl_id = id;
@@ -538,9 +526,9 @@ rcube_webmail.prototype.acl_init_form = function (id) {
       modal: true,
       closeOnEscape: true,
       close: function (/*e, ui*/) {
-        clearTimeout(me.acl_policy_timer);
         me.env.acl_policy_reqid = (me.env.acl_policy_reqid || 0) + 1;
-        me.env.acl_policy_last_user = null;
+        me.env.acl_policy_last_key = null;
+        me.env.acl_policy_request_mailbox = null;
         (me.is_framed() ? parent.rcmail : me).ksearch_hide();
         me.acl_form.appendTo(body).hide();
         $(this).remove();
@@ -566,22 +554,27 @@ rcube_webmail.prototype.acl_refresh_recipient_rights = function (user) {
 
   if (!user) {
     this.env.acl_policy_reqid = (this.env.acl_policy_reqid || 0) + 1;
-    this.env.acl_policy_last_user = null;
+    this.env.acl_policy_last_key = null;
+    this.env.acl_policy_request_mailbox = null;
     this.acl_recipient_rights([]);
     return;
   }
 
-  // Autocomplete insertion and input blur can request the same beneficiary.
-  // Avoid sending duplicate XHRs for the same value in one form session.
-  if (this.env.acl_policy_last_user === user) return;
+  var mailbox = String(this.env.mailbox || '').trim(),
+    request_key = JSON.stringify([mailbox, user]);
+
+  // The same beneficiary can receive different rights on another mailbox.
+  // Include both values so switching BALs always triggers a fresh lookup.
+  if (this.env.acl_policy_last_key === request_key) return;
 
   var reqid = (this.env.acl_policy_reqid || 0) + 1;
   this.env.acl_policy_reqid = reqid;
-  this.env.acl_policy_last_user = user;
+  this.env.acl_policy_last_key = request_key;
+  this.env.acl_policy_request_mailbox = mailbox;
 
   var request = this.http_post('settings/plugin.acl', {
     _act: 'recipient-rights',
-    _mbox: this.env.mailbox,
+    _mbox: mailbox,
     _user: user,
     _reqid: reqid,
   });
@@ -589,7 +582,7 @@ rcube_webmail.prototype.acl_refresh_recipient_rights = function (user) {
   if (request && typeof request.fail === 'function') {
     request.fail(function () {
       if (Number(rcmail.env.acl_policy_reqid) === Number(reqid)) {
-        rcmail.env.acl_policy_last_user = null;
+        rcmail.env.acl_policy_last_key = null;
       }
     });
   }
@@ -602,6 +595,11 @@ rcube_webmail.prototype.acl_recipient_rights = function (
   preserve_selection,
 ) {
   if (reqid && Number(reqid) !== Number(this.env.acl_policy_reqid)) return;
+  if (
+    this.env.acl_policy_request_mailbox &&
+    String(this.env.mailbox || '').trim() !== this.env.acl_policy_request_mailbox
+  )
+    return;
 
   var allowed = Array.isArray(rights) ? rights : [],
     supported = this.env.supported_acls || [];

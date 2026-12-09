@@ -33,18 +33,18 @@ final class bnum_pj extends bnum_plugin
     /** @var string Tâches Roundcube sur lesquelles le plugin est actif */
     public $task = 'mail';
 
-    private const FRANCE_TRANSFERT_PLUGIN = 'mel_france_transfert';
-    private const DEFAULT_THRESHOLD = 5000000;
-    private const DEFAULT_MAX_NEXTCLOUD_FILE_SIZE = 1000000000;
-    private const DEFAULT_SHARE_DAYS = 30;
-    private const DEFAULT_FOLDER_SEND = 'Pièces jointes envoyées';
-    private const DEFAULT_FOLDER_RECEIVED = 'Pièces jointes reçues';
-    private const SESSION_FAILURES = 'bnum_pj_failures';
-    private const FAILURE_ALERT_THRESHOLD = 3;
-    private const MAX_FOLDER_LENGTH = 255;
-    private const MAX_FOLDER_DEPTH = 10;
-    private const PREF_LAST_FOLDER_SEND = 'bnum_pj_last_folder_send';
-    private const PREF_LAST_FOLDER_RECEIVED = 'bnum_pj_last_folder_received';
+    private const string FRANCE_TRANSFERT_PLUGIN = 'mel_france_transfert';
+    private const int DEFAULT_THRESHOLD = 5000000;
+    private const int DEFAULT_MAX_NEXTCLOUD_FILE_SIZE = 1000000000;
+    private const int DEFAULT_SHARE_DAYS = 30;
+    private const string DEFAULT_FOLDER_SEND = 'Pièces jointes envoyées';
+    private const string DEFAULT_FOLDER_RECEIVED = 'Pièces jointes reçues';
+    private const string SESSION_FAILURES = 'bnum_pj_failures';
+    private const int FAILURE_ALERT_THRESHOLD = 3;
+    private const int MAX_FOLDER_LENGTH = 255;
+    private const int MAX_FOLDER_DEPTH = 10;
+    private const string PREF_LAST_FOLDER_SEND = 'bnum_pj_last_folder_send';
+    private const string PREF_LAST_FOLDER_RECEIVED = 'bnum_pj_last_folder_received';
 
     private ?BnumPjPolicy $policy = null;
     private ?BnumPjNextcloud $nextcloud = null;
@@ -55,8 +55,8 @@ final class bnum_pj extends bnum_plugin
      *
      * @return void
      */
-    #[Override]
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         $this->load_config();
         $this->add_texts('localization/', true);
@@ -423,6 +423,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @return string Dossier relatif à la racine du drive
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function get_default_folder(string $pref_key, string $config_key, string $fallback_value): string
     {
         $last = $this->normalize_folder((string) $this->rc()->config->get($pref_key, ''), false);
@@ -439,13 +440,12 @@ final class bnum_pj extends bnum_plugin
      *
      * @return string Dossier relatif à la racine du drive
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function resolve_destination_folder(string $pref_key, string $config_key, string $fallback_value): string
     {
         $requested = $this->normalize_folder((string) $this->get_input_post('_dest'));
 
-        $folder = $requested !== '' ? $requested : $this->get_default_folder($pref_key, $config_key, $fallback_value);
-
-        return $folder;
+        return $requested !== '' ? $requested : $this->get_default_folder($pref_key, $config_key, $fallback_value);
     }
 
     /**
@@ -457,6 +457,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @return string Dossier propre, vide si invalide
      */
+    #[\NoDiscard("Un dossier invalide retourne une chaîne vide : le résultat doit être lu")]
     private function normalize_folder(string $folder, bool $report = true): string
     {
         $raw = $folder;
@@ -522,6 +523,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @throws RuntimeException Si le lien interne d'un fichier est introuvable
      */
+    #[\NoDiscard("Les liens construits sont le seul résultat de cet appel")]
     private function build_internal_links(array $saved, array $sizes = []): array
     {
         $links = [];
@@ -550,6 +552,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @return array{allowed: bool, reason: string, count: int} Raison vide si autorisé
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function compute_detach_state(rcube_message $message): array
     {
         $attachments = $this->get_detachable_attachments($message);
@@ -591,6 +594,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @return rcube_message_part[] Pièces jointes
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function get_detachable_attachments(rcube_message $message): array
     {
         return array_values(array_filter(
@@ -606,6 +610,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @return bool
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function is_secured_message(rcube_message $message): bool
     {
         if (!empty($message->pgp_mime) || !empty($message->encrypted_part)) {
@@ -655,6 +660,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @return array{total: int, largest: int} Tailles en octets
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function measure_attachments(array $attachments): array
     {
         $sizes = array_map(fn($attachment) => (int) ($attachment['size'] ?? 0), $attachments);
@@ -686,6 +692,7 @@ final class bnum_pj extends bnum_plugin
      *
      * @return bool
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function is_active(): bool
     {
         return $this->active ??= $this->nextcloud()->is_available();
@@ -706,6 +713,7 @@ final class bnum_pj extends bnum_plugin
     /**
      * @return bool Le plugin mel_france_transfert est chargé
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function is_france_transfert_loaded(): bool
     {
         return $this->api->get_plugin(self::FRANCE_TRANSFERT_PLUGIN) !== null;
@@ -714,6 +722,7 @@ final class bnum_pj extends bnum_plugin
     /**
      * @return string|null Préfixe des BALP, null si le driver ne le fournit pas
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function get_balp_label(): ?string
     {
         return class_exists('driver_mel') ? driver_mel::gi()->getBalpLabel() : null;
@@ -722,6 +731,7 @@ final class bnum_pj extends bnum_plugin
     /**
      * @return int Seuil utilisateur de bascule (octets), clé partagée avec mel_france_transfert
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function get_threshold(): int
     {
         return (int) $this->get_config('max_attachments_size', self::DEFAULT_THRESHOLD);
@@ -730,6 +740,7 @@ final class bnum_pj extends bnum_plugin
     /**
      * @return int Plafond Nextcloud par fichier (octets)
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function get_nc_max_file_size(): int
     {
         return (int) $this->get_config('bnum_pj_nc_max_file_size', self::DEFAULT_MAX_NEXTCLOUD_FILE_SIZE);
@@ -738,16 +749,25 @@ final class bnum_pj extends bnum_plugin
     /**
      * @return int Durée de validité des liens de partage (jours)
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function get_share_days(): int
     {
         return max(1, (int) $this->get_config('bnum_pj_nc_share_days', self::DEFAULT_SHARE_DAYS));
     }
 
+    /**
+     * @return BnumPjPolicy Règles de décision (instance mémorisée)
+     */
+    #[\NoDiscard("L'accesseur n'a aucun effet de bord : ignorer l'instance rend l'appel inutile")]
     private function policy(): BnumPjPolicy
     {
         return $this->policy ??= new BnumPjPolicy();
     }
 
+    /**
+     * @return BnumPjNextcloud Façade Nextcloud (instance mémorisée)
+     */
+    #[\NoDiscard("L'accesseur n'a aucun effet de bord : ignorer l'instance rend l'appel inutile")]
     private function nextcloud(): BnumPjNextcloud
     {
         return $this->nextcloud ??= new BnumPjNextcloud($this->rc());

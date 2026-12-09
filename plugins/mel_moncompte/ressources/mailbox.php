@@ -79,6 +79,9 @@ class M2mailbox
     } else if (!$_mbox->load()) {
       return false;
     }
+    if (!$_mbox->load(['type'])) {
+      return false;
+    }
     if (
       $this->rc->get_user_name() != $_mbox->uid
       && (!isset($_mbox->shares[$this->rc->get_user_name()])
@@ -130,6 +133,9 @@ class M2mailbox
     } else if (!$_mbox->load()) {
       return false;
     }
+    if (!$_mbox->load(['type'])) {
+      return false;
+    }
     // Vérification des droits gestionnaires
     if (
       $this->rc->get_user_name() != $_mbox->uid
@@ -148,9 +154,18 @@ class M2mailbox
     // MANTIS 4101: Partage à une adresse mail ne devrait pas être accepté
     // Valide que le droit concerne bien un utilisateur
     $_user = driver_mel::gi()->getUser($user);
-    if (!isset($_user)) {
+    if (!isset($_user) || !$_user->load(['type'])) {
       return false;
     }
+
+    // Restrict delegated mailbox shares according to the mailbox type being
+    // shared and the type of the beneficiary. Keep this check here (rather
+    // than only in the ACL form) so every caller of setAcl() is covered.
+    if (!$this->isShareAllowedByPolicy($_mbox, $_user, $rights)) {
+      mel_logs::get_instance()->log(mel_logs::WARN, "[Resources] mailbox::setAcl denied by sharing policy mbox = " . $this->mbox . ", user = " . $user . ", rights = " . implode(' ', $rights));
+      return false;
+    }
+
     $user = $_user->uid;
 
     // 0008506: On peut s'autopartager son calendrier ou sa boite en passant par l'adresse email
@@ -181,6 +196,93 @@ class M2mailbox
       'ret'     => !is_null($ret),
     ]);
     return $data['ret'];
+  }
+
+  /**
+   * Return the share rights allowed by policy for a beneficiary.
+   * The current user must be allowed to manage this mailbox.
+   *
+   * @param string $user Beneficiary identifier
+   * @return array|false
+   */
+  public function getAllowedSharedRights($user)
+  {
+    // getAcl() also verifies that the current user is an owner or manager.
+    if ($this->getAcl() === false) {
+      return false;
+    }
+
+    $_mbox = driver_mel::gi()->getUser($this->mbox, true, true, null, null, 'webmail.moncompte.mailbox');
+    if ($_mbox->is_objectshare) {
+      $_mbox = $_mbox->objectshare->mailbox;
+    }
+    if (!$_mbox->load(['type'])) {
+      return false;
+    }
+
+    $_user = driver_mel::gi()->getUser($user);
+    if (!isset($_user) || !$_user->load(['type'])) {
+      return [];
+    }
+
+    $allowed = $this->getSharePolicyRights($_mbox, $_user);
+    if (!is_array($allowed)) {
+      return [];
+    }
+
+    return $allowed;
+  }
+
+  /**
+   * Check mailbox ACLs against the configurable BAL/BALF sharing policy.
+   *
+   * The policy is indexed by beneficiary type, then shared mailbox type, and
+   * lists the share rights that may be granted. Unknown types fail closed.
+   *
+   * @param LibMelanie\Api\Defaut\User $mailbox Mailbox receiving the ACL
+   * @param LibMelanie\Api\Defaut\User $beneficiary User receiving the share
+   * @param array $rights Share rights to grant
+   * @return bool
+   */
+  private function isShareAllowedByPolicy($mailbox, $beneficiary, $rights)
+  {
+    $allowed = $this->getSharePolicyRights($mailbox, $beneficiary);
+    if (!is_array($allowed)) {
+      return false;
+    }
+
+    $rights = array_map('strtolower', (array) $rights);
+    return count(array_diff($rights, $allowed)) === 0;
+  }
+
+  /**
+   * Resolve configured rights for the exact mailbox and beneficiary types.
+   *
+   * @return array|null Null means that no rule is configured for these types.
+   */
+  private function getSharePolicyRights($mailbox, $beneficiary)
+  {
+    $default_policy = [
+      'BALI' => [
+        'BALI' => ['c', 'e', 'l'],
+        'BALF' => ['g', 'c', 'e', 'l'],
+      ],
+      'BALF' => [
+        'BALI' => [],
+        'BALF' => [],
+      ],
+    ];
+
+    $policy = $this->rc->config->get('acl_mailbox_share_policy', $default_policy);
+    $mailbox_type = strtoupper((string) $mailbox->type);
+    $beneficiary_type = strtoupper((string) $beneficiary->type);
+    $allowed = $policy[$beneficiary_type][$mailbox_type] ?? null;
+
+    if (!is_array($allowed)) {
+      return null;
+    }
+
+    return array_map('strtolower', $allowed);
   }
   /**
    * Suppression de l'acl pour l'utilisateur

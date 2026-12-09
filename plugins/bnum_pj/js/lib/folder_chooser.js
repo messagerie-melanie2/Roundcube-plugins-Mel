@@ -1,3 +1,5 @@
+import { EMPTY_STRING } from '../../../mel_metapage/js/lib/constants/constants.js';
+
 /**
  * Demande à l'utilisateur le dossier Nextcloud de destination.
  *
@@ -17,7 +19,7 @@
  */
 export function choose_folder(default_folder, texts = {}) {
   if (typeof window.roundrive_choose_folder !== 'function') {
-    return Promise.resolve('');
+    return Promise.resolve(EMPTY_STRING);
   }
 
   return new Promise((resolve) => {

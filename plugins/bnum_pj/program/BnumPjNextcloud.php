@@ -23,6 +23,7 @@ final class BnumPjNextcloud
      *
      * @return bool
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     public function is_configured(): bool
     {
         return (bool) $this->rc->config->get('bnum_pj_nc_enabled', true)
@@ -34,6 +35,7 @@ final class BnumPjNextcloud
      *
      * @return bool Faux si Nextcloud n'est pas configuré ou si le stockage n'est pas actif pour l'utilisateur
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     public function is_available(): bool
     {
         return $this->is_configured()
@@ -46,6 +48,7 @@ final class BnumPjNextcloud
      *
      * @return int|null Octets disponibles (PHP_INT_MAX si illimité), null si inconnu ou indisponible
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     public function get_available_quota(): ?int
     {
         return $this->get_engine()?->get_quota()['available'];
@@ -62,6 +65,7 @@ final class BnumPjNextcloud
      *
      * @throws RuntimeException Si Nextcloud est indisponible ou si l'envoi échoue
      */
+    #[\NoDiscard("Le chemin retourné est nécessaire pour le partage et pour le nettoyage en cas d'échec ultérieur")]
     public function store_file(string $folder, string $filename, string $local_path): string
     {
         return $this->require_engine()->upload_file($folder, $filename, $local_path, false);
@@ -79,7 +83,8 @@ final class BnumPjNextcloud
      *
      * @throws RuntimeException Si Nextcloud est indisponible
      */
-    public function store_message_attachments($uid, string $mbox, string $folder, array $mime_ids): array
+    #[\NoDiscard("Le résultat contient les erreurs : un échec partiel ne lève pas d'exception, il doit être lu")]
+    public function store_message_attachments(int|string $uid, string $mbox, string $folder, array $mime_ids): array
     {
         return $this->require_engine()->save_message_attachments($uid, $mbox, $folder, $mime_ids, '', false);
     }
@@ -94,6 +99,7 @@ final class BnumPjNextcloud
      *
      * @throws RuntimeException Si Nextcloud refuse le partage
      */
+    #[\NoDiscard("Le lien de partage est le seul résultat de cet appel")]
     public function share_link(string $path, int $days): string
     {
         return $this->require_engine()->create_share_link($path, $days);
@@ -106,6 +112,7 @@ final class BnumPjNextcloud
      *
      * @return string|null URL absolue, null si l'identifiant du fichier est introuvable
      */
+    #[\NoDiscard("null signale un échec sans exception : le résultat doit être lu")]
     public function internal_link(string $path): ?string
     {
         $file_id = $this->get_engine()?->get_file_id($path);
@@ -142,6 +149,7 @@ final class BnumPjNextcloud
     /**
      * @return roundrive_files_engine|null Moteur roundrive, null s'il est indisponible
      */
+    #[\NoDiscard("Le moteur retourné est le seul résultat de cet appel")]
     private function get_engine(): ?roundrive_files_engine
     {
         if ($this->engine !== null) {
@@ -167,6 +175,7 @@ final class BnumPjNextcloud
      *
      * @throws RuntimeException Si le moteur est indisponible
      */
+    #[\NoDiscard("Le moteur retourné est le seul résultat de cet appel")]
     private function require_engine(): roundrive_files_engine
     {
         return $this->get_engine() ?? throw new RuntimeException('Nextcloud (roundrive) indisponible');

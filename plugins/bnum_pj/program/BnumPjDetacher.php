@@ -30,6 +30,7 @@ final class BnumPjDetacher
      *
      * @return bool
      */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     public static function is_saving(): bool
     {
         return self::$saving;
@@ -55,6 +56,7 @@ final class BnumPjDetacher
      *
      * @throws RuntimeException Si le message ne peut pas être reconstruit ou enregistré (le message de l'exception détaille la cause probable)
      */
+    #[\NoDiscard("Le nouvel UID (ou false) est nécessaire à la vérification et à l'annulation : l'ignorer fait perdre le message réécrit")]
     public function detach(rcube_message $message, string $mbox, array $links): int|false
     {
         $storage = $this->rc->get_storage();
@@ -115,6 +117,7 @@ final class BnumPjDetacher
      *
      * @return array{ok: bool, details: string} Résultat, avec un descriptif de structure pour le log
      */
+    #[\NoDiscard("Sans lire le résultat, l'original serait supprimé sans contrôle du message réécrit")]
     public function verify(int $new_uid, string $mbox, array $links): array
     {
         $check = new rcube_message($new_uid, $mbox);
@@ -190,6 +193,7 @@ final class BnumPjDetacher
      *
      * @throws RuntimeException Si l'UID ne peut pas être déterminé
      */
+    #[\NoDiscard("L'UID résolu est le seul résultat de cet appel")]
     private function resolve_new_uid(rcube_storage $storage, string $mbox, mixed $saved, ?string $message_id): int
     {
         if (is_int($saved) || (is_string($saved) && ctype_digit($saved))) {
@@ -221,6 +225,7 @@ final class BnumPjDetacher
      *
      * @return string Message d'erreur détaillé
      */
+    #[\NoDiscard("Le descriptif est le seul résultat de cet appel")]
     private function describe_save_failure(rcube_storage $storage, string $mbox, int $size): string
     {
         $ft_limit = (int) (4 / 3 * (int) $this->rc->config->get('max_attachments_size', 5000000));
@@ -266,6 +271,7 @@ final class BnumPjDetacher
      *
      * @return string Corps HTML avec les liens
      */
+    #[\NoDiscard("Le HTML modifié est le seul résultat de cet appel")]
     private function insert_html_links(string $html, string $block): string
     {
         if ($block === '') {
@@ -352,6 +358,7 @@ final class BnumPjDetacher
      *
      * @return string HTML échappé
      */
+    #[\NoDiscard("Le bloc HTML est le seul résultat de cet appel")]
     private function build_html_links(array $links): string
     {
         if (!$links) {
@@ -378,6 +385,7 @@ final class BnumPjDetacher
      *
      * @return string Taille formatée
      */
+    #[\NoDiscard("La taille formatée est le seul résultat de cet appel")]
     private function format_size(int $bytes): string
     {
         $units = ['o', 'Ko', 'Mo', 'Go'];
@@ -399,6 +407,7 @@ final class BnumPjDetacher
      *
      * @return string Texte brut
      */
+    #[\NoDiscard("Le bloc texte est le seul résultat de cet appel")]
     private function build_text_links(array $links): string
     {
         if (!$links) {
@@ -422,6 +431,7 @@ final class BnumPjDetacher
      *
      * @return array<string, string> En-têtes indexés par nom
      */
+    #[\NoDiscard("Les en-têtes analysés sont le seul résultat de cet appel")]
     private function parse_headers(string $raw_headers): array
     {
         $headers = [];

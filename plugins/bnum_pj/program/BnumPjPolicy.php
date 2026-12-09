@@ -7,19 +7,19 @@ declare(strict_types = 1);
  * Classe sans dépendance à Roundcube : elle ne fait que décider à partir de
  * valeurs déjà collectées, ce qui la rend lisible et testable isolément.
  */
-final class BnumPjPolicy
+final readonly class BnumPjPolicy
 {
     /** Envoi classique : les pièces jointes restent dans le message. */
-    public const SERVICE_NONE = 'none';
+    public const string SERVICE_NONE = 'none';
 
     /** Les pièces jointes sont remplacées par des liens de partage Nextcloud. */
-    public const SERVICE_NEXTCLOUD = 'nextcloud';
+    public const string SERVICE_NEXTCLOUD = 'nextcloud';
 
     /** L'envoi est délégué à France Transfert (plugin mel_france_transfert). */
-    public const SERVICE_FRANCE_TRANSFERT = 'francetransfert';
+    public const string SERVICE_FRANCE_TRANSFERT = 'francetransfert';
 
     /** Aucun service ne peut prendre le relais : envoi classique. */
-    public const SERVICE_UNMANAGED = 'unmanaged';
+    public const string SERVICE_UNMANAGED = 'unmanaged';
 
     /**
      * Choisit le service d'envoi des pièces jointes.
@@ -38,6 +38,7 @@ final class BnumPjPolicy
      *
      * @return string Une des constantes SERVICE_*
      */
+    #[\NoDiscard("Le service choisi est le seul résultat de cet appel : l'ignorer revient à ne rien décider")]
     public function choose_send_service(
         int $total_size,
         int $largest_file_size,
@@ -67,6 +68,7 @@ final class BnumPjPolicy
      *
      * @return bool
      */
+    #[\NoDiscard("Fonction pure : sans utiliser le résultat, l'appel est inutile")]
     public function can_store_attachments(int $total_size, int $largest_file_size, ?int $nc_available, int $nc_max_file_size): bool
     {
         return $nc_available !== null
@@ -88,6 +90,7 @@ final class BnumPjPolicy
      *
      * @return bool
      */
+    #[\NoDiscard("Fonction pure : sans utiliser le résultat, l'appel est inutile")]
     public function is_excluded_folder(
         string $mbox,
         ?string $balp_label,
@@ -115,6 +118,7 @@ final class BnumPjPolicy
      *
      * @return bool
      */
+    #[\NoDiscard("Fonction pure : sans utiliser le résultat, l'appel est inutile")]
     public function is_secured_mimetype(string $mimetype): bool
     {
         return in_array(strtolower($mimetype), [

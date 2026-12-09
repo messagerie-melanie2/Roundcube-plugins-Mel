@@ -35,7 +35,6 @@ export class ListRefresher {
    * @returns {void}
    */
   #_reloadAndOpen(rcmail, mbox, uid, page) {
-    // Roundcube sélectionne (donc ouvre en aperçu) la ligne `list_uid` à la fin du chargement
     rcmail.env.list_uid = uid;
 
     const open_if_missing = () => {

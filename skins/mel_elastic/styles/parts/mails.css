@@ -8,6 +8,9 @@
 #input-search-mail::part(state-container) {
   display: none;
 }
+#input-search-mail::part(input-search-actions-container) {
+  right: 2px;
+}
 #toolbar-list-menu.popupmenu {
   min-width: 0;
 }

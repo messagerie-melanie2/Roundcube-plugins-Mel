@@ -36,17 +36,14 @@ const SEND_DELAY = 1500;
  * France Transfert (décision, dialogues, envoi, progression) reste dans le
  * plugin mel_france_transfert. Sans France Transfert, l'envoi est classique.
  */
-export class ComposeSender {
+export class ComposeSender extends MelObject {
   #_busy = false;
 
   /** @type {?HTMLElement} Bouton « Envoyer » de la barre d'outils */
   #_sendButton = null;
 
-  get #_helper() {
-    return MelObject.Empty();
-  }
-
   constructor() {
+    super();
     this.#_interceptSendButton();
   }
 
@@ -94,7 +91,7 @@ export class ComposeSender {
       const response = await BnumConnector.connect(
         BNUM_PJ_CONNECTORS.test_send,
         {
-          params: { _id: this.#_helper.get_env('compose_id') },
+          params: { _id: this.get_env('compose_id') },
         },
       );
 
@@ -106,7 +103,7 @@ export class ComposeSender {
       console.error('###[bnum_pj] envoi', error);
       BnumMessage.StopBusyLoading();
       BnumMessage.DisplayMessage(
-        this.#_helper.getLocalization('test_failed', { plugin: 'bnum_pj' }),
+        this.getLocalization('test_failed', { plugin: 'bnum_pj' }),
         eMessageType.Error,
       );
       this.#_sendNormally(event);
@@ -135,7 +132,7 @@ export class ComposeSender {
 
       case SERVICE.UNMANAGED:
         BnumMessage.DisplayMessage(
-          this.#_helper.getLocalization('unmanaged', { plugin: 'bnum_pj' }),
+          this.getLocalization('unmanaged', { plugin: 'bnum_pj' }),
           eMessageType.Warning,
         );
         this.#_sendNormally(event);
@@ -156,35 +153,29 @@ export class ComposeSender {
    * @returns {Promise<void>}
    */
   async #_sendWithNextcloud(event) {
-    // Le message de chargement ne doit pas rester affiché pendant le choix
     BnumMessage.StopBusyLoading();
 
-    const dest = await choose_folder(
-      this.#_helper.get_env('bnum_pj_default_folder'),
-      {
-        title: this.#_helper.getLocalization('oversize_title', {
-          plugin: 'bnum_pj',
-        }),
-        help: this.#_helper.getLocalization('oversize_help', {
-          plugin: 'bnum_pj',
-        }),
-      },
-    );
+    const dest = await choose_folder(this.get_env('bnum_pj_default_folder'), {
+      title: this.getLocalization('oversize_title', {
+        plugin: 'bnum_pj',
+      }),
+      help: this.getLocalization('oversize_help', {
+        plugin: 'bnum_pj',
+      }),
+    });
 
     BnumMessage.SetBusyLoading();
 
-    // Annulation : retour à la rédaction, rien n'est envoyé ni modifié
     if (dest === null) return;
 
     const response = await BnumConnector.connect(BNUM_PJ_CONNECTORS.share, {
-      params: { _id: this.#_helper.get_env('compose_id'), _dest: dest },
+      params: { _id: this.get_env('compose_id'), _dest: dest },
     });
 
-    // Une erreur de transport est traitée comme un échec Nextcloud (repli)
     const result = response.has_error
       ? {
           success: false,
-          ft_available: this.#_helper.get_env('bnum_pj_ft_available'),
+          ft_available: this.get_env('bnum_pj_ft_available'),
         }
       : response.datas;
 
@@ -196,20 +187,18 @@ export class ComposeSender {
     this.#_appendLinksToBody(result.links, result.expiration);
 
     for (const link of result.links) {
-      this.#_helper.rcmail().remove_from_attachment_list('rcmfile' + link.id);
+      this.rcmail().remove_from_attachment_list('rcmfile' + link.id);
     }
 
-    // Le message de chargement occupe la même zone : on le retire avant d'afficher le nôtre.
     BnumMessage.StopBusyLoading();
     BnumMessage.DisplayMessage(
-      this.#_helper.getLocalization('nc_used', {
+      this.getLocalization('nc_used', {
         plugin: 'bnum_pj',
         variables: { date: result.expiration },
       }),
       eMessageType.Confirmation,
     );
 
-    // Le circuit d'envoi natif remplace les messages affichés : on laisse le temps de lire.
     await new Promise((resolve) => setTimeout(resolve, SEND_DELAY));
 
     this.#_sendNormally(event);
@@ -225,13 +214,13 @@ export class ComposeSender {
   #_fallback(ftAvailable, event) {
     if (ftAvailable) {
       BnumMessage.DisplayMessage(
-        this.#_helper.getLocalization('nc_fallback', { plugin: 'bnum_pj' }),
+        this.getLocalization('nc_fallback', { plugin: 'bnum_pj' }),
         eMessageType.Warning,
       );
       this.#_delegateToFranceTransfert();
     } else {
       BnumMessage.DisplayMessage(
-        this.#_helper.getLocalization('nc_failed_no_fallback', {
+        this.getLocalization('nc_failed_no_fallback', {
           plugin: 'bnum_pj',
         }),
         eMessageType.Warning,
@@ -248,7 +237,7 @@ export class ComposeSender {
   #_delegateToFranceTransfert() {
     if (typeof window.francetransfert_test_and_send !== 'function') {
       throw new Error(
-        'francetransfert_test_and_send() indisponible : le script de mel_france_transfert n\'est pas chargé (cache navigateur ?)',
+        "francetransfert_test_and_send() indisponible : le script de mel_france_transfert n'est pas chargé (cache navigateur ?)",
       );
     }
 
@@ -262,13 +251,13 @@ export class ComposeSender {
    * @returns {void}
    */
   #_sendNormally(event) {
-    // `rcmail.command()` ignore toute commande tant que l'état « occupé » est actif
-    // (program/js/app.js) : il doit être levé avant de déclencher l'envoi natif.
     BnumMessage.StopBusyLoading();
 
-    // `event.currentTarget` est nul une fois le gestionnaire terminé (code asynchrone) :
-    // on utilise le bouton mémorisé.
-    this.#_helper.rcmail().command('send', '', this.#_sendButton, event);
+    this.execCommand('send', {
+      props: '',
+      obj: this.#_sendButton,
+      event,
+    });
   }
 
   /**
@@ -279,8 +268,8 @@ export class ComposeSender {
    * @returns {void}
    */
   #_appendLinksToBody(links, expiration) {
-    const editor = this.#_helper.rcmail().editor;
-    const intro = this.#_helper.getLocalization('nc_links_intro', {
+    const editor = this.rcmail().editor;
+    const intro = this.getLocalization('nc_links_intro', {
       plugin: 'bnum_pj',
       variables: { date: expiration },
     });
@@ -289,16 +278,28 @@ export class ComposeSender {
       const items = links
         .map(
           (link) =>
-            `<li style="margin:4px 0"><a href="${escape_html(link.url)}">${escape_html(link.name)}</a> <span style="color:#505050">(${format_size(link.size)})</span></li>`,
+            `<li style="margin:4px 0">
+              <a href="${escape_html(link.url)}">${escape_html(link.name)}</a> 
+              <span style="color:#505050">(${format_size(link.size)})</span>
+            </li>`,
         )
         .join('');
 
       editor.set_content(
-        `<div style="border:1px solid #c5ccd3;border-radius:6px;background:#f5f7f9;padding:12px 16px;margin:0 0 16px 0"><p style="margin:0 0 8px 0"><strong>${escape_html(intro)}</strong></p><ul style="margin:0;padding-left:20px">${items}</ul></div><p></p>${editor.get_content({ refresh: false, format: 'html' })}`,
+        `<div style="border:1px solid #c5ccd3;border-radius:6px;background:#f5f7f9;padding:12px 16px;margin:0 0 16px 0">
+          <p style="margin:0 0 8px 0">
+            <strong>${escape_html(intro)}</strong>
+          </p>
+          <ul style="margin:0;padding-left:20px">${items}</ul>
+         </div>
+         <p></p>
+         ${editor.get_content({ refresh: false, format: 'html' })}`,
       );
     } else {
       const lines = links
-        .map((link) => `- ${link.name} (${format_size(link.size)}) : ${link.url}`)
+        .map(
+          (link) => `- ${link.name} (${format_size(link.size)}) : ${link.url}`,
+        )
         .join('\n');
 
       editor.set_content(

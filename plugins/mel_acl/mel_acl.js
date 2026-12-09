@@ -20,9 +20,20 @@ if (window.rcmail) {
     var inst;
     if (rcmail.gui_objects.acltable) {
       rcmail.acl_list_init();
+      inst = rcmail.is_framed() ? parent.rcmail : rcmail;
+
+      // The ACL form can be reloaded in another iframe when switching BALs.
+      // Remove the previous frame's listener before binding the current one.
+      if (inst._melAclRecipientRightsHandler) {
+        inst.removeEventListener(
+          'autocomplete_insert',
+          inst._melAclRecipientRightsHandler,
+        );
+        delete inst._melAclRecipientRightsHandler;
+      }
+
       // enable autocomplete on user input
       if (rcmail.env.acl_users_source) {
-        inst = rcmail.is_framed() ? parent.rcmail : rcmail;
         if (rcmail.env.type.indexOf('group') !== -1) {
           inst.init_address_input_events($('#acluser'), {
             action: 'settings/plugin.acl-autocomplete-group',
@@ -41,13 +52,17 @@ if (window.rcmail) {
         inst.add_label('autocompletechars', rcmail.labels.autocompletechars);
         inst.add_label('autocompletemore', rcmail.labels.autocompletemore);
 
-        // fix inserted value
-        inst.addEventListener('autocomplete_insert', function (e) {
-          if (e.field.id !== 'acluser') return;
+        // Fix inserted value and refresh rights for the selected beneficiary.
+        inst._melAclRecipientRightsHandler = function (e) {
+          if (!e.field || e.field.id !== 'acluser') return;
 
           e.field.value = e.insert.replace(/[ ,;]+$/, '');
           rcmail.acl_refresh_recipient_rights(e.field.value);
-        });
+        };
+        inst.addEventListener(
+          'autocomplete_insert',
+          inst._melAclRecipientRightsHandler,
+        );
       }
     }
 

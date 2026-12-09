@@ -3550,6 +3550,8 @@ class mel_metapage extends bnum_plugin
         $source_groups = [];
 
         foreach ($this->rc->get_address_sources() as $source) {
+            if ($source === null) continue;
+            
             $source_groups[driver_mel::gi()->mceToRcId((string) $source['id'])] =$this->_autocomplete_group($this->_autocomplete_group_id($source));
         }
 
@@ -3573,12 +3575,16 @@ class mel_metapage extends bnum_plugin
      * correspond aux clés de `ldap_public`, tout autre carnet connu est un carnet
      * personnel ou partagé de l'utilisateur.
      *
-     * @param array<string, mixed> $source Source issue de `get_address_sources()`
+     * @param ?array<string, mixed> $source Source issue de `get_address_sources()`
      *
      * @return string 'collected', 'amande' ou 'contacts'
      */
-    private function _autocomplete_group_id(array $source): string
+    private function _autocomplete_group_id(?array $source): string
     {
+        $DEFAULT = 'contacts';
+
+        if ($source === null) return $DEFAULT;
+
         $id = (string) $source['id'];
 
         $collected_ids = [
@@ -3590,7 +3596,7 @@ class mel_metapage extends bnum_plugin
         return match (true) {
             in_array($id, $collected_ids, true) => 'collected',
             in_array($id, $directory_ids, true) => 'amande',
-            default => 'contacts',
+            default => $DEFAULT,
         };
     }
 

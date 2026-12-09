@@ -9,6 +9,8 @@
  *
  * @example
  * element.innerHTML = `<b>${escape_html(file_name)}</b>`;
+ *
+ * @todo A passer en global si le besoin ce manifeste
  */
 export function escape_html(text) {
   const element = document.createElement('div');

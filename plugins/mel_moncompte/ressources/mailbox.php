@@ -199,6 +199,41 @@ class M2mailbox
   }
 
   /**
+   * Return the share rights allowed by policy for a beneficiary.
+   * The current user must be allowed to manage this mailbox.
+   *
+   * @param string $user Beneficiary identifier
+   * @return array|false
+   */
+  public function getAllowedSharedRights($user)
+  {
+    // getAcl() also verifies that the current user is an owner or manager.
+    if ($this->getAcl() === false) {
+      return false;
+    }
+
+    $_mbox = driver_mel::gi()->getUser($this->mbox, true, true, null, null, 'webmail.moncompte.mailbox');
+    if ($_mbox->is_objectshare) {
+      $_mbox = $_mbox->objectshare->mailbox;
+    }
+    if (!$_mbox->load(['type'])) {
+      return false;
+    }
+
+    $_user = driver_mel::gi()->getUser($user);
+    if (!isset($_user) || !$_user->load(['type'])) {
+      return [];
+    }
+
+    $allowed = $this->getSharePolicyRights($_mbox, $_user);
+    if (!is_array($allowed)) {
+      return [];
+    }
+
+    return $allowed;
+  }
+
+  /**
    * Check mailbox ACLs against the configurable BAL/BALF sharing policy.
    *
    * The policy is indexed by beneficiary type, then shared mailbox type, and
@@ -210,6 +245,22 @@ class M2mailbox
    * @return bool
    */
   private function isShareAllowedByPolicy($mailbox, $beneficiary, $rights)
+  {
+    $allowed = $this->getSharePolicyRights($mailbox, $beneficiary);
+    if (!is_array($allowed)) {
+      return false;
+    }
+
+    $rights = array_map('strtolower', (array) $rights);
+    return count(array_diff($rights, $allowed)) === 0;
+  }
+
+  /**
+   * Resolve configured rights for the exact mailbox and beneficiary types.
+   *
+   * @return array|null Null means that no rule is configured for these types.
+   */
+  private function getSharePolicyRights($mailbox, $beneficiary)
   {
     $default_policy = [
       'BALI' => [
@@ -228,11 +279,10 @@ class M2mailbox
     $allowed = $policy[$beneficiary_type][$mailbox_type] ?? null;
 
     if (!is_array($allowed)) {
-      return false;
+      return null;
     }
 
-    $rights = array_map('strtolower', (array) $rights);
-    return count(array_diff($rights, $allowed)) === 0;
+    return array_map('strtolower', $allowed);
   }
   /**
    * Suppression de l'acl pour l'utilisateur

@@ -7,6 +7,16 @@
 
 if (window.rcmail) {
   rcmail.addEventListener('init', function () {
+    // Enable create before initializing the ACL list/autocomplete, so a failure
+    // in either initializer cannot leave the add button disabled.
+    rcmail.enable_command(
+      'acl-create',
+      'acl-save',
+      'acl-cancel',
+      'acl-mode-switch',
+      true,
+    );
+
     var inst;
     if (rcmail.gui_objects.acltable) {
       rcmail.acl_list_init();
@@ -36,17 +46,12 @@ if (window.rcmail) {
           if (e.field.id !== 'acluser') return;
 
           e.field.value = e.insert.replace(/[ ,;]+$/, '');
+          clearTimeout(rcmail.acl_policy_timer);
+          rcmail.acl_refresh_recipient_rights(e.field.value);
         });
       }
     }
 
-    rcmail.enable_command(
-      'acl-create',
-      'acl-save',
-      'acl-cancel',
-      'acl-mode-switch',
-      true,
-    );
     rcmail.enable_command('acl-delete', 'acl-edit', false);
 
     rcmail.addEventListener('acl.onclose', rcmail.acl_on_close);
@@ -398,6 +403,33 @@ rcube_webmail.prototype.acl_init_form = function (id) {
 
   this.acl_form = $('#aclform');
 
+  if (this.env.type === 'm2mailbox') {
+    // The form is moved out of the popup and reused after each save. Bind to
+    // the input itself each time it opens so the policy lookup keeps working
+    // on subsequent create/edit attempts too.
+    name_input
+      .off('.aclpolicy')
+      .on('input.aclpolicy', function () {
+        clearTimeout(rcmail.acl_policy_timer);
+        rcmail.env.acl_policy_reqid = (rcmail.env.acl_policy_reqid || 0) + 1;
+        rcmail.env.acl_policy_last_user = null;
+        // Reset to the mailbox's supported rights while the new beneficiary
+        // is being resolved. The server applies the beneficiary policy as
+        // soon as the lookup completes and always validates the save.
+        rcmail.acl_reset_recipient_rights(false);
+        rcmail.acl_policy_timer = setTimeout(function () {
+          rcmail.acl_refresh_recipient_rights(name_input.val());
+        }, 300);
+      })
+      .on('blur.aclpolicy', function () {
+        // Let autocomplete_insert update the field before resolving its type.
+        setTimeout(function () {
+          clearTimeout(rcmail.acl_policy_timer);
+          rcmail.acl_refresh_recipient_rights(name_input.val());
+        }, 0);
+      });
+  }
+
   // Hide unused items
   if (this.env.acl_advanced) {
     adv_ul.show();
@@ -471,6 +503,13 @@ rcube_webmail.prototype.acl_init_form = function (id) {
       }
     }
   }
+  if (this.env.type === 'm2mailbox') {
+    clearTimeout(this.acl_policy_timer);
+    // Invalidate any lookup still in flight from the previous popup opening.
+    this.env.acl_policy_reqid = (this.env.acl_policy_reqid || 0) + 1;
+    this.env.acl_policy_last_user = null;
+    this.acl_reset_recipient_rights(true);
+  }
   this.acl_id = id;
 
   let buttons = {},
@@ -499,6 +538,9 @@ rcube_webmail.prototype.acl_init_form = function (id) {
       modal: true,
       closeOnEscape: true,
       close: function (/*e, ui*/) {
+        clearTimeout(me.acl_policy_timer);
+        me.env.acl_policy_reqid = (me.env.acl_policy_reqid || 0) + 1;
+        me.env.acl_policy_last_user = null;
         (me.is_framed() ? parent.rcmail : me).ksearch_hide();
         me.acl_form.appendTo(body).hide();
         $(this).remove();
@@ -510,6 +552,86 @@ rcube_webmail.prototype.acl_init_form = function (id) {
 
   if (type === 'user') name_input.focus();
   else $('input:checked', type_list).focus();
+
+  if (this.env.type === 'm2mailbox' && type === 'user' && val) {
+    this.acl_refresh_recipient_rights(val);
+  }
+};
+
+// Request policy rights for the current ACL beneficiary.
+rcube_webmail.prototype.acl_refresh_recipient_rights = function (user) {
+  if (this.env.type !== 'm2mailbox') return;
+
+  user = String(user || '').trim();
+
+  if (!user) {
+    this.env.acl_policy_reqid = (this.env.acl_policy_reqid || 0) + 1;
+    this.env.acl_policy_last_user = null;
+    this.acl_recipient_rights([]);
+    return;
+  }
+
+  // Autocomplete insertion and input blur can request the same beneficiary.
+  // Avoid sending duplicate XHRs for the same value in one form session.
+  if (this.env.acl_policy_last_user === user) return;
+
+  var reqid = (this.env.acl_policy_reqid || 0) + 1;
+  this.env.acl_policy_reqid = reqid;
+  this.env.acl_policy_last_user = user;
+
+  var request = this.http_post('settings/plugin.acl', {
+    _act: 'recipient-rights',
+    _mbox: this.env.mailbox,
+    _user: user,
+    _reqid: reqid,
+  });
+
+  if (request && typeof request.fail === 'function') {
+    request.fail(function () {
+      if (Number(rcmail.env.acl_policy_reqid) === Number(reqid)) {
+        rcmail.env.acl_policy_last_user = null;
+      }
+    });
+  }
+};
+
+// Show only rights allowed by the server policy and mailbox capabilities.
+rcube_webmail.prototype.acl_recipient_rights = function (
+  rights,
+  reqid,
+  preserve_selection,
+) {
+  if (reqid && Number(reqid) !== Number(this.env.acl_policy_reqid)) return;
+
+  var allowed = Array.isArray(rights) ? rights : [],
+    supported = this.env.supported_acls || [];
+
+  $('#simplerights :radio, #advancedrights :radio', this.acl_form).each(
+    function () {
+      var isAllowed =
+        allowed.indexOf(this.value) >= 0 &&
+        (!supported.length || supported.indexOf(this.value) >= 0);
+      this.disabled = !isAllowed;
+      if (!isAllowed && !preserve_selection) this.checked = false;
+      $(this).closest('li').toggle(isAllowed);
+    },
+  );
+};
+
+// Restore the mailbox's supported rights before resolving a new beneficiary.
+rcube_webmail.prototype.acl_reset_recipient_rights = function (
+  preserve_selection,
+) {
+  var supported = this.env.supported_acls || [];
+
+  $('#simplerights :radio, #advancedrights :radio', this.acl_form).each(
+    function () {
+      var isSupported = !supported.length || supported.indexOf(this.value) >= 0;
+      this.disabled = !isSupported;
+      if (!preserve_selection) this.checked = false;
+      $(this).closest('li').toggle(isSupported);
+    },
+  );
 };
 
 // Returns class name according to ACL comparision result

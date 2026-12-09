@@ -61,6 +61,10 @@ class mel_acl extends bnum_plugin
     {
         $action = trim(rcube_utils::get_input_value('_act', rcube_utils::INPUT_GPC));
 
+        if ($action == 'recipient-rights') {
+            error_log('[mel_acl] recipient-rights action received');
+        }
+
         // Connect to IMAP
         $this->rc->storage_init();
 
@@ -71,6 +75,9 @@ class mel_acl extends bnum_plugin
         if ($action == 'save') {
             $this->action_save();
         }
+        else if ($action == 'recipient-rights') {
+            $this->action_recipient_rights();
+        }
         else if ($action == 'delete') {
             $this->action_delete();
         }
@@ -80,6 +87,33 @@ class mel_acl extends bnum_plugin
 
         // Only AJAX actions
         $this->rc->output->send();
+    }
+
+    /**
+     * Return the rights allowed for a mailbox ACL beneficiary.
+     * This endpoint is used to update the ACL form after a user is entered.
+     */
+    private function action_recipient_rights()
+    {
+        $mailbox = trim(rcube_utils::get_input_value('_mbox', rcube_utils::INPUT_GPC, true));
+        $user    = trim(rcube_utils::get_input_value('_user', rcube_utils::INPUT_GPC));
+        $reqid   = trim(rcube_utils::get_input_value('_reqid', rcube_utils::INPUT_GPC));
+        $rights  = [];
+
+        error_log('[mel_acl] recipient-rights parameters: mailbox=' . ($mailbox ? 'present' : 'empty')
+            . ', user=' . ($user ? 'present' : 'empty'));
+
+        if ($mailbox && $user) {
+            error_log('[mel_acl] calling getAllowedSharedRights');
+            $acl = new M2mailbox($this->rc->get_user_name(), $mailbox);
+            $allowed = $acl->getAllowedSharedRights($user);
+            error_log('[mel_acl] getAllowedSharedRights result: ' . var_export($allowed, true));
+            if (is_array($allowed)) {
+                $rights = $allowed;
+            }
+        }
+
+        $this->rc->output->command('acl_recipient_rights', $rights, $reqid);
     }
 
     /**

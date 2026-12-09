@@ -28,17 +28,11 @@ const RELOAD_DELAY = 1500;
  * raison affichée à côté (accessibilité : `aria-disabled` plutôt que `disabled`,
  * pour que le bouton et son explication restent atteignables au clavier).
  */
-export class MessageDetacher {
+export class MessageDetacher extends MelObject {
   #_busy = false;
 
-  /**
-   * @returns {MelObject} Helper d'accès à rcmail, à l'environnement et aux textes
-   */
-  get #_helper() {
-    return MelObject.Empty();
-  }
-
   constructor() {
+    super();
     this.#_addButton();
   }
 
@@ -48,13 +42,11 @@ export class MessageDetacher {
    * @returns {void}
    */
   #_addButton() {
-    const state = this.#_helper.get_env('bnum_pj_detach_state');
+    const state = this.get_env('bnum_pj_detach_state');
     const list = document.getElementById('attachment-list');
 
     if (!state || !list || state.reason === 'no_attachments') return;
 
-    // Skin mel_elastic : l'action est un item du menu « Actions » du bloc des pièces jointes
-    // (rendu par mel_elastic, état déjà appliqué côté serveur) : pas de bouton dédié.
     if (list.closest('.bnum-attachments')) {
       this.#_bindMenuItem();
       return;
@@ -65,7 +57,7 @@ export class MessageDetacher {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-secondary';
-    button.textContent = this.#_helper.getLocalization('detach_button', {
+    button.textContent = this.getLocalization('detach_button', {
       plugin: 'bnum_pj',
     });
     button.setAttribute('aria-disabled', String(disabled));
@@ -95,13 +87,17 @@ export class MessageDetacher {
    * @returns {void}
    */
   #_bindMenuItem() {
-    const item = document.querySelector(`bnum-menu-item[data-command="${DETACH_COMMAND}"]`);
+    const item = document.querySelector(
+      `bnum-menu-item[data-command="${DETACH_COMMAND}"]`,
+    );
 
     if (!item) return;
 
-    this.#_helper
-      .rcmail()
-      .register_command(DETACH_COMMAND, () => this.#_onClick(item), true);
+    this.rcmail().register_command(
+      DETACH_COMMAND,
+      () => this.#_onClick(item),
+      true,
+    );
   }
 
   /**
@@ -113,11 +109,7 @@ export class MessageDetacher {
   async #_onClick(button) {
     if (button.getAttribute('aria-disabled') === 'true' || this.#_busy) return;
 
-    // Pas de verrou pendant le choix : le dialogue du sélecteur est modal, et une
-    // annulation en lecture ne rappelle pas ce code.
-    const dest = await choose_folder(
-      this.#_helper.get_env('bnum_pj_default_folder'),
-    );
+    const dest = await choose_folder(this.get_env('bnum_pj_default_folder'));
 
     if (dest === null) return;
 
@@ -134,7 +126,7 @@ export class MessageDetacher {
   async #_detach(button, dest) {
     if (this.#_busy) return;
 
-    const confirm_text = this.#_helper.getLocalization('detach_confirm', {
+    const confirm_text = this.getLocalization('detach_confirm', {
       plugin: 'bnum_pj',
     });
 
@@ -149,8 +141,8 @@ export class MessageDetacher {
         BNUM_PJ_CONNECTORS.save_attachments,
         {
           params: {
-            _uid: this.#_helper.get_env('uid'),
-            _mbox: this.#_helper.get_env('mailbox'),
+            _uid: this.get_env('uid'),
+            _mbox: this.get_env('mailbox'),
             _dest: dest,
           },
         },
@@ -164,7 +156,7 @@ export class MessageDetacher {
       console.error('###[bnum_pj] détachement', error);
       this.#_onFailure(
         button,
-        this.#_helper.getLocalization('detach_error', { plugin: 'bnum_pj' }),
+        this.getLocalization('detach_error', { plugin: 'bnum_pj' }),
       );
     } finally {
       BnumMessage.StopBusyLoading();
@@ -179,25 +171,21 @@ export class MessageDetacher {
    */
   #_onSuccess(result) {
     BnumMessage.DisplayMessage(
-      this.#_helper.getLocalization('detach_success', {
+      this.getLocalization('detach_success', {
         plugin: 'bnum_pj',
-        // display_message() interprète le HTML et le nom du dossier n'est pas un libellé de confiance
         variables: { folder: escape_html(result.folder) },
       }),
       eMessageType.Confirmation,
     );
 
     setTimeout(() => {
-      const rcmail = this.#_helper.rcmail();
+      const rcmail = this.rcmail();
 
-      // Aperçu : la liste des messages est dans la fenêtre parente (le rcmail « top » est celui
-      // du shell Bnum, qui ne gère pas la liste). L'UID a changé : on recharge la liste.
-      if (this.#_helper.get_env('action') === 'preview' && rcmail.is_framed()) {
+      if (this.get_env('action') === 'preview' && rcmail.is_framed()) {
         this.#_refreshList(result.mbox, String(result.new_uid));
         return;
       }
 
-      // Lecture : on affiche le message réécrit (nouvel UID).
       rcmail.show_message(result.new_uid);
     }, RELOAD_DELAY);
   }
@@ -215,14 +203,13 @@ export class MessageDetacher {
    */
   #_refreshList(mbox, uid) {
     const list_window = window.parent.rcmail;
-    const page = this.#_helper.get_env('current_page');
+    const page = this.get_env('current_page');
 
     if (typeof list_window[RELOAD_METHOD] === 'function') {
       list_window[RELOAD_METHOD](mbox, uid, page);
       return;
     }
 
-    // Module absent de la liste : rechargement simple, sans ouverture automatique
     list_window.env.list_uid = uid;
     list_window.list_mailbox(mbox, page);
   }

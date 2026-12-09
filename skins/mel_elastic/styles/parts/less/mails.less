@@ -10,6 +10,12 @@
   &::part(state-container) {
     display: none;
   }
+
+  // Le repère de position est `.addon__inner` (qui exclut déjà la loupe) :
+  // le `right: 50px` du composant compterait la loupe deux fois.
+  &::part(input-search-actions-container) {
+    right: 2px;
+  }
 }
 
 #toolbar-list-menu {

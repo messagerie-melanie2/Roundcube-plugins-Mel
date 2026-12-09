@@ -7,6 +7,8 @@
 
 if (window.rcmail) {
   rcmail.addEventListener('init', function () {
+    var inst;
+
     // Enable create before initializing the ACL list/autocomplete, so a failure
     // in either initializer cannot leave the add button disabled.
     rcmail.enable_command(
@@ -17,7 +19,6 @@ if (window.rcmail) {
       true,
     );
 
-    var inst;
     if (rcmail.gui_objects.acltable) {
       rcmail.acl_list_init();
       inst = rcmail.is_framed() ? parent.rcmail : rcmail;
@@ -563,6 +564,11 @@ rcube_webmail.prototype.acl_init_form = function (id) {
 
 // Request policy rights for the current ACL beneficiary.
 rcube_webmail.prototype.acl_refresh_recipient_rights = function (user) {
+  var mailbox,
+    request_key,
+    reqid,
+    request;
+
   if (this.env.type !== 'm2mailbox') return;
 
   user = String(user || '').trim();
@@ -575,19 +581,19 @@ rcube_webmail.prototype.acl_refresh_recipient_rights = function (user) {
     return;
   }
 
-  var mailbox = String(this.env.mailbox || '').trim(),
-    request_key = JSON.stringify([mailbox, user]);
+  mailbox = String(this.env.mailbox || '').trim();
+  request_key = JSON.stringify([mailbox, user]);
 
   // The same beneficiary can receive different rights on another mailbox.
   // Include both values so switching BALs always triggers a fresh lookup.
   if (this.env.acl_policy_last_key === request_key) return;
 
-  var reqid = (this.env.acl_policy_reqid || 0) + 1;
+  reqid = (this.env.acl_policy_reqid || 0) + 1;
   this.env.acl_policy_reqid = reqid;
   this.env.acl_policy_last_key = request_key;
   this.env.acl_policy_request_mailbox = mailbox;
 
-  var request = this.http_post('settings/plugin.acl', {
+  request = this.http_post('settings/plugin.acl', {
     _act: 'recipient-rights',
     _mbox: mailbox,
     _user: user,
@@ -609,15 +615,15 @@ rcube_webmail.prototype.acl_recipient_rights = function (
   reqid,
   preserve_selection,
 ) {
+  var allowed = Array.isArray(rights) ? rights : [],
+    supported = this.env.supported_acls || [];
+
   if (reqid && Number(reqid) !== Number(this.env.acl_policy_reqid)) return;
   if (
     this.env.acl_policy_request_mailbox &&
     String(this.env.mailbox || '').trim() !== this.env.acl_policy_request_mailbox
   )
     return;
-
-  var allowed = Array.isArray(rights) ? rights : [],
-    supported = this.env.supported_acls || [];
 
   $('#simplerights :radio, #advancedrights :radio', this.acl_form).each(
     function () {

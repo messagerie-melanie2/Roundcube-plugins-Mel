@@ -179,7 +179,7 @@ class mel_workspace extends bnum_plugin
 
             case 'mail':
                 if ($this->get_current_action() === 'compose') {
-                    $this->add_hook('message_compose', [$this, 'message_compose']);
+                    $this->add_hook('message_compose', $this->message_compose(...));
                 }
                 break;
 
@@ -1754,7 +1754,7 @@ class mel_workspace extends bnum_plugin
      * Remplit les destinataires avec les membres de l'espace quand la rédaction est ouverte depuis « Ecrire aux participants ».
      * Le serveur lit la liste lui-même pour éviter une URL trop longue.
      */
-    public function message_compose(array $args): array
+    private function message_compose(array $args): array
     {
         $uid = $args['param']['wsp_members'] ?? '';
 

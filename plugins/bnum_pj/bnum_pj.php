@@ -129,9 +129,17 @@ final class bnum_pj extends bnum_plugin
      */
     private function hook_france_transfert_init(array $args): array
     {
-        if ($this->is_active()) {
-            $args['intercept_send'] = false;
+        if (!$this->is_active()) {
+            return $args;
         }
+
+        $args['intercept_send'] = false;
+
+        // Texte de composition : le détachement passe par le stockage seulement s'il reste du quota
+        $quota = $this->get_current_task() === 'mail' && $this->get_current_action() === 'compose'
+            ? $this->nextcloud()->get_available_quota()
+            : null;
+        $args['storage_detach'] = $quota !== null && $quota > 0;
 
         return $args;
     }

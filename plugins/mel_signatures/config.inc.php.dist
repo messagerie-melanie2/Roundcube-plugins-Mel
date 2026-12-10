@@ -6,6 +6,20 @@ $rcmail_config['signature_links'] = [];
 // Liste des images utilisables
 $rcmail_config['signature_images'] = [];
 
+// Logo supplémentaire (ex. Élections professionnelles)
+// ----------------------------------------------------
+// Logo ajouté sous la signature, sa version Outlook et son titre
+// $rcmail_config['signature_image_other_logo'] = 'images/elections_pro_2026.png';
+// $rcmail_config['signature_image_other_logo_outlook'] = 'images/elections_pro_2026.png';
+// $rcmail_config['signature_other_logo_title'] = "Élections Professionnelles 2026";
+
+// Période d'affichage du logo supplémentaire, au format JJ-MM-AAAA, dates incluses.
+// Vide ou absent : pas de limite. Ex. fin au 10-12-2026 : logo retiré à partir du 11 décembre.
+$rcmail_config['signature_other_logo_start'] = '';
+$rcmail_config['signature_other_logo_end'] = '';
+// ----------------------------------------------------
+// Fin du logo supplémentaire
+
 // Lire les libellés du bloc Marque État en base de données.
 // Ne passer à true qu'une fois les tables créées et remplies.
 $rcmail_config['signatures_db_enabled'] = false;

@@ -240,9 +240,9 @@ class mel_signatures extends bnum_plugin
         $this->rc->output->set_env('logo_url_devise', $this->rc->config->get('signature_image_devise'));
         $this->rc->output->set_env('logo_url_devise_outlook', $this->rc->config->get('signature_image_devise_outlook'));
 
-        // Autres logos
+        // Autres logos supplémentaires (seulement pendant leur période d'affichage, si elle est renseignée)
         $other_logo = $this->rc->config->get('signature_image_other_logo', null);
-        if (isset($other_logo)) {
+        if (isset($other_logo) && $this->other_logo_active()) {
             $other_logo_outlook = $this->rc->config->get('signature_image_other_logo_outlook', null);
             $this->rc->output->set_env('logo_source_other', $this->image_data($other_logo));
             $this->rc->output->set_env('logo_url_other', $other_logo);
@@ -312,6 +312,42 @@ class mel_signatures extends bnum_plugin
         $encodedContent = ($uriPath |> file_get_contents(...) |> base64_encode(...));
         $contentType = mime_content_type($uriPath);
         return "data:$contentType;base64,$encodedContent";
+    }
+
+    /**
+     * Logo supplémentaire dans sa période d'affichage (dates JJ-MM-AAAA incluses, heure de Paris).
+     * Une date vide, absente ou mal écrite ne limite pas la période.
+     */
+    #[\NoDiscard('Le résultat indique si le logo doit être affiché')]
+    protected function other_logo_active(): bool
+    {
+        $timezone = new DateTimeZone('Europe/Paris');
+        $today    = (new DateTimeImmutable('today', $timezone))->format('Y-m-d');
+        $start    = $this->config_date('signature_other_logo_start', $timezone);
+        $end      = $this->config_date('signature_other_logo_end', $timezone);
+
+        return ($start === null || $today >= $start) && ($end === null || $today <= $end);
+    }
+
+    /**
+     * Date JJ-MM-AAAA de la configuration, convertie en AAAA-MM-JJ pour la comparer.
+     * Renvoie null si elle est vide ; une date mal écrite est signalée dans les logs Mél.
+     */
+    #[\NoDiscard('La date convertie est le seul résultat de cet appel')]
+    protected function config_date(string $name, DateTimeZone $timezone): ?string
+    {
+        $value = trim((string) $this->rc->config->get($name, ''));
+        if ($value === '') {
+            return null;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!d-m-Y', $value, $timezone);
+        if ($date === false || $date->format('d-m-Y') !== $value) {
+            mel_logs::get_instance()->log(mel_logs::ERROR, "[mel_signatures] $name doit être au format JJ-MM-AAAA (valeur : $value), date ignorée");
+            return null;
+        }
+
+        return $date->format('Y-m-d');
     }
 
     /**

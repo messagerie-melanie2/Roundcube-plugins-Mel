@@ -1,5 +1,9 @@
 <?php
 
+if (!class_exists('bnum_plugin', autoload:false)) {
+    require_once __DIR__."/../bnum/bnum_plugin.php";
+}
+
 /**
  * Plugin Mél Métapage
  *

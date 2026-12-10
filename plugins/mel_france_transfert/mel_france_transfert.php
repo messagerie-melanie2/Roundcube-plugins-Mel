@@ -104,15 +104,20 @@ class mel_france_transfert extends rcube_plugin {
    *   branche pas le javascript sur le bouton « Envoyer ». Le plugin appelant
    *   déclenche alors le parcours via la fonction JS francetransfert_test_and_send().
    *
+   * - `storage_detach` (bool, false par défaut) : true indique que les pièces
+   *   jointes seront sauvegardées sur le stockage (lien ajouté au mail) et non
+   *   envoyées par France Transfert ; ne change que le texte affiché en composition.
+   *
    * @param array $args Arguments du hook startup
    *
    * @return array Arguments (inchangés)
    */
   public function startup($args) {
-    $options = $this->rc->plugins->exec_hook('france_transfert_init', array(
+    $options = $this->rc->plugins->exec_hook('france_transfert_init', [
       'enabled' => true,
-      'intercept_send' => true
-    ));
+      'intercept_send' => true,
+      'storage_detach' => false
+    ]);
 
     if (!$options['enabled']) {
       return $args;
@@ -139,7 +144,8 @@ class mel_france_transfert extends rcube_plugin {
         $max_attachments_size_label = array_search($max_attachments_size, $sizes_list);
       }
       // Modifier le libéllé
-      $this->rc->gettext(['name' => 'maxuploadsize', 'fr_fr' => str_replace('%%max_attachments_size%%', $max_attachments_size_label, $this->gettext('maxuploadsize'))]);
+      $hint_key = $options['storage_detach'] ? 'maxuploadsize_storage' : 'maxuploadsize';
+      $this->rc->gettext(['name' => 'maxuploadsize', 'fr_fr' => str_replace('%%max_attachments_size%%', $max_attachments_size_label, $this->gettext($hint_key))]);
 
       $this->include_script('francetransfert.js');
       $this->rc->output->set_env("max_attachments_size", $max_attachments_size);
@@ -179,8 +185,11 @@ class mel_france_transfert extends rcube_plugin {
 
       $content = $select->show(strval($pref_value));
 
+      // bnum_pj n'est pas chargé en settings (tâche mail) : on le détecte via la config
+      $label_key = in_array('bnum_pj', (array) $this->rc->config->get('plugins', []), true) ? $key . '_detach' : $key;
+
       $args['blocks']['main']['options'][$key] = array(
-              'title' => html::label($field_id, rcube::Q($this->gettext($key))),
+              'title' => html::label($field_id, rcube::Q($this->gettext($label_key))),
               'content' => $content
       );
     }

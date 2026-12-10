@@ -348,10 +348,7 @@ class WebComponnents
             ['bnum-avatar', 'avatar.js'],
             ['bnum-searchbar', 'searchbar.js'],
             ['bnum-helper', 'HTMLBnumHelperElement.js', '/js/lib/webcomponents', 'mel_elastic'],
-            ['bnum-img', 'HTMLColorModePicture.js', '/js/lib/webcomponents', 'mel_elastic'],
-            ['bnum-menu-button', 'HTMLBnumMenuButton.js', '/js/lib/webcomponents', 'mel_elastic'],
-            ['bnum-menu-item', 'HTMLBnumMenuItem.js', '/js/lib/webcomponents', 'mel_elastic'],
-            ['bnum-file-icon', 'HTMLBnumFileIcon.js', '/js/lib/webcomponents', 'mel_elastic']
+            ['bnum-img', 'HTMLColorModePicture.js', '/js/lib/webcomponents', 'mel_elastic']
         ];
 
         // Génération des instances de WebComponentData

@@ -404,7 +404,7 @@ html.dark-mode-custom #searchmenu #s_reset_filters {
   margin-left: auto;
 }
 /* Boutons texte du bloc (« Actions », « + N autres ») : bleu, compacts */
-.bnum-attachments bnum-button[data-variation="tertiary-no-outline"] {
+.bnum-attachments bnum-button[data-variation='tertiary-no-outline'] {
   --bnum-button-padding: 2px 6px;
   --bnum-button-tertiary-no-outline-text-color: var(--bnum-color-primary, #000091);
   --bnum-button-tertiary-no-outline-hover-text-color: var(--bnum-color-primary-hover, #1212ff);
@@ -461,7 +461,6 @@ html.dark-mode-custom #searchmenu #s_reset_filters {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
 /* Ligne de pièce jointe : icône · nom · taille · chevron du menu (bouton ajouté par le core) */
 .bnum-attachments .attachmentslist > li {
   display: flex;
@@ -484,21 +483,9 @@ html.dark-mode-custom #searchmenu #s_reset_filters {
 .bnum-attachments .attachmentslist > li::before {
   content: none;
 }
-bnum-file-icon {
-  display: inline-flex;
-  align-items: center;
+.bnum-attachments bnum-file-icon {
   flex: none;
   order: 0;
-  line-height: 1;
-  color: var(--bnum-color-primary, #000091);
-}
-.bnum-attachments bnum-file-icon > bnum-icon {
-  display: block;
-  width: 1rem;
-  height: 1rem;
-  overflow: hidden;
-  font-size: 1rem;
-  line-height: 1;
 }
 .bnum-attachments .attachmentslist > li > a.filename {
   display: block;
@@ -534,62 +521,10 @@ bnum-file-icon {
 }
 /* Le core dessine son icône avec FontAwesome : on la remplace par un chevron material symbol */
 .bnum-attachments .attachmentslist > li > a.button.dropdown::before {
-  content: "keyboard_arrow_down" !important;
-  font-family: "Material Symbols Outlined" !important;
+  content: 'keyboard_arrow_down' !important;
+  font-family: 'Material Symbols Outlined' !important;
   font-weight: normal !important;
   font-size: 16px;
   line-height: 1;
   margin: 0;
-}
-
-bnum-menu-button {
-  position: relative;
-  display: inline-block;
-}
-bnum-menu-item:focus-visible {
-  outline: 2px solid var(--bnum-color-primary, #000091);
-  outline-offset: 2px;
-}
-.bnum-menu-button__menu {
-  position: absolute;
-  right: 0;
-  z-index: 1000;
-  min-width: 18rem;
-  margin-top: var(--bnum-space-xs, 0.25rem);
-  padding: var(--bnum-space-xs, 0.25rem) 0;
-  background: var(--bnum-color-background, #ffffff);
-  border: 1px solid var(--bnum-color-border, #dddddd);
-  border-radius: var(--bnum-radius-s, 4px);
-  box-shadow: var(--bnum-shadow-m, 0 4px 12px rgba(0, 0, 0, 0.15));
-}
-.bnum-menu-button__menu[hidden] {
-  display: none;
-}
-bnum-menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--bnum-space-s, 0.5rem);
-  padding: var(--bnum-space-s, 0.5rem) var(--bnum-space-m, 1rem);
-  color: var(--bnum-menu-item-color, var(--bnum-color-primary, #000091));
-  cursor: pointer;
-}
-bnum-menu-item + bnum-menu-item {
-  border-top: 1px solid var(--bnum-color-border, #dddddd);
-}
-bnum-menu-item:hover {
-  background: var(--bnum-color-surface-hover, #eeeeee);
-}
-bnum-menu-item[data-variation='danger'] {
-  color: var(--bnum-menu-item-danger-color, var(--bnum-color-danger, #ce0500));
-}
-bnum-menu-item[aria-disabled='true'] {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-.bnum-menu-item__text {
-  display: flex;
-  flex-direction: column;
-}
-.bnum-menu-item__description {
-  font-size: var(--bnum-font-size-xs, 0.75rem);
 }

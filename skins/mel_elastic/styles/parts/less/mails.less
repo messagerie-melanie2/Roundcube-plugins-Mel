@@ -1,4 +1,4 @@
-//compress:false
+//compress:true
 
 #input-search-mail {
   position: relative;
@@ -473,6 +473,16 @@ table.messagelist {
   max-height: calc(100% - 120px);
 }
 
+// Thème sombre : le survol d'un dossier utilise les tokens du design system
+// (le fond clair hérité des variables legacy du thème n'est pas adapté au sombre).
+html.dark-mode,
+html.dark-mode-custom {
+  #folderlist-content ul li.mailbox:not(.selected):hover > a:first-of-type {
+    background-color: var(--bnum-color-list-hover);
+    color: var(--bnum-body-text-color, var(--bnum-text-primary));
+  }
+}
+
 .footer {
   //On fixe le footer en bas de la colonne
   position: absolute;
@@ -688,6 +698,10 @@ html.dark-mode-custom {
   margin: 0;
   padding: 0;
   list-style: none;
+  // Le thème colore la liste entière (--layout-content-message-partheaders) :
+  // visible dans les cellules vides de la grille, ce bloc porte ses propres bordures.
+  background: transparent;
+  border: 0 !important;
 }
 /* Anciens liens ajoutés par les plugins, remplacés par le menu "Actions" */
 .bnum-attachments a.filesaveall,

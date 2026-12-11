@@ -206,6 +206,11 @@ class mel_doubleauth extends bnum_plugin
         $this->rc->output->set_env('double_authentification_adresse_recuperation', driver_mel::gi()->getUser()->double_authentification_adresse_recuperation);
         $this->rc->output->set_env("_url", $url);
 
+
+        if (driver_mel::gi()->getUser()->is_external) {
+            $this->rc->output->set_env('_da_task_after_login', 'settings');
+        }
+
         $this->rc->output->send('login');
     }
 

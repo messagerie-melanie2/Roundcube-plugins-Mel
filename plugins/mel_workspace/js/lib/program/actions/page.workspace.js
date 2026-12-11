@@ -7,6 +7,9 @@ import { NavBarManager } from '../navbar.generator.js';
 import { WorkspaceObject } from '../WorkspaceObject.js';
 import { WorkspaceFullscreen } from '../workspace.fullscreen.js';
 
+// Au-delà de cette limite, Outlook et certains logiciels de messagerie refusent d'ouvrir le lien mailto.
+const MAX_MAILTO_LENGTH = 2000;
+
 export class WorkspacePage extends WorkspaceObject {
   /** @type {WorkspaceFullscreen} Partagé avec `OnQuit` (statique) */
   static #_fullscreen = new WorkspaceFullscreen();
@@ -158,10 +161,33 @@ export class WorkspacePage extends WorkspaceObject {
             this.workspace.users.get(this.get_env('current_user').email)
               .external
           ) {
-            window.open(`mailto:${mails}`, '_blank');
+            const mailto = `mailto:${mails}`;
+
+            if (mailto.length <= MAX_MAILTO_LENGTH) {
+              Top.top().location.href = mailto;
+            } else {
+              navigator.clipboard.writeText(mails.replaceAll(',', '; ')).then(
+                () =>
+                  this.rcmail(true).display_message(
+                    this.getLocalization('participants_emails_copied', {
+                      plugin: 'mel_workspace',
+                    }),
+                    'confirmation',
+                    10000,
+                  ),
+                () =>
+                  this.rcmail(true).display_message(
+                    this.getLocalization('participants_emails_copy_error', {
+                      plugin: 'mel_workspace',
+                    }),
+                    'error',
+                  ),
+              );
+              Top.top().location.href = 'mailto:';
+            }
           } else {
-            this.open_compose_step({
-              to: mails,
+            this.rcmail().open_compose_step({
+              wsp_members: this.workspace.uid,
             });
           }
           break;

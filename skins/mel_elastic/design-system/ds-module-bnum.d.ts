@@ -1155,6 +1155,8 @@ declare abstract class BnumElementInternal extends BnumElement {
 	protected _p_hasState(state: string): boolean;
 }
 export type AlertVariation = "info" | "success" | "warning" | "error" | "custom";
+export type AlertSize = "sm" | "md";
+export type AlertRole = "status" | "alert";
 export type BnumAlertCreateOptions = {
 	variation?: AlertVariation;
 	/** Titre de l'alerte (slot `title`). */
@@ -1162,6 +1164,8 @@ export type BnumAlertCreateOptions = {
 	/** Icône (Material Symbols), utilisée par la variation `custom`. */
 	icon?: string;
 	closable?: boolean;
+	size?: AlertSize;
+	role?: AlertRole;
 };
 /**
  * Alerte : message contextuel d'information, de succès, d'avertissement ou d'erreur.
@@ -1186,6 +1190,9 @@ export type BnumAlertCreateOptions = {
  * @structure Erreur
  * <bnum-alert-error><span slot="title">Erreur</span>Une erreur est survenue.</bnum-alert-error>
  *
+ * @structure Courte (alias type, size sm)
+ * <bnum-alert type="success" data-size="sm">Dossier créé et sélectionné</bnum-alert>
+ *
  * @structure Personnalisée
  * <bnum-alert data-variation="custom" data-icon="rocket_launch">Alerte avec une icône au choix.</bnum-alert>
  *
@@ -1202,6 +1209,9 @@ export type BnumAlertCreateOptions = {
  * @state variation-custom - Variation personnalisée.
  *
  * @attr {'info' | 'success' | 'warning' | 'error' | 'custom'} (optional) (default:'info') data-variation - Variation de l'alerte.
+ * @attr {'info' | 'success' | 'error' | 'warning' | 'custom'} (optional) type - Alias de `data-variation` (ignoré si `data-variation` est présent).
+ * @attr {'sm' | 'md'} (optional) (default:'md') data-size - Taille de l'alerte (`sm` : compacte).
+ * @attr {'status' | 'alert'} (optional) data-role - Force le rôle ARIA (par défaut `alert` pour warning/error, `status` sinon).
  * @attr {string} (optional) data-icon - Icône (Material Symbols) de la variation `custom`.
  * @attr {any} (optional) closable - Affiche le bouton de fermeture.
  *
@@ -1226,6 +1236,17 @@ export declare class HTMLBnumAlert extends BnumElementInternal {
 	 */
 	get variation(): AlertVariation;
 	set variation(value: AlertVariation);
+	/**
+	 * Taille de l'alerte : `sm` (compacte) ou `md` (par défaut).
+	 */
+	get size(): AlertSize;
+	set size(value: AlertSize);
+	/**
+	 * Rôle ARIA de l'alerte. Par défaut : `alert` pour warning/error, `status` sinon.
+	 * Un rôle explicite (`data-role`) prend le pas sur ce calcul.
+	 */
+	get liveRole(): AlertRole;
+	set liveRole(value: AlertRole);
 	constructor();
 	protected _p_buildDOM(): void;
 	protected _p_update(): void;
@@ -1234,7 +1255,7 @@ export declare class HTMLBnumAlert extends BnumElementInternal {
 	 * @param description Texte de description.
 	 * @param options Variation, titre, icône (variation `custom`) et fermeture.
 	 */
-	static Create(description: string, { variation, title, icon, closable, }?: BnumAlertCreateOptions): HTMLBnumAlert;
+	static Create(description: string, { variation, title, icon, closable, size, role, }?: BnumAlertCreateOptions): HTMLBnumAlert;
 }
 /**
  * Alerte de variation « info ».
@@ -1298,7 +1319,7 @@ export declare class HTMLBnumAlertCustom extends HTMLBnumAlert {
 	constructor();
 	protected get _p_forcedVariation(): AlertVariation;
 }
-export type BnumBadgeVariation = "primary" | "secondary" | "danger";
+export type BnumBadgeVariation = "primary" | "secondary" | "danger" | "info" | "neutral" | "success" | "error";
 /**
  * Badge d'information.
  *
@@ -1317,15 +1338,31 @@ export type BnumBadgeVariation = "primary" | "secondary" | "danger";
  * @structure Danger
  * <bnum-badge data-value="42" data-variation="danger" circle></bnum-badge>
  *
+ * @structure Info (style DSFR, texte en majuscules)
+ * <bnum-badge data-value="Dernier utilisé" data-variation="info"></bnum-badge>
+ *
+ * @structure Neutre
+ * <bnum-badge data-value="Fréquent" data-variation="neutral"></bnum-badge>
+ *
+ * @structure Succès
+ * <bnum-badge data-value="Validé" data-variation="success"></bnum-badge>
+ *
+ * @structure Erreur
+ * <bnum-badge data-value="Refusé" data-variation="error"></bnum-badge>
+ *
  * @state has-value - Le badge a une valeur.
  * @state no-value - Le badge n'a pas de valeur.
  * @state is-circle - Le badge est en mode cercle.
  * @state variation-primary - Le badge utilise la variation primaire.
  * @state variation-secondary - Le badge utilise la variation secondaire.
  * @state variation-danger - Le badge utilise la variation danger.
+ * @state variation-info - Le badge utilise la variation info.
+ * @state variation-neutral - Le badge utilise la variation neutre.
+ * @state variation-success - Le badge utilise la variation succès.
+ * @state variation-error - Le badge utilise la variation erreur.
  *
  * @attr {string} data-value - Valeur affichée dans le badge.
- * @attr {'primary' | 'secondary' | 'danger'} (optional) (default:'primary') data-variation - Variation du badge.
+ * @attr {'primary' | 'secondary' | 'danger' | 'info' | 'neutral' | 'success' | 'error'} (optional) (default:'primary') data-variation - Variation du badge.
  * @attr {any} (optional) circle - Indique si le badge doit être affiché en cercle.
  *
  * @cssvar {inline-block} --bnum-badge-display - Permet de surcharger la propriété CSS display du badge.
@@ -1340,6 +1377,12 @@ export type BnumBadgeVariation = "primary" | "secondary" | "danger";
  * @cssvar {thin} --bnum-badge-size - Permet de surcharger l’épaisseur de la bordure pour la variation "secondary".
  * @cssvar {#ce0500} --bnum-badge-danger-color - Définit la couleur de fond du badge en variation "danger".
  * @cssvar {#f5f5fe} --bnum-badge-danger-text-color - Définit la couleur du texte du badge en variation "danger".
+ * @cssvar {#e8edff} --bnum-badge-info-color - Définit la couleur de fond du badge en variation "info".
+ * @cssvar {#000091} --bnum-badge-info-text-color - Définit la couleur du texte du badge en variation "info".
+ * @cssvar {#eeeeee} --bnum-badge-neutral-color - Définit la couleur de fond du badge en variation "neutral".
+ * @cssvar {#161616} --bnum-badge-neutral-text-color - Définit la couleur du texte du badge en variation "neutral".
+ * @cssvar {#18753c} --bnum-badge-success-text-color - Définit la couleur du texte (et de la teinte de fond) du badge en variation "success".
+ * @cssvar {#ce0500} --bnum-badge-error-text-color - Définit la couleur du texte (et de la teinte de fond) du badge en variation "error".
  *
  */
 export declare class HTMLBnumBadge extends BnumElementInternal {
@@ -1489,11 +1532,21 @@ export declare const ButtonVariation: {
 	readonly PRIMARY: "primary";
 	readonly SECONDARY: "secondary";
 	readonly TERTIARY: "tertiary";
+	readonly TERTIARY_NO_OUTLINE: "tertiary-no-outline";
 	readonly DANGER: "danger";
 };
 export declare const IconPosition: {
 	readonly LEFT: "left";
 	readonly RIGHT: "right";
+};
+declare const ButtonSize: {
+	readonly SMALL: "sm";
+	readonly MEDIUM: "md";
+};
+declare const ButtonType: {
+	readonly BUTTON: "button";
+	readonly SUBMIT: "submit";
+	readonly RESET: "reset";
 };
 export declare const HideTextOnLayoutSize: {
 	readonly SMALL: "small";
@@ -1503,6 +1556,14 @@ export declare const HideTextOnLayoutSize: {
  * Type représentant les variations possibles du bouton.
  */
 export type ButtonVariation = ValueOf<typeof ButtonVariation>;
+/**
+ * Taille du bouton.
+ */
+export type ButtonSize = ValueOf<typeof ButtonSize>;
+/**
+ * Comportement du bouton dans un formulaire.
+ */
+export type ButtonType = ValueOf<typeof ButtonType>;
 /**
  * Position possible de l'icône dans le bouton.
  */
@@ -1526,6 +1587,8 @@ export type BnumButtonCreateOptions = {
 	rounded?: boolean;
 	loading?: boolean;
 	hideOn?: Nullable<HideTextOnLayoutSize>;
+	size?: ButtonSize;
+	type?: ButtonType;
 };
 /**
  * Composant bouton principal de la bibliothèque Bnum.
@@ -1538,6 +1601,18 @@ export type BnumButtonCreateOptions = {
  *
  * @structure Bouton secondaire
  * <bnum-button data-variation="secondary">Texte du bouton</bnum-button>
+ *
+ * @structure Bouton tertiaire
+ * <bnum-button data-variation="tertiary">Texte du bouton</bnum-button>
+ *
+ * @structure Bouton tertiaire sans contour
+ * <bnum-button data-variation="tertiary-no-outline">Texte du bouton</bnum-button>
+ *
+ * @structure Petit bouton
+ * <bnum-button data-size="sm">Texte du bouton</bnum-button>
+ *
+ * @structure Bouton de soumission de formulaire
+ * <form><bnum-button type="submit">Envoyer</bnum-button></form>
  *
  * @structure Bouton danger
  * <bnum-button data-variation="danger">Texte du bouton</bnum-button>
@@ -1571,11 +1646,16 @@ export type BnumButtonCreateOptions = {
  * @state primary - Actif si le bouton est de type primaire
  * @state secondary - Actif si le bouton est de type secondaire
  * @state tertiary - Actif si le bouton est de type tertiaire
+ * @state tertiary-no-outline - Actif si le bouton est de type tertiaire sans contour
  * @state danger - Actif si le bouton est de type danger
+ * @state size-sm - Actif pour un petit bouton
+ * @state size-md - Actif pour un bouton de taille standard
  *
  * @attr {boolean | undefined} (optional) rounded - Rend le bouton arrondi
  * @attr {boolean | undefined} (optional) loading - Met le bouton en état de chargement et le désactive
  * @attr {boolean | undefined} (optional) disabled - Désactive le bouton
+ * @attr {'button' | 'submit' | 'reset'} (optional) (default: 'button') type - Comportement dans un formulaire parent (le bouton est associé au formulaire)
+ * @attr {'sm' | 'md'} (optional) (default: 'md') data-size - Taille du bouton
  * @attr {Optional<ButtonVariation>} (optional) (default: ButtonVariation.PRIMARY) data-variation - Variation du bouton (primary, secondary, etc.)
  * @attr {string | undefined} (optional) data-icon - Icône affichée dans le bouton
  * @attr {IconPosition | undefined} (optional) (default: IconPosition.RIGHT) data-icon-pos - Position de l'icône (gauche ou droite)
@@ -1644,6 +1724,10 @@ export type BnumButtonCreateOptions = {
 export declare class HTMLBnumButton extends BnumElementInternal {
 	#private;
 	/**
+	 * Associe le bouton à son formulaire parent (soumission / réinitialisation).
+	 */
+	static readonly formAssociated = true;
+	/**
 	 * Événement déclenché lors du changement d'état de chargement.
 	 */
 	accessor onloadingstatechange: LoadingStateChangedEvent;
@@ -1666,6 +1750,20 @@ export declare class HTMLBnumButton extends BnumElementInternal {
 	 */
 	get variation(): ButtonVariation;
 	set variation(value: ButtonVariation);
+	/**
+	 * Taille du bouton (sm, md).
+	 */
+	get size(): ButtonSize;
+	set size(value: ButtonSize);
+	/**
+	 * Comportement du bouton dans un formulaire (button, submit, reset).
+	 */
+	get type(): ButtonType;
+	set type(value: ButtonType);
+	/**
+	 * Formulaire auquel le bouton est associé.
+	 */
+	get form(): Nullable<HTMLFormElement>;
 	/**
 	 * Icône affichée dans le bouton.
 	 */
@@ -1798,6 +1896,113 @@ export declare class HTMLBnumCerbereButton extends BnumElement {
 	 * @param options URL d'authentification et URL d'information.
 	 */
 	static Create({ href, infoUrl, }?: BnumCerbereButtonCreateOptions): HTMLBnumCerbereButton;
+}
+export type BnumCheckboxDetail = BasicDetail<HTMLBnumCheckbox, Event>;
+/**
+ * Case à cocher (style DSFR), associée aux formulaires.
+ *
+ * Gère trois états visuels : non cochée, cochée et **partiellement cochée**
+ * (`indeterminate`, utile pour un « Tout sélectionner »). Une interaction de
+ * l'utilisateur sort la case de l'état partiel, comme une case native.
+ * Le libellé vient du slot par défaut ou de l'attribut `label`.
+ *
+ * @structure Simple
+ * <bnum-checkbox label="J'accepte les conditions"></bnum-checkbox>
+ *
+ * @structure Cochée
+ * <bnum-checkbox checked>Recevoir les notifications</bnum-checkbox>
+ *
+ * @structure Partiellement cochée
+ * <bnum-checkbox indeterminate label="Tout sélectionner"></bnum-checkbox>
+ *
+ * @structure Désactivée
+ * <bnum-checkbox disabled label="Option indisponible"></bnum-checkbox>
+ *
+ * @slot (default) - Libellé de la case (prioritaire sur l'attribut `label`).
+ *
+ * @state checked - La case est cochée.
+ * @state indeterminate - La case est partiellement cochée.
+ * @state disabled - La case est désactivée.
+ *
+ * @attr {string} (optional) label - Libellé, si le slot par défaut est vide.
+ * @attr {boolean} (optional) checked - Case cochée.
+ * @attr {boolean} (optional) indeterminate - Case partiellement cochée.
+ * @attr {boolean} (optional) disabled - Désactive la case.
+ * @attr {boolean} (optional) required - La case doit être cochée pour valider le formulaire.
+ * @attr {string} (optional) (default:'on') value - Valeur envoyée avec le formulaire quand la case est cochée.
+ * @attr {string} (optional) name - Nom du champ de formulaire.
+ *
+ * @event {CustomEvent<BnumCheckboxDetail>} change - Déclenché quand l'utilisateur coche ou décoche la case.
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-checkbox-color - Couleur de la bordure et du fond coché.
+ * @cssvar {1.5rem} --bnum-checkbox-size - Taille de la case.
+ * @cssvar {#929292} --bnum-checkbox-disabled-color - Couleur de la case désactivée.
+ */
+export declare class HTMLBnumCheckbox extends BnumElementInternal {
+	#private;
+	/**
+	 * Associe la case au formulaire parent (valeur, validation, réinitialisation).
+	 */
+	static readonly formAssociated = true;
+	/**
+	 * Indique si la case est cochée.
+	 */
+	get checked(): boolean;
+	set checked(value: boolean);
+	/**
+	 * Indique si la case est partiellement cochée.
+	 */
+	get indeterminate(): boolean;
+	set indeterminate(value: boolean);
+	/**
+	 * Indique si la case est désactivée.
+	 */
+	get disabled(): boolean;
+	set disabled(value: boolean);
+	/**
+	 * Indique si la case doit être cochée pour valider le formulaire.
+	 */
+	get required(): boolean;
+	set required(value: boolean);
+	/**
+	 * Valeur envoyée avec le formulaire quand la case est cochée.
+	 */
+	get value(): string;
+	set value(value: string);
+	/**
+	 * Nom du champ de formulaire.
+	 */
+	get name(): string;
+	set name(value: string);
+	/**
+	 * Formulaire auquel la case est associée.
+	 */
+	get form(): Nullable<HTMLFormElement>;
+	constructor();
+	protected _p_attachCustomShadow(): Nullable<ShadowRoot>;
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	/**
+	 * Restaure l'état initial lors de la réinitialisation du formulaire.
+	 */
+	formResetCallback(): void;
+	/**
+	 * Répercute la désactivation d'un `fieldset` parent.
+	 */
+	formDisabledCallback(disabled: boolean): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée une case à cocher via JavaScript.
+	 * @param label Libellé de la case
+	 * @param options Nom, valeur et état initial
+	 */
+	static Create(label: string, { name, value, checked, indeterminate, disabled, }?: {
+		name?: string;
+		value?: string;
+		checked?: boolean;
+		indeterminate?: boolean;
+		disabled?: boolean;
+	}): HTMLBnumCheckbox;
 }
 /**
  * Bouton Bnum de type "Danger".
@@ -2003,6 +2208,53 @@ export declare class HTMLBnumDivider extends BnumElement {
 	 */
 	static Create(label?: string): HTMLBnumDivider;
 }
+/** Icône utilisée quand l'extension est inconnue. */
+export declare const DEFAULT_FILE_ICON = "description";
+/**
+ * Extensions (ou types génériques) associées à chaque icône Material Symbol.
+ */
+export declare const FILE_ICONS_BY_EXTENSION: Readonly<Record<string, readonly string[]>>;
+/**
+ * Icône décorative représentant le type d'un fichier.
+ *
+ * Volontairement sans contenu propre : le nom du fichier et ses actions restent
+ * des éléments frères. L'hôte est masqué aux technologies d'assistance (`aria-hidden`).
+ *
+ * @category FileIcon
+ *
+ * @structure Extension PDF
+ * <bnum-file-icon data-type="pdf"></bnum-file-icon>
+ *
+ * @structure Image
+ * <bnum-file-icon data-type="png"></bnum-file-icon>
+ *
+ * @structure Archive
+ * <bnum-file-icon data-type="zip"></bnum-file-icon>
+ *
+ * @structure Icône forcée
+ * <bnum-file-icon data-type="pdf" data-icon="picture_as_pdf"></bnum-file-icon>
+ *
+ * @attr {string} (optional) data-type - Extension ou type du fichier (ex. `pdf`), sert à choisir l'icône. Insensible à la casse.
+ * @attr {string} (optional) data-icon - Force le nom de l'icône Material Symbol (prioritaire sur `data-type`).
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-file-icon-color - Couleur de l'icône.
+ * @cssvar {1rem} --bnum-file-icon-size - Taille de l'icône.
+ */
+export declare class HTMLBnumFileIcon extends BnumElement {
+	#private;
+	/** Nom de l'icône Material Symbol affichée. */
+	get icon(): string;
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Retourne l'icône Material Symbol correspondant à une extension.
+	 * @param type Extension ou type de fichier (insensible à la casse).
+	 * @returns Nom de l'icône, {@link DEFAULT_FILE_ICON} si inconnue.
+	 */
+	static IconFor(type: string): string;
+}
 /**
  * Composant Web Component utilitaire "Fragment".
  * * Ce composant agit comme un conteneur logique pour regrouper des éléments du DOM
@@ -2113,6 +2365,10 @@ export declare const INPUT_STYLE_STATES: CSSStyleSheet;
  * fonctionnalités combinées).
  *
  * @summary Champ de saisie enrichi avec gestion d'états, icônes, bouton interne et accessibilité.
+ *
+ * @attr {string} (optional) label - Texte du label (alternative au contenu du slot par défaut).
+ * @attr {string} (optional) hint - Texte d'aide (alternative au slot `hint`) ; référencé par `aria-describedby`.
+ * @attr {string} (optional) error - Message d'erreur : place le champ en état `error` et remplit le slot `error`.
  *
  * @slot default - Contenu du label principal du champ.
  * @slot hint - Contenu de l'indice d'utilisation (hint) du champ.
@@ -2942,6 +3198,191 @@ export declare class HTMLBnumInputUsername extends BnumElement {
 	protected _p_buildDOM(): void;
 	protected _p_update(): void;
 }
+export type BnumSkeletonShape = "rect" | "text" | "circle";
+/**
+ * Espace réservé animé affiché pendant le chargement d'un contenu (style DSFR).
+ *
+ * Le composant est purement décoratif : il est masqué aux technologies
+ * d'assistance (`aria-hidden`). C'est au composant qui l'utilise d'annoncer
+ * son état de chargement, par exemple avec `aria-busy="true"`.
+ * L'animation est désactivée si l'utilisateur demande moins de mouvement.
+ *
+ * @structure Rectangle (par défaut)
+ * <bnum-skeleton style="--bnum-skeleton-height: 6rem"></bnum-skeleton>
+ *
+ * @structure Texte sur trois lignes
+ * <bnum-skeleton data-shape="text" data-lines="3"></bnum-skeleton>
+ *
+ * @structure Cercle (avatar)
+ * <bnum-skeleton data-shape="circle" style="--bnum-skeleton-width: 4rem"></bnum-skeleton>
+ *
+ * @attr {'rect' | 'text' | 'circle'} (optional) (default:'rect') data-shape - Forme du skeleton.
+ * @attr {number} (optional) (default:1) data-lines - Nombre de lignes pour la forme `text` (1 à 20).
+ *
+ * @cssvar {100%} --bnum-skeleton-width - Largeur du skeleton (3rem pour un cercle).
+ * @cssvar {4rem} --bnum-skeleton-height - Hauteur de la forme `rect`.
+ * @cssvar {1rem} --bnum-skeleton-line-height - Hauteur d'une ligne de la forme `text`.
+ * @cssvar {0.5rem} --bnum-skeleton-line-gap - Espacement entre les lignes de la forme `text`.
+ * @cssvar {4px} --bnum-skeleton-radius - Arrondi des blocs.
+ * @cssvar {1.5s} --bnum-skeleton-duration - Durée d'un cycle d'animation.
+ * @cssvar {running} --bnum-skeleton-animation-state - État de l'animation (`paused` pour la figer).
+ * @cssvar {#eeeeee} --bnum-color-skeleton - Couleur de fond.
+ * @cssvar {#f6f6f6} --bnum-color-skeleton-highlight - Couleur du reflet animé.
+ */
+export declare class HTMLBnumSkeleton extends BnumElement {
+	#private;
+	/**
+	 * Forme du skeleton (`rect` si l'attribut est absent ou invalide).
+	 */
+	get shape(): BnumSkeletonShape;
+	set shape(value: BnumSkeletonShape);
+	/**
+	 * Nombre de lignes affichées pour la forme `text` (entre 1 et 20).
+	 */
+	get lines(): number;
+	set lines(value: number);
+	constructor();
+	/**
+	 * Masque le skeleton aux technologies d'assistance.
+	 */
+	protected _p_preload(): void;
+	protected _p_buildDOM(container: ShadowRoot | HTMLElement): void;
+	protected _p_update(): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée un skeleton via JavaScript.
+	 * @param shape Forme du skeleton (`rect` par défaut)
+	 * @param lines Nombre de lignes, pour la forme `text`
+	 */
+	static Create(shape?: BnumSkeletonShape, lines?: Nullable<number>): HTMLBnumSkeleton;
+}
+export interface TypeDetail<T extends Event> {
+	innerEvent: T;
+	caller: HTMLBnumPicture;
+}
+export type ImgLoadedCallback = (args: TypeDetail<Event>) => void;
+export type ImgLoadedEvent = JsEvent<ImgLoadedCallback>;
+export type ImgErrorCallback = (args: TypeDetail<ErrorEvent>) => void;
+export type ImgErrorEvent = JsEvent<ImgErrorCallback>;
+export type BnumPictureLoadState = "loading" | "loaded" | "error";
+/**
+ * Élément web personnalisé permettant d'afficher une image qui s'adapte automatiquement au mode sombre ou clair de l'interface.
+ *
+ * Le composant utilise des variables CSS pour gérer les différentes versions de l'image en fonction du thème.
+ *
+ * ## Attributs
+ * - `src` : L'URL de l'image à afficher.
+ * - `alt` : Texte alternatif pour l'image.
+ *
+ * ## Evènements
+ * - `load` : Déclenché lorsque l'image est chargée avec succès.
+ * - `error` : Déclenché si une erreur survient lors du chargement de l'image.
+ *
+ * Tant que l'image n'est pas chargée, un `bnum-skeleton` est affiché à sa place
+ * (`data-state="loading"`, `aria-busy="true"`). Il reste affiché, sans animation,
+ * si le chargement échoue (`data-state="error"`). Donnez des dimensions au
+ * composant (`width`/`height`) pour que le skeleton occupe la bonne place.
+ *
+ * @structure Image avec -light dans le nom de fichier
+ * <bnum-img src="assets/icon-light.png" alt="Description"></bnum-img>
+ *
+ * @structure Image sans -light dans le nom de fichier
+ * <bnum-img src="assets/logo.png" alt="Description"></bnum-img>
+ *
+ * @cssvar {var(--_image-light)} --_image-url - Url de l'image de la balise `img`. Ne pas modifier, sauf lors de la surcharge dans votre système de mode sombre.
+ * @cssvar {} --_image-dark - Variable à assigner à `--_image-url` en mode sombre. Ne pas modifier.
+ * @cssvar {} --_image-light - Ne pas modifier.
+ *
+ * @attr {string} src - Source de l'image
+ * @attr {'loading' | 'loaded' | 'error'} data-state - (lecture seule) État du chargement, géré par le composant.
+ *
+ * @cssvar {2rem} --bnum-img-placeholder-width - Largeur minimale pendant le chargement (si le composant n'a pas de dimensions).
+ * @cssvar {2rem} --bnum-img-placeholder-height - Hauteur minimale pendant le chargement (si le composant n'a pas de dimensions).
+ *
+ * @class
+ * @extends BnumElement
+ * @example
+ * <bnum-img src="image-light.png" alt="Description"></bnum-img>
+ */
+export declare class HTMLBnumPicture extends BnumElement {
+	#private;
+	/**
+	 * Evènement lorsque l'image est chargée.
+	 */
+	accessor onimageload: ImgLoadedEvent;
+	/**
+	 * Evènement lorsque l'image n'arrive pas à chargée.
+	 */
+	accessor onimageerror: ImgErrorEvent;
+	/**
+	 * Retourne l'URL de l'image.
+	 * Permet d'obtenir la valeur de l'attribut 'src'.
+	 * @readonly
+	 */
+	get src(): Nullable<string>;
+	/**
+	 * Retourne l'URL de l'image en mode sombre.
+	 * Génère dynamiquement l'URL pour le mode sombre à partir de l'attribut 'src'.
+	 * @type {string}
+	 * @readonly
+	 */
+	get darkUrl(): Nullable<string>;
+	/**
+	 * Retourne l'élément image HTML associé.
+	 * Permet d'accéder directement à l'élément <img> du composant.
+	 * @type
+	 * @readonly
+	 */
+	get picture(): Nullable<HTMLImageElement>;
+	/**
+	 * Constructeur de l'élément BnumHTMLPicture.
+	 * Initialise l'observateur de mutations et les gestionnaires d'attributs.
+	 */
+	constructor();
+	protected _p_detach(): void;
+	/**
+	 * Construit le DOM du composant.
+	 * Crée l'élément <img> et initialise ses attributs.
+	 * @param container - Le conteneur dans lequel insérer l'image.
+	 * @protected
+	 */
+	protected _p_buildDOM(container: ShadowRoot | HTMLElement): void;
+	/**
+	 * Met à jour le composant lors d'un changement d'attribut.
+	 * Actualise l'image et ses propriétés selon les nouveaux attributs.
+	 * @param name - Nom de l'attribut modifié.
+	 * @protected
+	 */
+	protected _p_update(name: string): void;
+	/**
+	 * Attache les gestionnaires d'événements à l'image.
+	 * Permet de réagir aux événements 'load' et 'error' de l'image.
+	 * @protected
+	 */
+	/**
+	 * Appelé à chaque connexion au DOM (contrairement à `_p_attach`, appelé une seule fois) :
+	 * `_p_detach` a annulé la sonde et l'observateur, on les relance.
+	 */
+	protected _p_DOM(): void;
+	private _onImgLoaded;
+	private _onImgError;
+	/**
+	 * Crée un nouvel élément BnumHTMLPicture avec la source spécifiée.
+	 * Permet d'instancier facilement le composant avec une image donnée.
+	 * @param src - L'URL de l'image à afficher.
+	 * @returns
+	 * @static
+	 */
+	static Create(src: string): HTMLBnumPicture;
+	static get IMG_SRC_POSTFIXES(): {
+		readonly LIGHT: "-light";
+		readonly DARK: "-dark";
+	};
+	static get EVENTS(): {
+		readonly LOAD: "load";
+		readonly ERROR: "error";
+	};
+}
 /**
  * Composant de substitution transparent qui se comporte comme un `<span>` vide
  * lorsqu'aucun nœud ne lui est assigné, ou comme un conteneur natif dès qu'un
@@ -3373,6 +3814,10 @@ export interface BnumSelectUi {
 	 * select interne
 	 */
 	select: HTMLSelectElement;
+	/**
+	 * conteneur du message d'erreur
+	 */
+	error: HTMLElement;
 }
 export type Value = string | number | boolean;
 /**
@@ -3433,8 +3878,10 @@ export type BnumSelectAddOptionObject = {
  *
  * @slot label - Légende du select
  * @slot hint - Légende additionnel
+ * @slot error - Message d'erreur
  *
  * @attr {undefined | boolean} (optional) no-legend - Cache visuellement la légende. (Ne dispence pas d'en mettre une.)
+ * @attr {undefined | string} (optional) error - Message d'erreur : place le select en état erreur (`aria-invalid`, `aria-describedby`). Le slot `error` produit le même effet.
  * @attr {undefined | string} (optional) name - Nom de l'élément
  * @attr {undefined | string} (optional) data-legend - Texte de la légende. Est écrasé si le slot est défini.
  * @attr {undefined | string} (optional) data-hint - Texte additionnel de la légende. Est écrasé si le slot est défini.
@@ -4085,6 +4532,47 @@ export declare class HTMLBnumAvatarAction extends BnumElementInternal {
 		/** L'état d'action est forcé **et** l'élément est simultanément survolé. */
 		readonly FORCED_AND_ACTIVE: StateSymbol;
 	};
+}
+export type BnumButtonGroupAlign = "left" | "right" | "between";
+/**
+ * Regroupe des boutons sur une ligne, avec retour à la ligne automatique
+ * (par exemple le pied d'une modale, y compris avec un zoom à 200 %).
+ *
+ * Le composant expose `role="group"` : ajoutez `aria-label` pour nommer le
+ * groupe quand son rôle n'est pas évident.
+ *
+ * @structure Aligné à droite
+ * <bnum-button-group data-align="right">
+ *   <bnum-button data-variation="secondary">Annuler</bnum-button>
+ *   <bnum-button>Enregistrer</bnum-button>
+ * </bnum-button-group>
+ *
+ * @structure Répartis aux extrémités
+ * <bnum-button-group data-align="between">
+ *   <bnum-button data-variation="tertiary">Retour</bnum-button>
+ *   <bnum-button>Continuer</bnum-button>
+ * </bnum-button-group>
+ *
+ * @slot (default) - Les boutons du groupe.
+ *
+ * @attr {'left' | 'right' | 'between'} (optional) (default:'left') data-align - Alignement des boutons.
+ *
+ * @cssvar {1rem} --bnum-button-group-gap - Espacement entre les boutons.
+ */
+export declare class HTMLBnumButtonGroup extends BnumElement {
+	/**
+	 * Alignement des boutons (`left` si l'attribut est absent ou invalide).
+	 */
+	get align(): BnumButtonGroupAlign;
+	set align(value: BnumButtonGroupAlign);
+	constructor();
+	protected _p_preload(): void;
+	/**
+	 * Crée un groupe de boutons via JavaScript.
+	 * @param align Alignement des boutons (`left` par défaut)
+	 * @param buttons Boutons à ajouter au groupe
+	 */
+	static Create(align?: BnumButtonGroupAlign, ...buttons: HTMLElement[]): HTMLBnumButtonGroup;
 }
 /**
  * Représente un item d'une carte `<bnum-card>` qui peut être mis dans un `bnum-card-list`.
@@ -4778,6 +5266,61 @@ export declare class HTMLBnumCardTitle extends BnumElementInternal {
 	 */
 	static Generate(icon: string | null, text: string, link: string | null): string;
 }
+export type BnumDisclosureToggleDetail = {
+	open: boolean;
+	caller: HTMLBnumDisclosure;
+};
+/**
+ * Section repliable (style DSFR) : un bouton révèle ou masque son contenu.
+ *
+ * Le bouton natif porte `aria-expanded` et `aria-controls` ; le panneau est une
+ * région nommée par ce bouton. Le contenu masqué n'est pas atteignable au clavier.
+ *
+ * @structure Repliée
+ * <bnum-disclosure data-label="Choisir un autre dossier">
+ *   <p>Contenu de la section.</p>
+ * </bnum-disclosure>
+ *
+ * @structure Dépliée, avec icône
+ * <bnum-disclosure open data-label="Options avancées" data-icon="tune">
+ *   <p>Contenu de la section.</p>
+ * </bnum-disclosure>
+ *
+ * @slot (default) - Contenu de la section repliable.
+ * @slot label - Libellé du bouton (prioritaire sur `data-label`).
+ *
+ * @attr {boolean} (optional) open - Section dépliée.
+ * @attr {string} (optional) data-label - Libellé du bouton.
+ * @attr {string} (optional) data-icon - Icône (Material Symbols) affichée avant le libellé.
+ *
+ * @event {CustomEvent<BnumDisclosureToggleDetail>} bnum-disclosure:toggle - Déclenché quand la section s'ouvre ou se ferme.
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-disclosure-color - Couleur du bouton.
+ * @cssvar {0.2s} --bnum-disclosure-transition - Durée de la rotation du chevron.
+ */
+export declare class HTMLBnumDisclosure extends BnumElement {
+	#private;
+	/**
+	 * Indique si la section est dépliée.
+	 */
+	get open(): boolean;
+	set open(value: boolean);
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	/**
+	 * Bascule l'état de la section (dépliée / repliée).
+	 */
+	toggle(): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée une section repliable via JavaScript.
+	 * @param label Libellé du bouton
+	 * @param content Contenu de la section
+	 * @param open Section dépliée au départ (repliée par défaut)
+	 */
+	static Create(label: string, content: Node | string, open?: boolean): HTMLBnumDisclosure;
+}
 /**
  * Composant Web Component représentant un dossier dans une structure arborescente.
  * Gère l'affichage hiérarchique, les badges de notification (non-lus), la sélection et l'état d'expansion.
@@ -5053,6 +5596,121 @@ export declare class HTMLBnumHide extends BnumElementInternal {
 	 */
 	private _handleChange;
 }
+/**
+ * Item d'un menu d'actions, à placer dans un `bnum-menu-button`.
+ *
+ * Le focus (tabindex roulant) et l'activation sont gérés par le `bnum-menu-button` parent.
+ * Un item `aria-disabled="true"` reste focusable mais n'est pas activable.
+ *
+ * Accessibilité : l'hôte porte `role="menuitem"`. Une référence `aria-describedby` ne
+ * traversant pas la frontière du Shadow DOM, l'infobulle est exposée via `title`
+ * (description accessible) et `aria-description`.
+ *
+ * @category Menu
+ *
+ * @structure Défaut
+ * <bnum-menu-item data-command="open">Ouvrir</bnum-menu-item>
+ *
+ * @structure Avec icône
+ * <bnum-menu-item data-icon="download" data-command="download">Télécharger</bnum-menu-item>
+ *
+ * @structure Danger
+ * <bnum-menu-item data-icon="delete" data-variation="danger" data-command="delete">Supprimer</bnum-menu-item>
+ *
+ * @structure Désactivé
+ * <bnum-menu-item aria-disabled="true">Indisponible</bnum-menu-item>
+ *
+ * @structure Description et infobulle
+ * <bnum-menu-item data-icon="cloud_upload" data-description="Vers le stockage" data-tooltip="Enregistre la pièce jointe dans votre espace" data-command="save">Enregistrer</bnum-menu-item>
+ *
+ * @slot default - Libellé de l'item.
+ *
+ * @attr {string} (optional) data-icon - Nom de l'icône Material Symbol.
+ * @attr {'danger'} (optional) data-variation - `danger` pour une action destructrice.
+ * @attr {string} (optional) data-description - Sous-texte affiché sous le libellé.
+ * @attr {string} (optional) data-tooltip - Infobulle (`title`) également exposée aux lecteurs d'écran.
+ * @attr {string} (optional) data-command - Commande transmise dans `detail.command` de `bnum-menu-select`.
+ * @attr {boolean} (optional) aria-disabled - `true` : focusable mais non activable.
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-menu-item-color - Couleur du texte.
+ * @cssvar {var(--bnum-color-danger)} --bnum-menu-item-danger-color - Couleur de la variation `danger`.
+ * @cssvar {var(--bnum-text-hint)} --bnum-menu-item-disabled-color - Couleur de l'item désactivé.
+ */
+export declare class HTMLBnumMenuItem extends BnumElement {
+	#private;
+	/** Commande transmise à l'activation. */
+	get command(): Nullable<string>;
+	/** `true` si l'item n'est pas activable. */
+	get disabled(): boolean;
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	protected static _p_observedAttributes(): string[];
+}
+/** Événement émis à l'activation d'un `bnum-menu-item` non désactivé. */
+export declare const EVENT_MENU_SELECT = "bnum-menu-select";
+/** Détail de l'événement {@link EVENT_MENU_SELECT}. */
+export type MenuSelectDetail = {
+	item: HTMLBnumMenuItem;
+	command: Nullable<string>;
+};
+/**
+ * Bouton ouvrant un menu d'actions (pattern ARIA « menu button »).
+ *
+ * Le déclencheur est un `bnum-button` (`tertiary-no-outline`, icône à droite). Les
+ * `bnum-menu-item` sont reçus dans le slot par défaut et restent dans le DOM de l'appelant.
+ *
+ * Clavier : Entrée/Espace/↓ ouvre (focus sur le 1er item), ↑ ouvre (dernier item),
+ * ↑/↓/Home/End naviguent (tabindex roulant), Échap ferme et rend le focus au bouton,
+ * Tab ferme. Un clic hors du composant ferme le menu.
+ *
+ * Limites : le menu est positionné en `absolute; right: 0` sous le bouton. Il peut être
+ * rogné par un ancêtre en `overflow: hidden` et ne se retourne pas en bord de fenêtre.
+ *
+ * @category Menu
+ *
+ * @structure Défaut
+ * <bnum-menu-button data-label="Actions">
+ *   <bnum-menu-item data-icon="download" data-command="download">Télécharger</bnum-menu-item>
+ *   <bnum-menu-item data-icon="cloud_upload" data-description="Vers le stockage" data-command="save">Enregistrer</bnum-menu-item>
+ *   <bnum-menu-item data-icon="delete" data-variation="danger" data-command="delete">Supprimer</bnum-menu-item>
+ * </bnum-menu-button>
+ *
+ * @structure Item désactivé et infobulle
+ * <bnum-menu-button data-label="Actions">
+ *   <bnum-menu-item data-command="open" data-tooltip="Ouvre dans un nouvel onglet">Ouvrir</bnum-menu-item>
+ *   <bnum-menu-item aria-disabled="true">Indisponible</bnum-menu-item>
+ * </bnum-menu-button>
+ *
+ * @slot default - Les `bnum-menu-item` du menu.
+ *
+ * @state open - Le menu est ouvert.
+ *
+ * @attr {string} data-label - Libellé du bouton.
+ *
+ * @cssvar {var(--bnum-zindex-tooltip)} --bnum-menu-button-zindex - z-index du menu déroulé.
+ * @cssvar {18rem} --bnum-menu-button-min-width - Largeur minimale du menu.
+ *
+ * @event {MenuSelectDetail} bnum-menu-select - Émis (bubbles, composed) à l'activation d'un item non désactivé.
+ * @detail {HTMLBnumMenuItem} item - L'item activé.
+ * @detail {string | null} command - Valeur de `data-command` de l'item.
+ */
+export declare class HTMLBnumMenuButton extends BnumElementInternal {
+	#private;
+	/** `true` si le menu est déroulé. */
+	get isOpen(): boolean;
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	/** Ouvre le menu et focus le premier item. */
+	open(index?: number): this;
+	/**
+	 * Ferme le menu.
+	 * @param restoreFocus Redonne le focus au bouton déclencheur.
+	 */
+	close(restoreFocus?: boolean): this;
+	protected static _p_observedAttributes(): string[];
+}
 export type BnumRadioGroupEvents = {
 	[EVENT_CHANGE$1]: typeof EVENT_CHANGE$1;
 };
@@ -5116,6 +5774,12 @@ export declare class HTMLBnumRadioGroup extends BnumElementInternal {
 	 *
 	 * @returns {HTMLBnumRadio[]} Un tableau contenant les éléments `HTMLBnumRadio`.
 	 */
+	/**
+	 * Valeur du radio coché (chaîne vide si aucun).
+	 * Affecter une valeur coche le radio correspondant ; une valeur inconnue est ignorée.
+	 */
+	get value(): string;
+	set value(value: string);
 	get radios(): HTMLBnumRadio[];
 	constructor();
 	/**
@@ -5159,6 +5823,42 @@ export declare class HTMLBnumRadioGroup extends BnumElementInternal {
 	 * @readonly
 	 */
 	static get EVENTS(): Readonly<BnumRadioGroupEvents>;
+}
+/**
+ * Radio présenté en tuile (style DSFR) : titre, sous-titre et badge optionnel.
+ *
+ * Hérite de `bnum-radio` (valeur, `name`, `checked`, `disabled`, intégration au
+ * formulaire, événement `bnum-radio-tile:change`) et s'utilise dans un `bnum-radio-group`,
+ * qui gère la sélection unique et la navigation aux flèches.
+ *
+ * @structure Tuiles dans un groupe
+ * <bnum-radio-group name="folder" data-label="Accès rapide" data-value="docs">
+ *   <bnum-radio-tile value="docs" data-badge="Dernier utilisé">
+ *     Documents
+ *     <span slot="hint">Mes fichiers / Documents</span>
+ *   </bnum-radio-tile>
+ *   <bnum-radio-tile value="photos" data-badge="Fréquent" data-badge-variant="neutral">
+ *     Photos
+ *     <span slot="hint">Mes fichiers / Photos</span>
+ *   </bnum-radio-tile>
+ * </bnum-radio-group>
+ *
+ * @slot (default) - Titre de la tuile (ou attribut `data-legend`).
+ * @slot hint - Sous-titre de la tuile (ou attribut `data-hint`).
+ *
+ * @attr {string} (optional) data-badge - Texte du badge (aucun badge si absent).
+ * @attr {'info' | 'neutral' | 'success' | 'error'} (optional) (default:'info') data-badge-variant - Variation du badge.
+ *
+ * @cssvar {var(--bnum-color-list)} --bnum-radio-tile-checked-background - Fond de la tuile cochée.
+ * @cssvar {var(--bnum-color-primary)} --bnum-radio-tile-checked-border-color - Bordure de la tuile cochée.
+ * @cssvar {var(--bnum-color-border)} --bnum-radio-tile-border-color - Bordure de la tuile.
+ */
+export declare class HTMLBnumRadioTile extends HTMLBnumRadio {
+	#private;
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(name: string, oldVal: string | null, newVal: string | null): void | Nullable<"break">;
+	protected static _p_observedAttributes(): string[];
 }
 declare enum States {
 	SELECTED = "selected",
@@ -5513,6 +6213,266 @@ export declare class HTMLBnumSegmentedControl extends BnumElementInternal {
 		readonly CHANGE: "bnum-segmented-control:change";
 		readonly ERROR: "bnum-segmented-control:error";
 	};
+}
+export type BnumSelectListItemChangeDetail = {
+	checked: boolean;
+	caller: HTMLBnumSelectListItem;
+};
+declare const EVENT_CHANGE$2 = "bnum-select-list-item:change";
+/**
+ * Ligne cochable d'un `bnum-select-list` : case à cocher, icône, nom et badge.
+ *
+ * @structure Fichier
+ * <bnum-select-list-item data-label="rapport.pdf" data-icon="picture_as_pdf" data-badge="PDF" value="42"></bnum-select-list-item>
+ *
+ * @attr {string} data-label - Nom affiché (et nom accessible de la case).
+ * @attr {string} (optional) value - Valeur de l'item (le libellé par défaut).
+ * @attr {string} (optional) data-icon - Icône (Material Symbols) affichée avant le nom.
+ * @attr {string} (optional) data-badge - Texte du badge (par exemple l'extension du fichier).
+ * @attr {'info' | 'neutral' | 'success' | 'error'} (optional) (default:'neutral') data-badge-variant - Variation du badge.
+ * @attr {boolean} (optional) checked - Item coché.
+ * @attr {boolean} (optional) disabled - Item désactivé (ignoré par « Tout sélectionner »).
+ *
+ * @event {CustomEvent<BnumSelectListItemChangeDetail>} bnum-select-list-item:change - Déclenché quand l'état coché change (clic ou code).
+ *
+ * @cssvar {var(--bnum-color-selected)} --bnum-select-list-item-checked-background - Fond de la ligne cochée.
+ * @cssvar {var(--bnum-color-list-alt)} --bnum-select-list-item-hover-background - Fond de la ligne au survol.
+ */
+export declare class HTMLBnumSelectListItem extends BnumElement {
+	#private;
+	/**
+	 * Indique si l'item est coché.
+	 */
+	get checked(): boolean;
+	set checked(value: boolean);
+	/**
+	 * Indique si l'item est désactivé.
+	 */
+	get disabled(): boolean;
+	set disabled(value: boolean);
+	/**
+	 * Valeur de l'item (son libellé si `value` est absent).
+	 */
+	get value(): string;
+	set value(value: string);
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	static get EVENT_CHANGE(): typeof EVENT_CHANGE$2;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée un item via JavaScript.
+	 * @param label Nom affiché
+	 * @param options Valeur, icône, badge et état initial
+	 */
+	static Create(label: string, { value, icon, badge, checked, disabled, }?: {
+		value?: string;
+		icon?: string;
+		badge?: string;
+		checked?: boolean;
+		disabled?: boolean;
+	}): HTMLBnumSelectListItem;
+}
+/**
+ * Indicateur d'étapes (style DSFR) : « Étape 2 sur 4 », titre de l'étape en
+ * cours, barre de progression et titre de l'étape suivante.
+ *
+ * L'information est portée par le texte « Étape N sur M » ; la barre est
+ * décorative (`aria-hidden`). Le niveau de titre est laissé à l'appelant :
+ * placez un `<h2>` (ou autre) dans le slot par défaut si besoin.
+ *
+ * @structure Étape 2 sur 4
+ * <bnum-stepper data-current="2" data-total="4">
+ *   Informations personnelles
+ *   <span slot="next">Pièces justificatives</span>
+ * </bnum-stepper>
+ *
+ * @structure Dernière étape (sans étape suivante)
+ * <bnum-stepper data-current="3" data-total="3">Récapitulatif</bnum-stepper>
+ *
+ * @slot (default) - Titre de l'étape en cours.
+ * @slot next - Titre de l'étape suivante (la ligne est masquée si le slot est vide).
+ *
+ * @attr {number} (optional) (default:1) data-current - Numéro de l'étape en cours (à partir de 1).
+ * @attr {number} (optional) (default:1) data-total - Nombre total d'étapes.
+ * @attr {string} (optional) (default:'Étape') data-label-step - Mot « Étape » (traduction).
+ * @attr {string} (optional) (default:'sur') data-label-of - Mot « sur » (traduction).
+ * @attr {string} (optional) (default:'Étape suivante :') data-label-next - Intitulé de la ligne « étape suivante ».
+ *
+ * @cssvar {var(--bnum-color-primary)} --bnum-stepper-color - Couleur des étapes faites et en cours.
+ * @cssvar {var(--bnum-color-selected)} --bnum-stepper-todo-color - Couleur des étapes à venir.
+ * @cssvar {4px} --bnum-stepper-bar-height - Épaisseur de la barre.
+ * @cssvar {1.375rem} --bnum-stepper-title-font-size - Taille du titre de l'étape.
+ */
+export declare class HTMLBnumStepper extends BnumElement {
+	#private;
+	/**
+	 * Nombre total d'étapes (au moins 1).
+	 */
+	get total(): number;
+	set total(value: number);
+	/**
+	 * Numéro de l'étape en cours, borné entre 1 et `total`.
+	 */
+	get current(): number;
+	set current(value: number);
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée un indicateur d'étapes via JavaScript.
+	 * @param current Numéro de l'étape en cours
+	 * @param total Nombre total d'étapes
+	 * @param title Titre de l'étape en cours
+	 * @param nextTitle Titre de l'étape suivante (aucun par défaut)
+	 */
+	static Create(current: number, total: number, title: string, nextTitle?: string): HTMLBnumStepper;
+}
+export type BnumTreeItemExpandDetail = {
+	/** Identifiant fourni via `data-id`. */
+	id: string | null;
+	/** Libellés des ancêtres puis de l'item. */
+	path: string[];
+	caller: HTMLBnumTreeItem;
+};
+export type BnumTreeItemToggleDetail = {
+	collapsed: boolean;
+	caller: HTMLBnumTreeItem;
+};
+declare const EVENT_EXPAND = "bnum-tree-item:expand";
+declare const EVENT_TOGGLE = "bnum-tree-item:toggle";
+/**
+ * Libellé d'un item d'arbre : attribut `label`, sinon son texte.
+ * @param item Élément `treeitem` (bnum-tree-item, bnum-folder ou autre)
+ */
+export declare function GetTreeItemLabel(item: Element): string;
+/**
+ * Chemin d'un item : libellés de ses ancêtres `treeitem`, puis le sien.
+ * @param item Élément `treeitem`
+ */
+export declare function GetTreeItemPath(item: Element): string[];
+/**
+ * Item d'un `bnum-tree` (style DSFR) : libellé, icône, enfants repliables, et
+ * chargement paresseux des enfants.
+ *
+ * Il imbrique d'autres items dans son slot. Avec `has-children` et sans enfant
+ * présent, le premier dépliage passe l'item en `loading`, déclenche
+ * `bnum-tree-item:expand` puis attend que l'appelant fournisse les enfants avec
+ * `setChildren()` (ou `addChild()`). Les attributs `is-collapsed` et `is-selected`
+ * sont ceux que `bnum-tree` pilote (clavier, sélection).
+ *
+ * @structure Arborescence de dossiers
+ * <bnum-tree aria-label="Mes fichiers">
+ *   <bnum-tree-item label="Mes fichiers" icon="folder" data-id="root" is-collapsed="false">
+ *     <bnum-tree-item label="Documents" icon="folder" data-id="docs"></bnum-tree-item>
+ *     <bnum-tree-item label="Photos" icon="folder" data-id="photos" has-children></bnum-tree-item>
+ *   </bnum-tree-item>
+ * </bnum-tree>
+ *
+ * @slot (default) - Les `bnum-tree-item` enfants.
+ *
+ * @state loading - Les enfants sont en cours de chargement.
+ *
+ * @attr {string} label - Libellé de l'item.
+ * @attr {string} (optional) icon - Icône (Material Symbols).
+ * @attr {string} (optional) data-id - Identifiant métier, repris dans les événements.
+ * @attr {boolean} (optional) has-children - L'item a des enfants, même s'ils ne sont pas encore chargés.
+ * @attr {'true' | 'false'} (optional) is-collapsed - Replié (`true`) ou déplié (`false`). Absent pour une feuille.
+ * @attr {'true' | 'false'} (optional) is-selected - Item sélectionné (piloté par `bnum-tree`).
+ * @attr {boolean} (optional) loading - Chargement des enfants en cours.
+ *
+ * @event {CustomEvent<BnumTreeItemExpandDetail>} bnum-tree-item:expand - Déplié alors que ses enfants ne sont pas chargés.
+ * @event {CustomEvent<BnumTreeItemToggleDetail>} bnum-tree-item:toggle - Replié ou déplié.
+ *
+ * @cssvar {1.25rem} --bnum-tree-item-indent - Décalage par niveau d'imbrication.
+ */
+export declare class HTMLBnumTreeItem extends BnumElement {
+	#private;
+	/**
+	 * Libellé de l'item.
+	 */
+	get label(): string;
+	set label(value: string);
+	/**
+	 * Identifiant métier (`data-id`).
+	 */
+	get itemId(): string | null;
+	set itemId(value: string | null);
+	/**
+	 * Indique si l'item a ou aura des enfants.
+	 */
+	get hasChildren(): boolean;
+	set hasChildren(value: boolean);
+	/**
+	 * Indique si l'item est replié (toujours `false` pour une feuille).
+	 */
+	get collapsed(): boolean;
+	/**
+	 * Indique si les enfants sont en cours de chargement.
+	 */
+	get loading(): boolean;
+	/**
+	 * Indique si l'item est sélectionné.
+	 */
+	get selected(): boolean;
+	/**
+	 * Items enfants directement présents dans le DOM.
+	 */
+	get childItems(): HTMLElement[];
+	/**
+	 * Libellés des ancêtres puis de l'item.
+	 */
+	get path(): string[];
+	constructor();
+	protected _p_preload(): void;
+	protected _p_buildDOM(): void;
+	/**
+	 * Appelé à chaque connexion : la profondeur dépend de l'endroit où l'item est placé.
+	 */
+	protected _p_DOM(): void;
+	protected _p_update(name: string, oldVal: string | null, newVal: string | null): void;
+	/**
+	 * Déplie l'item (sans effet sur une feuille).
+	 */
+	expand(): void;
+	/**
+	 * Replie l'item (sans effet sur une feuille).
+	 */
+	collapse(): void;
+	/**
+	 * Bascule entre replié et déplié.
+	 */
+	toggle(): void;
+	/**
+	 * Remplace les enfants par ceux fournis et met fin au chargement.
+	 * Une liste vide transforme l'item en feuille.
+	 * @param children Nouveaux items enfants
+	 */
+	setChildren(children: HTMLElement[]): void;
+	/**
+	 * Ajoute un enfant, déplie l'item et met fin au chargement.
+	 * @param child Item enfant à ajouter
+	 */
+	addChild(child: HTMLElement): void;
+	/**
+	 * Met fin au chargement (succès ou échec). Après un échec sans enfant,
+	 * l'item se replie : un nouveau dépliage relancera le chargement.
+	 */
+	endLoading(): void;
+	static get EVENT_EXPAND(): typeof EVENT_EXPAND;
+	static get EVENT_TOGGLE(): typeof EVENT_TOGGLE;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée un item via JavaScript.
+	 * @param label Libellé de l'item
+	 * @param options Identifiant, icône, présence d'enfants à charger
+	 */
+	static Create(label: string, { id, icon, hasChildren, }?: {
+		id?: string;
+		icon?: string;
+		hasChildren?: boolean;
+	}): HTMLBnumTreeItem;
 }
 /**
  * Élément HTML représentant une carte personnalisée Bnum.
@@ -6079,8 +7039,189 @@ export declare class HTMLBnumHeader extends BnumElementInternal {
 	 */
 	static Create({ background, }?: HTMLBnumHeaderCreateOption): HTMLBnumHeader;
 }
+export type BnumModalSize = "md" | "lg";
+export type BnumModalCloseDetail = Omit<BasicDetail<HTMLBnumModal, Event>, "inner">;
 /**
- * Webcomposant représentant un arbre.
+ * Fenêtre modale (style DSFR) construite sur l'élément natif `<dialog>`.
+ *
+ * Le navigateur apporte le piège de focus, l'inertie du reste de la page et la
+ * fermeture par Échap. Le composant y ajoute :
+ * - le focus placé sur le titre à l'ouverture ;
+ * - le retour du focus sur l'élément déclencheur à la fermeture ;
+ * - un bouton « Fermer » en haut à droite ;
+ * - les slots `title`, `body` et `footer`.
+ *
+ * @structure Modale standard
+ * <bnum-modal id="demo-modal">
+ *   <span slot="title">Enregistrer dans le stockage</span>
+ *   <p slot="body">Les pièces jointes seront enregistrées dans le dossier sélectionné.</p>
+ *   <bnum-button-group slot="footer" data-align="right">
+ *     <bnum-button data-variation="secondary">Annuler</bnum-button>
+ *     <bnum-button>Enregistrer</bnum-button>
+ *   </bnum-button-group>
+ * </bnum-modal>
+ *
+ * @structure Modale large
+ * <bnum-modal data-size="lg">
+ *   <span slot="title">Joindre des fichiers depuis le stockage</span>
+ *   <div slot="body">Contenu</div>
+ * </bnum-modal>
+ *
+ * @slot title - Titre de la modale (nom accessible du dialogue).
+ * @slot body - Contenu de la modale (défile si trop long).
+ * @slot footer - Pied de la modale (typiquement un `bnum-button-group`).
+ *
+ * @attr {'md' | 'lg'} (optional) (default:'md') data-size - Largeur : `md` (560px) ou `lg` (880px).
+ * @attr {string} (optional) (default:'Fermer') data-close-label - Libellé du bouton de fermeture.
+ *
+ * @event {CustomEvent<BnumModalCloseDetail>} close - Déclenché à la fermeture (bouton, Échap ou `close()`).
+ *
+ * @cssvar {560px} --bnum-modal-width-md - Largeur de la taille `md`.
+ * @cssvar {880px} --bnum-modal-width-lg - Largeur de la taille `lg`.
+ * @cssvar {rgba(22, 22, 22, 0.64)} --bnum-modal-overlay - Couleur du voile derrière la modale.
+ * @cssvar {1.375rem} --bnum-modal-title-font-size - Taille du titre.
+ */
+export declare class HTMLBnumModal extends BnumElement {
+	#private;
+	/**
+	 * Taille de la modale (`md` si l'attribut est absent ou invalide).
+	 */
+	get size(): BnumModalSize;
+	set size(value: BnumModalSize);
+	/**
+	 * Indique si la modale est actuellement ouverte.
+	 */
+	get isOpen(): boolean;
+	constructor();
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	protected _p_detach(): void;
+	/**
+	 * Ouvre la modale et place le focus sur son titre.
+	 * Sans effet si elle est déjà ouverte. La modale doit déjà être dans le document.
+	 */
+	open(): void;
+	/**
+	 * Ferme la modale et rend le focus à l'élément déclencheur.
+	 * Sans effet si elle est déjà fermée.
+	 */
+	close(): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée une modale via JavaScript.
+	 * @param title Titre de la modale
+	 * @param body Contenu de la modale
+	 * @param options Taille, pied de modale et libellé du bouton de fermeture
+	 */
+	static Create(title: string, body: Node | string, { size, footer, closeLabel, }?: {
+		size?: BnumModalSize;
+		footer?: HTMLElement;
+		closeLabel?: string;
+	}): HTMLBnumModal;
+}
+export type BnumSelectListChangeDetail = {
+	values: string[];
+	items: HTMLBnumSelectListItem[];
+	caller: HTMLBnumSelectList;
+};
+/**
+ * Liste d'éléments cochables (style DSFR) : fichiers d'un dossier, par exemple.
+ *
+ * - `multiple` autorise plusieurs sélections ; sinon cocher un item décoche les autres.
+ * - `data-select-all` ajoute une case « Tout sélectionner » à trois états
+ *   (aucun / tous / partiel) qui ignore les items désactivés.
+ * - Le slot `empty` s'affiche quand la liste ne contient aucun item.
+ * - `selection-change` n'est émis que si la sélection change réellement, une seule
+ *   fois par lot de modifications (par exemple « Tout sélectionner »).
+ *
+ * Le compteur « N fichier(s) sélectionné(s) » n'en fait pas partie : c'est un simple
+ * texte à placer dans une zone `aria-live`, alimenté par `selection-change`.
+ *
+ * @structure Liste multiple avec « Tout sélectionner »
+ * <bnum-select-list multiple data-select-all data-label="Fichiers du dossier">
+ *   <span slot="header">Mes fichiers / Documents</span>
+ *   <bnum-select-list-item data-label="rapport.pdf" data-icon="picture_as_pdf" data-badge="PDF" value="1"></bnum-select-list-item>
+ *   <bnum-select-list-item data-label="photo.png" data-icon="image" data-badge="PNG" value="2"></bnum-select-list-item>
+ * </bnum-select-list>
+ *
+ * @structure État vide
+ * <bnum-select-list multiple data-select-all>
+ *   <span slot="empty">Ce dossier ne contient aucun fichier.</span>
+ * </bnum-select-list>
+ *
+ * @slot (default) - Les `bnum-select-list-item`.
+ * @slot header - En-tête de la liste (par exemple le chemin du dossier).
+ * @slot empty - Message affiché quand la liste est vide.
+ *
+ * @attr {boolean} (optional) multiple - Autorise plusieurs sélections.
+ * @attr {boolean} (optional) data-select-all - Affiche la case « Tout sélectionner » (avec `multiple`).
+ * @attr {string} (optional) (default:'Tout sélectionner') data-select-all-label - Libellé de la case « Tout sélectionner ».
+ * @attr {string} (optional) data-label - Nom accessible du groupe (`aria-label`).
+ *
+ * @event {CustomEvent<BnumSelectListChangeDetail>} selection-change - Déclenché quand la sélection change.
+ *
+ * @cssvar {var(--bnum-color-border)} --bnum-select-list-border-color - Bordure de la liste.
+ */
+export declare class HTMLBnumSelectList extends BnumElement {
+	#private;
+	/**
+	 * Indique si plusieurs items peuvent être cochés.
+	 */
+	get multiple(): boolean;
+	set multiple(value: boolean);
+	/**
+	 * Tous les items de la liste.
+	 */
+	get items(): HTMLBnumSelectListItem[];
+	/**
+	 * Items cochés.
+	 */
+	get selectedItems(): HTMLBnumSelectListItem[];
+	/**
+	 * Valeurs des items cochés.
+	 */
+	get selectedValues(): string[];
+	constructor();
+	protected _p_preload(): void;
+	protected _p_buildDOM(): void;
+	protected _p_update(): void;
+	/**
+	 * Coche tous les items activés (sans effet hors mode `multiple`).
+	 */
+	selectAll(): void;
+	/**
+	 * Décoche tous les items.
+	 */
+	clearSelection(): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée une liste de sélection via JavaScript.
+	 * @param items Items de la liste
+	 * @param options Multi-sélection, « Tout sélectionner » et nom accessible
+	 */
+	static Create(items?: HTMLBnumSelectListItem[], { multiple, selectAll, label, }?: {
+		multiple?: boolean;
+		selectAll?: boolean;
+		label?: string;
+	}): HTMLBnumSelectList;
+}
+/**
+ * Webcomposant représentant un arbre (modèle WAI-ARIA « Tree View »).
+ *
+ * Les items sont des `bnum-tree-item`, des `bnum-folder` ou tout élément `role="treeitem"`.
+ * Une seule tabulation entre dans l'arbre (roving tabindex), puis :
+ *
+ * | Touche | Action |
+ * |---|---|
+ * | ↑ / ↓ | item visible précédent / suivant |
+ * | → | déplie, ou va au premier enfant si déjà déplié |
+ * | ← | replie, ou remonte au parent si déjà replié |
+ * | Début / Fin | premier / dernier item visible |
+ * | Entrée / Espace | sélectionne |
+ * | Une lettre | va au prochain item dont le libellé commence par elle |
+ *
+ * `SelectItem()` émet `bnum-tree:change` avec `{ item, id, path }` ; `AddItem()` ajoute
+ * un item, déplie ses ancêtres et peut le sélectionner.
  *
  * @category Group
  */
@@ -6104,6 +7245,16 @@ export declare class HTMLBnumTree extends BnumElementInternal {
 	 * @param nodes Nodes à ajouter.
 	 * @returns L'instance courante.
 	 */
+	/**
+	 * Ajoute un item à l'arbre (sous un parent, ou à la racine), déplie ses ancêtres
+	 * pour qu'il soit visible et le sélectionne si demandé.
+	 * @param parent Item parent, ou `null` pour la racine
+	 * @param item Item à ajouter
+	 * @param options `select` : sélectionne l'item ajouté (donc lui donne le focus)
+	 */
+	AddItem(parent: HTMLElement | null, item: HTMLElement, { select }?: {
+		select?: boolean;
+	}): void;
 	append(...nodes: (Node | string)[]): this;
 	/**
 	 * Ajoute une node brute à l'arbre.

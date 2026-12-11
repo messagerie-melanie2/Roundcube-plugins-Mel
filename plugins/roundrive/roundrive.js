@@ -104,7 +104,20 @@ window.rcmail &&
       else if (rcmail.env.action == 'show' || rcmail.env.action == 'preview') {
         var attachment_list = $('#attachment-list');
 
-        if ($('li', attachment_list).length) {
+        // Commande appelée par le menu « Actions » du bloc des pièces jointes (skin mel_elastic)
+        rcmail.register_command(
+          'plugin.roundrive.saveall',
+          function () {
+            roundrive_directory_selector_dialog();
+          },
+          true
+        );
+
+        // Sous mel_elastic, l'action est proposée dans le menu « Actions » : pas de lien dédié
+        if (
+          $('li', attachment_list).length &&
+          !attachment_list.closest('.bnum-attachments').length
+        ) {
           var link = $('<a href="#" class="button filesaveall">')
             .text(rcmail.gettext('roundrive.saveall'))
             .click(function () {
@@ -219,8 +232,22 @@ function roundrive_init() {
   file_api.translations = rcmail.labels;
 }
 
-// folder selection dialog
-function roundrive_directory_selector_dialog(id) {
+/**
+ * Dialogue de choix d'un dossier de destination (lecture d'un message).
+ *
+ * @param {?string} id Identifiant de la pièce jointe, ou vide pour « tout enregistrer »
+ * @param {?function(string): void} on_select Si fourni, appelé avec le dossier choisi à la place de
+ * l'enregistrement natif (plugin.roundrive) : permet à un autre plugin de réutiliser ce sélecteur.
+ */
+function roundrive_directory_selector_dialog(id, on_select) {
+  if (roundrive_use_design_system()) {
+    roundrive_open_save_dialog({
+      attachment_id: id || (rcmail.env.action == 'get' ? rcmail.env.part : undefined),
+      on_select,
+    });
+    return;
+  }
+
   var dialog = $('#files-dialog'),
     input = $('#file-save-as-input'),
     form = $('#file-save-as'),
@@ -264,6 +291,14 @@ function roundrive_directory_selector_dialog(id) {
   };
 
   buttons[rcmail.gettext('roundrive.save')] = function () {
+    if (typeof on_select === 'function') {
+      const chosen = file_api.env.folder || '';
+
+      roundrive_dialog_close(this);
+      on_select(chosen);
+      return;
+    }
+
     var lock = rcmail.set_busy(true, 'roundrive.saving'),
       request = {
         act: 'save-file',
@@ -427,6 +462,11 @@ function decode_text(text) {
 
 // file selection dialog
 function roundrive_selector_dialog() {
+  if (roundrive_use_design_system()) {
+    roundrive_storage().then((storage) => storage.openAttachDialog());
+    return;
+  }
+
   var dialog = $('#files-compose-dialog'),
     buttons = {};
 
@@ -557,6 +597,87 @@ function roundrive_selector_dialog() {
   } else {
     rcmail.file_list.clear_selection();
   }
+}
+
+/**
+ * Sélectionne un dossier dans l'arbre dès que celui-ci est chargé (essais limités).
+ *
+ * @param {string} folder Dossier à présélectionner
+ */
+function roundrive_preselect_folder(folder) {
+  if (!folder) return;
+
+  let tries = 0;
+  const timer = setInterval(() => {
+    if (file_api.env.folders && file_api.env.folders[folder]) {
+      clearInterval(timer);
+      file_api.folder_select(folder);
+    } else if (++tries > 15) {
+      clearInterval(timer);
+    }
+  }, 200);
+}
+
+/**
+ * Dialogue de choix d'un dossier, quel que soit le contexte (rédaction ou lecture).
+ *
+ * En lecture : réutilise le dialogue d'enregistrement. En rédaction : réutilise le
+ * dialogue « Depuis le stockage » (arbre des dossiers), avec un seul bouton de validation.
+ *
+ * @param {function(string): void} on_select Appelé avec le dossier choisi (vide si aucun)
+ * @param {?string} default_folder Dossier présélectionné
+ * @param {?function(): void} on_cancel Appelé si l'utilisateur annule
+ * @param {{title?: string, help?: string}} [texts] Titre et sous-titre de la modale du design system
+ * (ignorés par les modales historiques)
+ */
+function roundrive_choose_folder(on_select, default_folder, on_cancel, texts = {}) {
+  if (roundrive_use_design_system()) {
+    roundrive_open_save_dialog({ on_select, default_folder, on_cancel, ...texts });
+    return;
+  }
+
+  if ($('#files-dialog').length) {
+    roundrive_directory_selector_dialog(undefined, on_select);
+    roundrive_preselect_folder(default_folder);
+    return;
+  }
+
+  const dialog = $('#files-compose-dialog'),
+    buttons = {};
+  let chosen = false;
+
+  buttons[rcmail.gettext('roundrive.save')] = function () {
+    chosen = true;
+    const folder = file_api.env.folder || '';
+
+    roundrive_dialog_close(this);
+    on_select(folder);
+  };
+
+  buttons[rcmail.gettext('roundrive.cancel')] = function () {
+    roundrive_dialog_close(this);
+  };
+
+  roundrive_dialog_show(dialog, {
+    title: rcmail.gettext('roundrive.saveto'),
+    buttons: buttons,
+    button_classes: ['mainaction mel-button', 'mel-button btn-danger'],
+    minWidth: 500,
+    minHeight: 300,
+    width: 700,
+    height: 500,
+    dialogClass: 'mel-dialog',
+    close: () => {
+      if (!chosen && typeof on_cancel === 'function') on_cancel();
+    },
+  });
+
+  if (!rcmail.env.files_loaded) {
+    file_api.folder_list();
+    rcmail.env.files_loaded = true;
+  }
+
+  roundrive_preselect_folder(default_folder);
 }
 
 function roundrive_attach_menu_open(p) {
@@ -788,7 +909,9 @@ function roundrive_dialog_show(content, params, onopen) {
     params || {},
   );
 
-  // dialog close handler
+  // dialog close handler (le rappel `close` fourni par l'appelant est conservé)
+  const caller_close = params.close;
+
   params.close = function (e, ui) {
     var elem,
       stack = rcmail.dialog_stack;
@@ -810,6 +933,8 @@ function roundrive_dialog_show(content, params, onopen) {
     }
 
     (elem && elem.length ? elem : window).focus();
+
+    if (typeof caller_close === 'function') caller_close(e, ui);
   };
 
   // display it as popup
@@ -2729,4 +2854,38 @@ function roundrive_ui() {
 
     return $('<table class="propform">').append(rows);
   };
+}
+
+/**
+ * Indique si les modales de stockage doivent utiliser les composants du design system.
+ *
+ * Réservé à la skin mel_elastic : ailleurs (ou si le design system n'est pas chargé dans
+ * cette fenêtre), les modales historiques restent utilisées.
+ *
+ * @returns {boolean} `true` si la skin est mel_elastic et que le design system est disponible
+ */
+function roundrive_use_design_system() {
+  return (
+    rcmail.env.skin === 'mel_elastic' &&
+    typeof window.runModule === 'function' &&
+    !!window.customElements.get('bnum-modal')
+  );
+}
+
+/**
+ * Charge (à la demande) le module ESM des modales de stockage.
+ *
+ * @returns {Promise<{openSaveDialog: function(Object): Promise<void>, openAttachDialog: function(): Promise<void>}>}
+ */
+function roundrive_storage() {
+  return window.runModule('roundrive');
+}
+
+/**
+ * Ouvre la modale « Enregistrer dans le stockage » du design system.
+ *
+ * @param {Object} options Options de la modale (voir `RoundriveStorage.openSaveDialog`)
+ */
+function roundrive_open_save_dialog(options) {
+  roundrive_storage().then((storage) => storage.openSaveDialog(options));
 }

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/../bnum/bnum_plugin.php';
 require_once __DIR__.'/program/mel_custom_picture.php';
+require_once __DIR__.'/program/attachments_renderer.php';
 
 /**
  * Plugin Mel Elastic
@@ -10,6 +11,9 @@ require_once __DIR__.'/program/mel_custom_picture.php';
  * Hooks utilisés :
  * - ready               : définit le thème courant
  * - send_page           : injection des web components dans la page
+ * - message_load        : (vue message) mémorise la taille des pièces jointes
+ * - template_object_messageattachments : (vue message) réécrit la liste des pièces jointes
+ *                         en bloc "Pièces jointes" avec menu d'actions
  * - render_mailboxlist  : ⚠️ permet à un plugin tiers de modifier la liste des dossiers
  *                         (name, class, icon...) avant rendu HTML dans my_folder_list_handler().
  *                         Tout plugin qui s'y branche est responsable de l'échappement
@@ -53,11 +57,24 @@ class mel_elastic extends bnum_plugin
     private $skinPath;
 
     /**
+     * Rendu du bloc des pièces jointes (vue message uniquement).
+     *
+     * @var mel_attachments_renderer|null
+     */
+    private $attachments_renderer = null;
+
+    /**
      * Liste des dossiers contenant les fichiers CSS à charger.
      *
      * @var array
      */
     private $cssFolders = ["styles"];
+
+    /** Dossier du design system, relatif au dossier du plugin. */
+    private const DESIGN_SYSTEM_PATH = '../../skins/mel_elastic/design-system';
+
+    /** Module JS (bundle) du design system. */
+    private const DESIGN_SYSTEM_FILE = 'ds-module-bnum.js';
 
     /**
      * Liste des fichiers CSS à charger.
@@ -125,7 +142,8 @@ class mel_elastic extends bnum_plugin
             $this->include_script('../../skins/mel_elastic/ui.js');
             $this->include_module('elastic_ui.js', '../../skins/mel_elastic', 'foot');
             $this->include_module('mel_elastic_ui.js', '../../skins/mel_elastic', 'foot');
-            $this->include_component('ds-module-bnum.js', '../../skins/mel_elastic/design-system', 'mel_elastic');
+            $this->preload_design_system();
+            $this->include_component(self::DESIGN_SYSTEM_FILE, self::DESIGN_SYSTEM_PATH, 'mel_elastic');
             $this->include_component('bnum-design-system.js', '../../skins/mel_elastic', 'mel_elastic');
             $this->include_script('../../skins/mel_elastic/jquery.datetimepicker.full.min.js');
             $this->rc->output->set_env('mel_themes', $this->mep_themes());
@@ -146,12 +164,82 @@ class mel_elastic extends bnum_plugin
                 $this->add_handler('mailboxlist', [$this, 'my_folder_list_handler']);
             }
 
+            if ($this->rc->task == 'mail' && in_array($this->get_current_action(), ['show', 'preview'])) {
+                $this->attachments_renderer = new mel_attachments_renderer($this->rc);
+                // Le hook de rendu est enregistré dans message_load (voir hook_attachments_message_load)
+                $this->add_hook('message_load', [$this, 'hook_attachments_message_load']);
+                $this->include_module_program('attachments_menu.js');
+                $this->include_module_program('attachments_list.js');
+            }
+
             if ($this->rc->task === 'bnum') {
                 $this->include_stylesheet('/design-system/css/parts/main-page.css');
             }
         }
 
 
+    }
+
+    /**
+     * Précharge le module du design system pour qu'il soit téléchargé dès la lecture du `<head>`,
+     * en parallèle du reste, au lieu d'attendre l'exécution des scripts qui le consomment.
+     *
+     * L'URL doit être strictement identique à celle du `<script type="module">` (chemin et `?v=`
+     * ajouté par mel_metapage::appendTo), sinon le navigateur télécharge le module deux fois.
+     *
+     * @return void
+     */
+    private function preload_design_system(): void
+    {
+        if (!is_object($this->rc->output) || $this->rc->output->type !== 'html') {
+            return;
+        }
+
+        $url = 'plugins/mel_elastic/' . self::DESIGN_SYSTEM_PATH . '/' . self::DESIGN_SYSTEM_FILE;
+
+        if (class_exists('Version')) {
+            $url .= '?v=' . Version::VERSION . '.' . Version::BUILD;
+        }
+
+        $this->rc->output->add_header(html::tag('link', [
+            'rel' => 'modulepreload',
+            'href' => $url,
+            'fetchpriority' => 'high',
+        ]));
+    }
+
+    /**
+     * Hook message_load : mémorise la taille des pièces jointes pour le badge du bloc.
+     *
+     * @param array $args Arguments du hook (clé `object` : rcube_message)
+     *
+     * @return array Arguments inchangés
+     */
+    public function hook_attachments_message_load(array $args): array
+    {
+        if (isset($args['object']) && $args['object'] instanceof rcube_message) {
+            $this->attachments_renderer->register_message($args['object']);
+        }
+
+        // Enregistré ici et non dans init() : tous les plugins sont alors initialisés, notre rendu
+        // s'exécute donc après ceux de zipdownload, removeattachments... dont il retire les liens.
+        $this->add_hook('template_object_messageattachments', [$this, 'hook_attachments_render']);
+
+        return $args;
+    }
+
+    /**
+     * Hook template_object_messageattachments : met en forme le bloc des pièces jointes.
+     *
+     * @param array $args Arguments du hook (clé `content` : HTML du core)
+     *
+     * @return array Arguments avec le contenu réécrit
+     */
+    public function hook_attachments_render(array $args): array
+    {
+        $args['content'] = $this->attachments_renderer->render((string) ($args['content'] ?? ''));
+
+        return $args;
     }
 
     public function my_folder_list_handler($attrib) 

@@ -1,4 +1,4 @@
-//compress:false
+//compress:true
 
 #input-search-mail {
   position: relative;
@@ -9,6 +9,12 @@
 
   &::part(state-container) {
     display: none;
+  }
+
+  // Le repère de position est `.addon__inner` (qui exclut déjà la loupe) :
+  // le `right: 50px` du composant compterait la loupe deux fois.
+  &::part(input-search-actions-container) {
+    right: 2px;
   }
 }
 
@@ -467,6 +473,16 @@ table.messagelist {
   max-height: calc(100% - 120px);
 }
 
+// Thème sombre : le survol d'un dossier utilise les tokens du design system
+// (le fond clair hérité des variables legacy du thème n'est pas adapté au sombre).
+html.dark-mode,
+html.dark-mode-custom {
+  #folderlist-content ul li.mailbox:not(.selected):hover > a:first-of-type {
+    background-color: var(--bnum-color-list-hover);
+    color: var(--bnum-body-text-color, var(--bnum-text-primary));
+  }
+}
+
 .footer {
   //On fixe le footer en bas de la colonne
   position: absolute;
@@ -573,7 +589,7 @@ html.layout-small {
 }
 
 // Bouton « Réinitialiser les filtres » : action secondaire discrète, alignée sur la colonne
-// de l'icône « Mémoriser » (variables exposées par bnum-tertiary-button)
+// de l'icône « Mémoriser » (variables exposées par bnum-button tertiary-no-outline)
 #searchmenu #s_reset_filters {
   // icon-pos="left" passe le wrapper en row-reverse : flex-end aligne à gauche
   --bnum-button-justify-content: flex-end;
@@ -583,17 +599,22 @@ html.layout-small {
   // restitue, l'icône reste dans la colonne
   --bnum-button-display: block;
   width: auto;
-  --bnum-button-padding: var(--bnum-space-xs) calc(var(--bnum-space-m) - var(--bnum-space-xs));
+  --bnum-button-padding: var(--bnum-space-xs)
+    calc(var(--bnum-space-m) - var(--bnum-space-xs));
   margin: var(--bnum-space-s) calc(var(--bnum-space-xs) - var(--bnum-space-m)) 0;
   --bnum-button-border-radius: 5px;
   --bnum-button-font-weight: normal;
   --bnum-icon-font-size: 1.75rem;
-  --bnum-button-tertiary-text-color: var(--bnum-color-primary);
+  --bnum-button-tertiary-no-outline-text-color: var(--bnum-color-primary);
   // Pas de changement de couleur du texte au survol en thème clair (le fond suffit)
-  --bnum-button-tertiary-hover-text-color: var(--bnum-color-primary);
+  --bnum-button-tertiary-no-outline-hover-text-color: var(--bnum-color-primary);
   // Couleurs prévues pour un élément posé sur --bnum-color-surface
-  --bnum-button-tertiary-hover-background-color: var(--bnum-color-in-surface-hover);
-  --bnum-button-tertiary-active-background-color: var(--bnum-color-in-surface-active);
+  --bnum-button-tertiary-no-outline-hover-background-color: var(
+    --bnum-color-in-surface-hover
+  );
+  --bnum-button-tertiary-no-outline-active-background-color: var(
+    --bnum-color-in-surface-active
+  );
   font-size: var(--bnum-font-size-s);
 }
 
@@ -601,6 +622,190 @@ html.layout-small {
 html.dark-mode,
 html.dark-mode-custom {
   #searchmenu #s_reset_filters {
-    --bnum-button-tertiary-hover-text-color: var(--bnum-color-primary-hover);
+    --bnum-button-tertiary-no-outline-hover-text-color: var(
+      --bnum-color-primary-hover
+    );
   }
+}
+
+/* ===== Bloc "Pièces jointes" (vue message) — plugin mel_elastic ===== */
+.bnum-attachments {
+  --bnum-attachments-text-color: var(--body-text-color, #161616);
+  position: relative;
+  margin-bottom: var(--bnum-space-m, 1rem);
+  padding: var(--bnum-space-s, 0.5rem) 0;
+  border-top: 1px solid var(--bnum-color-border, #dddddd);
+  border-bottom: 1px solid var(--bnum-color-border, #dddddd);
+  color: var(--bnum-attachments-text-color);
+}
+.bnum-attachments__header {
+  display: flex;
+  align-items: center;
+  gap: var(--bnum-space-xs, 0.25rem);
+  margin-bottom: var(--bnum-space-xs, 0.25rem);
+}
+/* Spécificité renforcée : la classe material-symbols-outlined impose 24px, le core stylise les h2 */
+.bnum-attachments .bnum-attachments__header > bnum-icon {
+  /* Boîte fixe : évite que la ligature de l'icône (texte « attach_file ») élargisse l'élément ou le décale */
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1;
+  vertical-align: middle;
+}
+.bnum-attachments h2.bnum-attachments__title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.2 !important;
+  font-weight: var(--bnum-font-weight-bold, 700) !important;
+}
+.bnum-attachments__total {
+  font-size: var(--bnum-font-size-xs, 0.75rem);
+  opacity: 0.8;
+}
+.bnum-attachments bnum-menu-button {
+  margin-left: auto;
+}
+/* Boutons texte du bloc (« Actions », « + N autres ») : bleu, compacts */
+.bnum-attachments bnum-button[data-variation='tertiary-no-outline'] {
+  --bnum-button-padding: 2px 6px;
+  --bnum-button-tertiary-no-outline-text-color: var(
+    --bnum-color-primary,
+    #000091
+  );
+  --bnum-button-tertiary-no-outline-hover-text-color: var(
+    --bnum-color-primary-hover,
+    #1212ff
+  );
+  color: var(--bnum-color-primary, #000091);
+  font-size: 0.8125rem;
+  font-weight: var(--bnum-font-weight-medium, 500);
+}
+/* Corps : grille de 3 pièces jointes, bouton « + N autres » à droite sur la même ligne */
+/* Place pour la moitié de la pastille « déplier » qui déborde sous le trait du bas */
+.bnum-attachments--collapsible {
+  margin-bottom: calc(var(--bnum-space-m, 1rem) + 0.75rem);
+}
+.bnum-attachments .attachmentslist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  gap: var(--bnum-space-s, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  // Le thème colore la liste entière (--layout-content-message-partheaders) :
+  // visible dans les cellules vides de la grille, ce bloc porte ses propres bordures.
+  background: transparent;
+  border: 0 !important;
+}
+/* Anciens liens ajoutés par les plugins, remplacés par le menu "Actions" */
+.bnum-attachments a.filesaveall,
+.bnum-attachments a.removeattachments,
+.bnum-attachments a.zipdownload,
+.bnum-attachments ~ a.removeattachments,
+.bnum-attachments ~ a.zipdownload,
+.bnum-attachments ~ a.filesaveall {
+  display: none;
+}
+/* Pastille centrée sur le trait du bas ; le fond masque le trait derrière elle */
+.bnum-attachments__more {
+  --bnum-button-padding: 2px 10px;
+  --bnum-button-border-radius: 999px;
+  --bnum-button-secondary-background-color: var(
+    --bnum-color-background,
+    #ffffff
+  );
+  --bnum-button-secondary-text-color: var(--bnum-color-primary, #000091);
+  --bnum-button-secondary-border-color: var(--bnum-color-primary, #000091);
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  font-size: 0.8125rem;
+}
+.bnum-attachments__more[hidden] {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  .bnum-attachments .attachmentslist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .bnum-attachments .attachmentslist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Ligne de pièce jointe : icône · nom · taille · chevron du menu (bouton ajouté par le core) */
+.bnum-attachments .attachmentslist > li {
+  display: flex;
+  align-items: center;
+  gap: var(--bnum-space-xs, 0.25rem);
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 3px var(--bnum-space-s, 0.5rem);
+  background: var(--bnum-color-surface, #f6f6f6);
+  border: 0;
+  border-radius: var(--bnum-radius-s, 4px);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.bnum-attachments .attachmentslist > li[hidden] {
+  display: none;
+}
+.bnum-attachments .attachmentslist > li::before {
+  content: none;
+}
+.bnum-attachments bnum-file-icon {
+  flex: none;
+  order: 0;
+}
+.bnum-attachments .attachmentslist > li > a.filename {
+  display: block;
+  flex: 1;
+  order: 1;
+  min-width: 0;
+  padding: 0;
+  color: var(--bnum-color-primary, #000091) !important;
+  text-decoration: none;
+  font-weight: var(--bnum-font-weight-medium, 500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bnum-attachments .attachmentslist > li > a.filename:hover {
+  text-decoration: underline;
+}
+.bnum-attachments__size {
+  flex: none;
+  order: 2;
+  font-size: var(--bnum-font-size-xs, 0.75rem);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.bnum-attachments .attachmentslist > li > a.button.dropdown {
+  flex: none;
+  order: 3;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  color: var(--bnum-attachments-text-color);
+}
+/* Le core dessine son icône avec FontAwesome : on la remplace par un chevron material symbol */
+.bnum-attachments .attachmentslist > li > a.button.dropdown::before {
+  content: 'keyboard_arrow_down' !important;
+  font-family: 'Material Symbols Outlined' !important;
+  font-weight: normal !important;
+  font-size: 16px;
+  line-height: 1;
+  margin: 0;
 }

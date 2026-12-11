@@ -103,4 +103,35 @@ $labels['arialabelattachmentoptions'] = 'Options d\'enregistrement des pièces j
 $labels['arialabelfilesavedialog'] = 'Boite de dialogue d\'enregistrement de fichier(s)';
 $labels['arialabelfileprops'] = 'Propriétés du fichier';
 $labels['arialabelfilecontent'] = 'Contenu de fichier';
+
+// Modales stockage (refonte design system)
+$labels['modal_close'] = 'Fermer';
+$labels['modal_back'] = 'Retour';
+$labels['save_help'] = 'Les pièces jointes seront enregistrées dans le dossier sélectionné.';
+$labels['quick_access'] = 'Accès rapide';
+$labels['quick_access_recent'] = 'Dernier utilisé';
+$labels['quick_access_frequent'] = 'Fréquent';
+$labels['choose_other_folder'] = 'Choisir un autre dossier';
+$labels['create_folder'] = 'Créer un dossier';
+$labels['destination'] = 'Destination';
+$labels['will_be_created_in'] = 'Sera créé dans';
+$labels['location'] = 'Emplacement';
+$labels['folder_name'] = 'Nom du dossier';
+$labels['folder_name_hint'] = 'Les caractères / \\ : * ? " < > | ne sont pas autorisés.';
+$labels['folder_error_empty'] = 'Le nom du dossier est vide.';
+$labels['folder_error_invalid_char'] = 'Le nom contient un caractère non autorisé.';
+$labels['folder_error_duplicate'] = 'Un dossier porte déjà ce nom à cet emplacement.';
+$labels['folder_error_server'] = 'Le dossier n\'a pas pu être créé.';
+$labels['folder_created_selected'] = 'Dossier $name créé et sélectionné.';
+$labels['attach_title'] = 'Joindre des fichiers depuis le stockage';
+$labels['folder_empty'] = 'Ce dossier ne contient aucun fichier.';
+$labels['select_all'] = 'Tout sélectionner';
+$labels['files_selected_none'] = 'Aucun fichier sélectionné';
+$labels['files_selected_one'] = '1 fichier sélectionné';
+$labels['files_selected_many'] = '$n fichiers sélectionnés';
+$labels['save_title_all'] = 'Enregistrer tout dans le stockage';
+$labels['save_title_one'] = 'Enregistrer dans le stockage';
+$labels['arialabelfoldertree'] = 'Arborescence des dossiers';
+$labels['arialabelfilelist'] = 'Fichiers du dossier';
+$labels['loading_files'] = 'Chargement des fichiers…';
 ?>

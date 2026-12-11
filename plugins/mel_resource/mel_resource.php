@@ -743,7 +743,13 @@ class mel_resource extends bnum_plugin
     }
 
     $this->set_envs_from_ressource();
-    
+
+    // Message de confirmation avant la redirection
+    if (!empty($_SESSION['mel_resource_flash_message'])) {
+      $this->show_message($this->gettext($_SESSION['mel_resource_flash_message']), 'confirmation');
+      unset($_SESSION['mel_resource_flash_message']);
+    }
+
     rcmail_action::html_editor();
 
     $this->send_and_exit('mel_resource.' . $type . '_show');
@@ -829,12 +835,26 @@ class mel_resource extends bnum_plugin
       $this->show_message_error($this->gettext('error_add_' . $type));
       mel_logs::get_instance()->log(mel_logs::ERROR, "[Ressources] Erreur de création de $resource->type '$resource->name' : ");
     } else {
-      $this->show_message($this->gettext($type . '_added'), 'confirmation');
       mel_logs::get_instance()->log(mel_logs::INFO, "[Ressources] Création de $resource->type '$resource->name'");
-      $this->resource = $resource;
-      $this->set_envs_from_ressource();
-      $this->set_page_title($this->gettext($type) . ' - ' . $this->resource->fullname);
-      $this->send_and_exit('mel_resource.' . $type . '_show');
+
+      // le message est conservé en session pour être affiché après la redirection
+      $_SESSION['mel_resource_flash_message'] = $type . '_added';
+
+      // la page doit passer par action_show_ressource() pour initialiser l'éditeur, ne doit pas être renvoyé vers _act=create
+      $params = [
+        '_task'         => 'settings',
+        '_action'       => $this->rc()->action,
+        '_act'          => 'show',
+        '_resource_uid' => $resource->uid,
+      ];
+
+      $is_from = rcube_utils::get_input_value('_is_from', rcube_utils::INPUT_GP);
+      if (!empty($is_from)) {
+        $params['_is_from'] = $is_from;
+      }
+
+      // redirection vers la fiche de la ressource PRG (POST -> redirect -> GET)
+      $this->rc()->output->redirect($params);
     }
   }
 

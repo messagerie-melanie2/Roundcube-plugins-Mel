@@ -533,6 +533,14 @@ export default class BridgeMail extends ABridge {
       if (e.target.closest('tr')) bridge.onMailDblClick(e);
     });
 
+    tbody.addEventListener(
+      'mousedown',
+      (e) => {
+        if (e.target.closest('tr')) bridge.onMailMouseDown(e);
+      },
+      true,
+    );
+
     tbody.addEventListener('dragstart', (e) => {
       if (e.target.closest('tr')) bridge.onMailDragStart(e);
     });

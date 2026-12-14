@@ -12,7 +12,7 @@ if (window.rcmail) {
 
 				// change task & action
 				$('form').attr('action', './');
-				$('input[name=_task]').attr('value', 'mail');
+				$('input[name=_task]').attr('value', rcmail.env._da_task_after_login || 'mail');
 				$('input[name=_action]').attr('value', '');
 				
 				var text = '';
@@ -37,7 +37,7 @@ if (window.rcmail) {
 				// change task & action
 
 				$('form').attr('action', './');
-				$('input[name=_task]').attr('value', 'mail');
+				$('input[name=_task]').attr('value', rcmail.env._da_task_after_login || 'mail');
 				$('input[name=_action]').attr('value', '');
 
 				if (!!rcmail.env._url) $('input[name=_url]').attr('value', rcmail.env._url).val(rcmail.env._url);

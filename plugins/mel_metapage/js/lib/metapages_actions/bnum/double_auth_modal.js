@@ -898,7 +898,7 @@ class double_auth_modal extends module_bnum {
     }
 
     $.post(
-      `./?_action=plugin.mel_doubleauth-checkcode&code=${code}`,
+      `./?_task=settings&_action=plugin.mel_doubleauth-checkcode&code=${code}`,
       (response) => {
         if (response === rcmail.gettext('code_ok', 'mel_doubleauth')) {
           rcmail.env.continueWithUser = true;

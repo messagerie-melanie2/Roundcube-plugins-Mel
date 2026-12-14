@@ -27,6 +27,7 @@
 }
 /* Nuances de bleu */
 /* Nuances de gris */
+/* Texte */
 /* Danger */
 /* Warnings */
 :root {
@@ -295,7 +296,6 @@ html.dark-mode-custom:root {
   --bnum-color-input-active: #696969;
   --bnum-color-input-border: #cecece;
   /* Bordure des champs input */
-  --bnum-color-left-column: #161616;
   --bnum-color-middle-column: #242424;
   --bnum-color-left-column: #1e1e1e;
   /* Les items d'une liste ont forcément un fond transparent, 
@@ -303,6 +303,9 @@ html.dark-mode-custom:root {
      sur le hover pour le hover
      et le selected pour le drag and drop*/
   --bnum-color-list-idle: #242424;
+  --bnum-color-list-alt: #2f2f2f;
+  --bnum-color-list-alt-hover: #545454;
+  --bnum-color-list-alt-active: #696969;
   --bnum-color-list: #474747;
   --bnum-color-list-hover: #343434;
   --bnum-color-list-active: #474747;
@@ -318,7 +321,7 @@ html.dark-mode-custom:root {
   /* Texte principal */
   --bnum-text-title-primary: #ffffff;
   /* Titres principaux */
-  --bnum-text-hint: #1e1e1e;
+  --bnum-text-hint: #bababa;
   /* Texte d'aide / hint */
   --bnum-text-on-input: var(--bnum-text-primary);
   /* Texte sur fond input */
@@ -352,6 +355,9 @@ html.dark-mode-custom:root {
   --_border: var(--bnum-border-style-default) var(--bnum-border-width-s) var(--bnum-color-border);
   --bnum-border-column: var(--bnum-border-style-default) var(--bnum-border-width-s) var(--bnum-color-border);
   --bnum-button-secondary-background-color: var(--bnum-color-background);
+}
+html.dark-mode bnum-img,
+html.dark-mode-custom bnum-img {
   --_image-url: var(--_image-dark);
 }
 .hidden {

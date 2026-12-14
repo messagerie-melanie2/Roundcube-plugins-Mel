@@ -628,7 +628,7 @@ html.dark-mode-custom {
   }
 }
 
-/* ===== Bloc "Pièces jointes" (vue message) — plugin mel_elastic ===== */
+/* ===== Bloc "Pièces jointes" (vue message) - plugin mel_elastic ===== */
 .bnum-attachments {
   --bnum-attachments-text-color: var(--body-text-color, #161616);
   position: relative;
@@ -646,7 +646,6 @@ html.dark-mode-custom {
 }
 /* Spécificité renforcée : la classe material-symbols-outlined impose 24px, le core stylise les h2 */
 .bnum-attachments .bnum-attachments__header > bnum-icon {
-  /* Boîte fixe : évite que la ligature de l'icône (texte « attach_file ») élargisse l'élément ou le décale */
   display: inline-block;
   flex: none;
   width: 1rem;
@@ -698,8 +697,6 @@ html.dark-mode-custom {
   margin: 0;
   padding: 0;
   list-style: none;
-  // Le thème colore la liste entière (--layout-content-message-partheaders) :
-  // visible dans les cellules vides de la grille, ce bloc porte ses propres bordures.
   background: transparent;
   border: 0 !important;
 }

@@ -3198,64 +3198,6 @@ export declare class HTMLBnumInputUsername extends BnumElement {
 	protected _p_buildDOM(): void;
 	protected _p_update(): void;
 }
-export type BnumSkeletonShape = "rect" | "text" | "circle";
-/**
- * Espace réservé animé affiché pendant le chargement d'un contenu (style DSFR).
- *
- * Le composant est purement décoratif : il est masqué aux technologies
- * d'assistance (`aria-hidden`). C'est au composant qui l'utilise d'annoncer
- * son état de chargement, par exemple avec `aria-busy="true"`.
- * L'animation est désactivée si l'utilisateur demande moins de mouvement.
- *
- * @structure Rectangle (par défaut)
- * <bnum-skeleton style="--bnum-skeleton-height: 6rem"></bnum-skeleton>
- *
- * @structure Texte sur trois lignes
- * <bnum-skeleton data-shape="text" data-lines="3"></bnum-skeleton>
- *
- * @structure Cercle (avatar)
- * <bnum-skeleton data-shape="circle" style="--bnum-skeleton-width: 4rem"></bnum-skeleton>
- *
- * @attr {'rect' | 'text' | 'circle'} (optional) (default:'rect') data-shape - Forme du skeleton.
- * @attr {number} (optional) (default:1) data-lines - Nombre de lignes pour la forme `text` (1 à 20).
- *
- * @cssvar {100%} --bnum-skeleton-width - Largeur du skeleton (3rem pour un cercle).
- * @cssvar {4rem} --bnum-skeleton-height - Hauteur de la forme `rect`.
- * @cssvar {1rem} --bnum-skeleton-line-height - Hauteur d'une ligne de la forme `text`.
- * @cssvar {0.5rem} --bnum-skeleton-line-gap - Espacement entre les lignes de la forme `text`.
- * @cssvar {4px} --bnum-skeleton-radius - Arrondi des blocs.
- * @cssvar {1.5s} --bnum-skeleton-duration - Durée d'un cycle d'animation.
- * @cssvar {running} --bnum-skeleton-animation-state - État de l'animation (`paused` pour la figer).
- * @cssvar {#eeeeee} --bnum-color-skeleton - Couleur de fond.
- * @cssvar {#f6f6f6} --bnum-color-skeleton-highlight - Couleur du reflet animé.
- */
-export declare class HTMLBnumSkeleton extends BnumElement {
-	#private;
-	/**
-	 * Forme du skeleton (`rect` si l'attribut est absent ou invalide).
-	 */
-	get shape(): BnumSkeletonShape;
-	set shape(value: BnumSkeletonShape);
-	/**
-	 * Nombre de lignes affichées pour la forme `text` (entre 1 et 20).
-	 */
-	get lines(): number;
-	set lines(value: number);
-	constructor();
-	/**
-	 * Masque le skeleton aux technologies d'assistance.
-	 */
-	protected _p_preload(): void;
-	protected _p_buildDOM(container: ShadowRoot | HTMLElement): void;
-	protected _p_update(): void;
-	protected static _p_observedAttributes(): string[];
-	/**
-	 * Crée un skeleton via JavaScript.
-	 * @param shape Forme du skeleton (`rect` par défaut)
-	 * @param lines Nombre de lignes, pour la forme `text`
-	 */
-	static Create(shape?: BnumSkeletonShape, lines?: Nullable<number>): HTMLBnumSkeleton;
-}
 export interface TypeDetail<T extends Event> {
 	innerEvent: T;
 	caller: HTMLBnumPicture;
@@ -3264,7 +3206,6 @@ export type ImgLoadedCallback = (args: TypeDetail<Event>) => void;
 export type ImgLoadedEvent = JsEvent<ImgLoadedCallback>;
 export type ImgErrorCallback = (args: TypeDetail<ErrorEvent>) => void;
 export type ImgErrorEvent = JsEvent<ImgErrorCallback>;
-export type BnumPictureLoadState = "loading" | "loaded" | "error";
 /**
  * Élément web personnalisé permettant d'afficher une image qui s'adapte automatiquement au mode sombre ou clair de l'interface.
  *
@@ -3278,11 +3219,6 @@ export type BnumPictureLoadState = "loading" | "loaded" | "error";
  * - `load` : Déclenché lorsque l'image est chargée avec succès.
  * - `error` : Déclenché si une erreur survient lors du chargement de l'image.
  *
- * Tant que l'image n'est pas chargée, un `bnum-skeleton` est affiché à sa place
- * (`data-state="loading"`, `aria-busy="true"`). Il reste affiché, sans animation,
- * si le chargement échoue (`data-state="error"`). Donnez des dimensions au
- * composant (`width`/`height`) pour que le skeleton occupe la bonne place.
- *
  * @structure Image avec -light dans le nom de fichier
  * <bnum-img src="assets/icon-light.png" alt="Description"></bnum-img>
  *
@@ -3294,10 +3230,6 @@ export type BnumPictureLoadState = "loading" | "loaded" | "error";
  * @cssvar {} --_image-light - Ne pas modifier.
  *
  * @attr {string} src - Source de l'image
- * @attr {'loading' | 'loaded' | 'error'} data-state - (lecture seule) État du chargement, géré par le composant.
- *
- * @cssvar {2rem} --bnum-img-placeholder-width - Largeur minimale pendant le chargement (si le composant n'a pas de dimensions).
- * @cssvar {2rem} --bnum-img-placeholder-height - Hauteur minimale pendant le chargement (si le composant n'a pas de dimensions).
  *
  * @class
  * @extends BnumElement
@@ -3339,6 +3271,7 @@ export declare class HTMLBnumPicture extends BnumElement {
 	 * Initialise l'observateur de mutations et les gestionnaires d'attributs.
 	 */
 	constructor();
+	protected _p_DOM(): void;
 	protected _p_detach(): void;
 	/**
 	 * Construit le DOM du composant.
@@ -3359,11 +3292,7 @@ export declare class HTMLBnumPicture extends BnumElement {
 	 * Permet de réagir aux événements 'load' et 'error' de l'image.
 	 * @protected
 	 */
-	/**
-	 * Appelé à chaque connexion au DOM (contrairement à `_p_attach`, appelé une seule fois) :
-	 * `_p_detach` a annulé la sonde et l'observateur, on les relance.
-	 */
-	protected _p_DOM(): void;
+	protected _p_attach(): void;
 	private _onImgLoaded;
 	private _onImgError;
 	/**
@@ -3998,6 +3927,64 @@ export declare class HTMLBnumSelect extends BnumElementInternal {
 		}>;
 		hint?: Nullable<string>;
 	}): HTMLBnumSelect;
+}
+export type BnumSkeletonShape = "rect" | "text" | "circle";
+/**
+ * Espace réservé animé affiché pendant le chargement d'un contenu (style DSFR).
+ *
+ * Le composant est purement décoratif : il est masqué aux technologies
+ * d'assistance (`aria-hidden`). C'est au composant qui l'utilise d'annoncer
+ * son état de chargement, par exemple avec `aria-busy="true"`.
+ * L'animation est désactivée si l'utilisateur demande moins de mouvement.
+ *
+ * @structure Rectangle (par défaut)
+ * <bnum-skeleton style="--bnum-skeleton-height: 6rem"></bnum-skeleton>
+ *
+ * @structure Texte sur trois lignes
+ * <bnum-skeleton data-shape="text" data-lines="3"></bnum-skeleton>
+ *
+ * @structure Cercle (avatar)
+ * <bnum-skeleton data-shape="circle" style="--bnum-skeleton-width: 4rem"></bnum-skeleton>
+ *
+ * @attr {'rect' | 'text' | 'circle'} (optional) (default:'rect') data-shape - Forme du skeleton.
+ * @attr {number} (optional) (default:1) data-lines - Nombre de lignes pour la forme `text` (1 à 20).
+ *
+ * @cssvar {100%} --bnum-skeleton-width - Largeur du skeleton (3rem pour un cercle).
+ * @cssvar {4rem} --bnum-skeleton-height - Hauteur de la forme `rect`.
+ * @cssvar {1rem} --bnum-skeleton-line-height - Hauteur d'une ligne de la forme `text`.
+ * @cssvar {0.5rem} --bnum-skeleton-line-gap - Espacement entre les lignes de la forme `text`.
+ * @cssvar {4px} --bnum-skeleton-radius - Arrondi des blocs.
+ * @cssvar {1.5s} --bnum-skeleton-duration - Durée d'un cycle d'animation.
+ * @cssvar {running} --bnum-skeleton-animation-state - État de l'animation (`paused` pour la figer).
+ * @cssvar {#eeeeee} --bnum-color-skeleton - Couleur de fond.
+ * @cssvar {#f6f6f6} --bnum-color-skeleton-highlight - Couleur du reflet animé.
+ */
+export declare class HTMLBnumSkeleton extends BnumElement {
+	#private;
+	/**
+	 * Forme du skeleton (`rect` si l'attribut est absent ou invalide).
+	 */
+	get shape(): BnumSkeletonShape;
+	set shape(value: BnumSkeletonShape);
+	/**
+	 * Nombre de lignes affichées pour la forme `text` (entre 1 et 20).
+	 */
+	get lines(): number;
+	set lines(value: number);
+	constructor();
+	/**
+	 * Masque le skeleton aux technologies d'assistance.
+	 */
+	protected _p_preload(): void;
+	protected _p_buildDOM(container: ShadowRoot | HTMLElement): void;
+	protected _p_update(): void;
+	protected static _p_observedAttributes(): string[];
+	/**
+	 * Crée un skeleton via JavaScript.
+	 * @param shape Forme du skeleton (`rect` par défaut)
+	 * @param lines Nombre de lignes, pour la forme `text`
+	 */
+	static Create(shape?: BnumSkeletonShape, lines?: Nullable<number>): HTMLBnumSkeleton;
 }
 /**
  * Détails de l'événement de changement d'état du checkbox.

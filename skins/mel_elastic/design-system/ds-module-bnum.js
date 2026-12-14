@@ -6995,7 +6995,7 @@ const ATTRIBUTE_DATA_VALUE = 'data-value';
 const ATTRIBUTE_PLACEHOLDER = 'placeholder';
 const ATTRIBUTE_TYPE = 'type';
 const ATTRIBUTE_DISABLED$1 = 'disabled';
-const ATTRIBUTE_STATE$1 = 'state';
+const ATTRIBUTE_STATE = 'state';
 const ATTRIBUTE_BUTTON = 'button';
 const ATTRIBUTE_BUTTON_ICON = 'button-icon';
 const ATTRIBUTE_ICON = 'icon';
@@ -7059,7 +7059,7 @@ const OBSERVED_ATTRIBUTES$1 = [
     ATTRIBUTE_PLACEHOLDER,
     ATTRIBUTE_TYPE,
     ATTRIBUTE_DISABLED$1,
-    ATTRIBUTE_STATE$1,
+    ATTRIBUTE_STATE,
     ATTRIBUTE_BUTTON,
     ATTRIBUTE_BUTTON_ICON,
     ATTRIBUTE_ICON,
@@ -7536,11 +7536,11 @@ let HTMLBnumInput = (() => {
             const hadGeneratedError = this.querySelector(`:scope > [${ATTRIBUTE_GENERATED}="${ATTRIBUTE_ERROR}"]`) !== null;
             this.#_syncGeneratedText(ATTRIBUTE_ERROR, SLOT_ERROR);
             if (this.getAttribute(ATTRIBUTE_ERROR)) {
-                this.setAttribute(ATTRIBUTE_STATE$1, STATE_ERROR$2);
+                this.setAttribute(ATTRIBUTE_STATE, STATE_ERROR$2);
             }
             else if (hadGeneratedError &&
-                this.getAttribute(ATTRIBUTE_STATE$1) === STATE_ERROR$2) {
-                this.removeAttribute(ATTRIBUTE_STATE$1);
+                this.getAttribute(ATTRIBUTE_STATE) === STATE_ERROR$2) {
+                this.removeAttribute(ATTRIBUTE_STATE);
             }
             return this;
         }
@@ -7603,7 +7603,7 @@ let HTMLBnumInput = (() => {
             }
             if (this.attr(ATTRIBUTE_DISABLED$1) !== null)
                 this._p_addState(STATE_DISABLED$2);
-            return this.#_updateState(this.attr(ATTRIBUTE_STATE$1)).#_sync();
+            return this.#_updateState(this.attr(ATTRIBUTE_STATE)).#_sync();
         }
         /**
          * Synchronise les propriétés et attributs de l'input interne.
@@ -7671,7 +7671,7 @@ let HTMLBnumInput = (() => {
          * @returns {this} L'instance courante pour chaînage.
          */
         #_setState(state, message) {
-            this.setAttribute(ATTRIBUTE_STATE$1, state);
+            this.setAttribute(ATTRIBUTE_STATE, state);
             if (message) {
                 this.querySelector(`:scope > [slot="${state}"]`)?.remove?.();
                 const span = this._p_createSpan({
@@ -7691,7 +7691,7 @@ let HTMLBnumInput = (() => {
         #_setValidity() {
             if (!this.#_ui.input)
                 return this;
-            const stateAttr = this.attr(ATTRIBUTE_STATE$1);
+            const stateAttr = this.attr(ATTRIBUTE_STATE);
             const isManualError = stateAttr === STATE_ERROR$2;
             if (isManualError) {
                 this.#_internalSetValidity({ customError: true }, TEXT_ERROR_FIELD, this.#_ui.input);
@@ -9207,147 +9207,8 @@ let HTMLBnumInputUsername = (() => {
     return _classThis;
 })();
 
-var css_248z$u = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}@keyframes shimmer{0%{background-position:200% 0}to{background-position:-200% 0}}:host{display:block;width:var(--bnum-skeleton-width,100%)}.block{animation:shimmer var(--bnum-skeleton-duration,1.5s) linear infinite;animation-play-state:var(--bnum-skeleton-animation-state,running);background-color:var(--bnum-color-skeleton,#eee);background-image:linear-gradient(90deg,var(--bnum-color-skeleton,#eee) 25%,var(--bnum-color-skeleton-highlight,#f6f6f6) 50%,var(--bnum-color-skeleton,#eee) 75%);background-size:200% 100%;border-radius:var(--bnum-skeleton-radius,4px);display:block;height:var(--bnum-skeleton-height,4rem)}:host([data-shape=text]) .block{height:var(--bnum-skeleton-line-height,1rem)}:host([data-shape=text]) .block+.block{margin-top:var(--bnum-skeleton-line-gap,.5rem)}:host([data-shape=text]) .block:last-child:not(:first-child){width:70%}:host([data-shape=circle]){aspect-ratio:1;width:var(--bnum-skeleton-width,3rem)}:host([data-shape=circle]) .block{border-radius:50%;height:100%}@media (prefers-reduced-motion:reduce){.block{animation:none;background-image:none}}";
-var style$s = css_248z$u;
-
-//#endregion Types
-//#region Global Constants
-const ATTR_SHAPE = 'data-shape';
-const ATTR_LINES = 'data-lines';
-const ATTR_HIDDEN = 'aria-hidden';
-const CLASS_BLOCK$1 = 'block';
-const SHAPES = ['rect', 'text', 'circle'];
-const DEFAULT_SHAPE = 'rect';
-const MAX_LINES = 20;
-//#endregion Global Constants
-/**
- * Espace réservé animé affiché pendant le chargement d'un contenu (style DSFR).
- *
- * Le composant est purement décoratif : il est masqué aux technologies
- * d'assistance (`aria-hidden`). C'est au composant qui l'utilise d'annoncer
- * son état de chargement, par exemple avec `aria-busy="true"`.
- * L'animation est désactivée si l'utilisateur demande moins de mouvement.
- *
- * @structure Rectangle (par défaut)
- * <bnum-skeleton style="--bnum-skeleton-height: 6rem"></bnum-skeleton>
- *
- * @structure Texte sur trois lignes
- * <bnum-skeleton data-shape="text" data-lines="3"></bnum-skeleton>
- *
- * @structure Cercle (avatar)
- * <bnum-skeleton data-shape="circle" style="--bnum-skeleton-width: 4rem"></bnum-skeleton>
- *
- * @attr {'rect' | 'text' | 'circle'} (optional) (default:'rect') data-shape - Forme du skeleton.
- * @attr {number} (optional) (default:1) data-lines - Nombre de lignes pour la forme `text` (1 à 20).
- *
- * @cssvar {100%} --bnum-skeleton-width - Largeur du skeleton (3rem pour un cercle).
- * @cssvar {4rem} --bnum-skeleton-height - Hauteur de la forme `rect`.
- * @cssvar {1rem} --bnum-skeleton-line-height - Hauteur d'une ligne de la forme `text`.
- * @cssvar {0.5rem} --bnum-skeleton-line-gap - Espacement entre les lignes de la forme `text`.
- * @cssvar {4px} --bnum-skeleton-radius - Arrondi des blocs.
- * @cssvar {1.5s} --bnum-skeleton-duration - Durée d'un cycle d'animation.
- * @cssvar {running} --bnum-skeleton-animation-state - État de l'animation (`paused` pour la figer).
- * @cssvar {#eeeeee} --bnum-color-skeleton - Couleur de fond.
- * @cssvar {#f6f6f6} --bnum-color-skeleton-highlight - Couleur du reflet animé.
- */
-let HTMLBnumSkeleton = (() => {
-    let _classDecorators = [Define({ tag: TAG_SKELETON, styles: style$s })];
-    let _classDescriptor;
-    let _classExtraInitializers = [];
-    let _classThis;
-    let _classSuper = BnumElement;
-    (class extends _classSuper {
-        static { _classThis = this; }
-        static {
-            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
-            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
-            _classThis = _classDescriptor.value;
-            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
-            __runInitializers(_classThis, _classExtraInitializers);
-        }
-        //#region Getters/Setters
-        /**
-         * Forme du skeleton (`rect` si l'attribut est absent ou invalide).
-         */
-        get shape() {
-            const shape = this.getAttribute(ATTR_SHAPE);
-            return SHAPES.includes(shape) ? shape : DEFAULT_SHAPE;
-        }
-        set shape(value) {
-            this.setAttribute(ATTR_SHAPE, value);
-        }
-        /**
-         * Nombre de lignes affichées pour la forme `text` (entre 1 et 20).
-         */
-        get lines() {
-            const lines = Number.parseInt(this.getAttribute(ATTR_LINES) ?? '', 10);
-            if (Number.isNaN(lines) || lines < 1)
-                return 1;
-            return Math.min(lines, MAX_LINES);
-        }
-        set lines(value) {
-            this.setAttribute(ATTR_LINES, String(value));
-        }
-        //#endregion Getters/Setters
-        //#region Lifecycle
-        constructor() {
-            super();
-        }
-        /**
-         * Masque le skeleton aux technologies d'assistance.
-         */
-        _p_preload() {
-            super._p_preload();
-            if (!this.hasAttribute(ATTR_HIDDEN))
-                this.setAttribute(ATTR_HIDDEN, 'true');
-        }
-        _p_buildDOM(container) {
-            this.#_render(container);
-        }
-        _p_update() {
-            if (this.shadowRoot)
-                this.#_render(this.shadowRoot);
-        }
-        //#endregion Lifecycle
-        //#region Private Methods
-        /**
-         * (Re)construit les blocs animés selon la forme et le nombre de lignes.
-         */
-        #_render(container) {
-            container.querySelectorAll(`.${CLASS_BLOCK$1}`).forEach(x => x.remove());
-            const count = this.shape === 'text' ? this.lines : 1;
-            for (let index = 0; index < count; ++index) {
-                container.appendChild(this.#_createBlock());
-            }
-        }
-        #_createBlock() {
-            const block = document.createElement('span');
-            block.className = CLASS_BLOCK$1;
-            return block;
-        }
-        //#endregion Private Methods
-        //#region Static Methods
-        static _p_observedAttributes() {
-            return [ATTR_SHAPE, ATTR_LINES];
-        }
-        /**
-         * Crée un skeleton via JavaScript.
-         * @param shape Forme du skeleton (`rect` par défaut)
-         * @param lines Nombre de lignes, pour la forme `text`
-         */
-        static Create(shape = DEFAULT_SHAPE, lines) {
-            const skeleton = document.createElement(this.TAG);
-            skeleton.shape = shape;
-            if (lines)
-                skeleton.lines = lines;
-            return skeleton;
-        }
-    });
-    return _classThis;
-})();
-
-var css_248z$t = ":host{--_image-url:var(--_image-light);display:inline-block}img{content:var(--_image-url);height:100%;width:100%}bnum-skeleton{--bnum-skeleton-height:100%;display:none;height:100%}:host([data-state=error]),:host([data-state=loading]){min-height:var(--bnum-img-placeholder-height,2rem);min-width:var(--bnum-img-placeholder-width,2rem)}:host([data-state=error]) img,:host([data-state=loading]) img{display:none}:host([data-state=error]) bnum-skeleton,:host([data-state=loading]) bnum-skeleton{display:block}:host([data-state=error]) bnum-skeleton{--bnum-skeleton-animation-state:paused}";
-var styles = css_248z$t;
+var css_248z$u = ":host{--_image-url:var(--_image-light);display:inline-block}img{content:var(--_image-url);height:100%;width:100%}";
+var styles = css_248z$u;
 
 //#endregion Types
 //#region Global Constants
@@ -9359,9 +9220,6 @@ const EVENT_LOAD = 'load';
 const EVENT_ERROR$1 = 'error';
 const CSS_VARIABLE_IMAGE_LIGHT = '--_image-light';
 const CSS_VARIABLE_IMAGE_DARK = '--_image-dark';
-const ATTRIBUTE_STATE = 'data-state';
-const ATTRIBUTE_BUSY = 'aria-busy';
-const CLASS_DARK_MODE = 'dark-mode';
 const STRING_SRC = {
     LIGHT: STRING_SRC_LIGHT,
     DARK: STRING_SRC_DARK,
@@ -9384,11 +9242,6 @@ const EVENTS$3 = {
  * - `load` : Déclenché lorsque l'image est chargée avec succès.
  * - `error` : Déclenché si une erreur survient lors du chargement de l'image.
  *
- * Tant que l'image n'est pas chargée, un `bnum-skeleton` est affiché à sa place
- * (`data-state="loading"`, `aria-busy="true"`). Il reste affiché, sans animation,
- * si le chargement échoue (`data-state="error"`). Donnez des dimensions au
- * composant (`width`/`height`) pour que le skeleton occupe la bonne place.
- *
  * @structure Image avec -light dans le nom de fichier
  * <bnum-img src="assets/icon-light.png" alt="Description"></bnum-img>
  *
@@ -9400,10 +9253,6 @@ const EVENTS$3 = {
  * @cssvar {} --_image-light - Ne pas modifier.
  *
  * @attr {string} src - Source de l'image
- * @attr {'loading' | 'loaded' | 'error'} data-state - (lecture seule) État du chargement, géré par le composant.
- *
- * @cssvar {2rem} --bnum-img-placeholder-width - Largeur minimale pendant le chargement (si le composant n'a pas de dimensions).
- * @cssvar {2rem} --bnum-img-placeholder-height - Hauteur minimale pendant le chargement (si le composant n'a pas de dimensions).
  *
  * @class
  * @extends BnumElement
@@ -9447,14 +9296,6 @@ let HTMLBnumPicture = (() => {
         }
         //#region Private fields
         #_img = (__runInitializers(this, _instanceExtraInitializers), null);
-        /**
-         * Image de sonde : l'`<img>` affichée n'a pas de `src` (son contenu vient du CSS),
-         * elle ne peut donc pas signaler son chargement.
-         */
-        #_probe = null;
-        #_themeObserver = null;
-        /** Dernière combinaison (url + thème) pour laquelle un chargement a démarré. */
-        #_loadKey = null;
         #onimageload_accessor_storage = __runInitializers(this, _onimageload_initializers, void 0);
         //#endregion Private fields
         //#region Setters/Getters
@@ -9518,11 +9359,18 @@ let HTMLBnumPicture = (() => {
             super();
             __runInitializers(this, _onimageerror_extraInitializers);
         }
+        _p_DOM() {
+            if (this.#_img) {
+                this.#_img.addEventListener(EVENT_LOAD, this._onImgLoaded);
+                this.#_img.addEventListener(EVENT_ERROR$1, this._onImgError);
+            }
+        }
         _p_detach() {
             super._p_detach();
-            this.#_cancelProbe();
-            this.#_themeObserver?.disconnect();
-            this.#_loadKey = null;
+            if (this.#_img) {
+                this.#_img.removeEventListener(EVENT_LOAD, this._onImgLoaded);
+                this.#_img.removeEventListener(EVENT_ERROR$1, this._onImgError);
+            }
         }
         /**
          * Construit le DOM du composant.
@@ -9534,8 +9382,6 @@ let HTMLBnumPicture = (() => {
             this.#_img = document.createElement('img');
             this.#_updatePicture(this.src, this.getAttribute(ATTRIBUTE_ALT));
             container.appendChild(this.#_img);
-            container.appendChild(document.createElement(TAG_SKELETON));
-            this.#_startLoading();
         }
         /**
          * Met à jour le composant lors d'un changement d'attribut.
@@ -9544,27 +9390,17 @@ let HTMLBnumPicture = (() => {
          * @protected
          */
         _p_update(name) {
-            // Avec @UpdateAll, `name` vaut toujours 'all' : on se base sur les valeurs.
-            this.#_updatePicture(this.src, this.getAttribute(ATTRIBUTE_ALT));
-            this.#_startLoading();
+            if (name === ATTRIBUTE_SRC || name === ATTRIBUTE_ALT) {
+                this.#_updatePicture(this.src, this.getAttribute(ATTRIBUTE_ALT));
+            }
         }
         /**
          * Attache les gestionnaires d'événements à l'image.
          * Permet de réagir aux événements 'load' et 'error' de l'image.
          * @protected
          */
-        /**
-         * Appelé à chaque connexion au DOM (contrairement à `_p_attach`, appelé une seule fois) :
-         * `_p_detach` a annulé la sonde et l'observateur, on les relance.
-         */
-        _p_DOM() {
-            // Le thème choisit la variante clair/sombre : un changement redéclenche le chargement.
-            this.#_themeObserver ??= new MutationObserver(() => this.#_startLoading());
-            this.#_themeObserver.observe(document.documentElement, {
-                attributes: true,
-                attributeFilter: ['class'],
-            });
-            this.#_startLoading();
+        _p_attach() {
+            super._p_attach();
         }
         //#endregion Lifecycle
         //#region Private methods
@@ -9578,72 +9414,6 @@ let HTMLBnumPicture = (() => {
             const detail = { innerEvent: event, caller: this };
             listener.call(detail);
             return detail;
-        }
-        /**
-         * Indique si l'interface est en mode sombre (variante `-dark` de l'image).
-         */
-        get #_isDarkMode() {
-            return document.documentElement.classList.contains(CLASS_DARK_MODE);
-        }
-        /**
-         * Démarre le chargement de la variante active (claire ou sombre) et affiche
-         * le skeleton jusqu'à son aboutissement. Sans effet si rien n'a changé.
-         */
-        #_startLoading() {
-            if (!this.#_img)
-                return;
-            const url = this.#_isDarkMode ? this.darkUrl : this.src;
-            const key = `${this.#_isDarkMode}|${url}`;
-            if (key === this.#_loadKey)
-                return;
-            this.#_loadKey = key;
-            this.#_cancelProbe();
-            if (!url) {
-                this.#_setLoadState(null);
-                return;
-            }
-            this.#_setLoadState('loading');
-            const probe = new Image();
-            this.#_probe = probe;
-            probe.onload = (event) => {
-                if (this.#_probe !== probe)
-                    return;
-                this.#_setLoadState('loaded');
-                this._onImgLoaded(event);
-            };
-            probe.onerror = (event) => {
-                if (this.#_probe !== probe)
-                    return;
-                this.#_setLoadState('error');
-                this._onImgError(event);
-            };
-            probe.src = url;
-        }
-        /**
-         * Abandonne la sonde en cours : ses résultats tardifs seront ignorés.
-         */
-        #_cancelProbe() {
-            if (!this.#_probe)
-                return;
-            this.#_probe.onload = null;
-            this.#_probe.onerror = null;
-            this.#_probe = null;
-        }
-        /**
-         * Reflète l'état de chargement sur l'hôte (`data-state` et `aria-busy`).
-         * @param state État courant, ou `null` s'il n'y a rien à charger.
-         */
-        #_setLoadState(state) {
-            if (state === null) {
-                this.removeAttribute(ATTRIBUTE_STATE);
-                this.removeAttribute(ATTRIBUTE_BUSY);
-                return;
-            }
-            this.setAttribute(ATTRIBUTE_STATE, state);
-            if (state === 'loading')
-                this.setAttribute(ATTRIBUTE_BUSY, 'true');
-            else
-                this.removeAttribute(ATTRIBUTE_BUSY);
         }
         /**
          * Met à jour l'image affichée et ses propriétés.
@@ -9687,8 +9457,8 @@ let HTMLBnumPicture = (() => {
     return _classThis;
 })();
 
-var css_248z$s = ":host(:state(not-empty)){display:contents}";
-var style$r = css_248z$s;
+var css_248z$t = ":host(:state(not-empty)){display:contents}";
+var style$s = css_248z$t;
 
 /**
  * Composant de substitution transparent qui se comporte comme un `<span>` vide
@@ -9717,7 +9487,7 @@ var style$r = css_248z$s;
 let HTMLBnumPlaceholder = (() => {
     let _classDecorators = [Define({
             tag: 'bnum-placeholder',
-            styles: style$r,
+            styles: style$s,
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -10133,8 +9903,8 @@ function NonStd(reason, fatal = false) {
     };
 }
 
-var css_248z$r = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-color:var(--bnum-radio-color,var(--bnum-color-primary,#000091));--_internal-font-size:var(--bnum-radio-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-radio-outer-size:var(--_internal-font-size);--_internal-radio-inner-size:calc(var(--_internal-radio-outer-size)*0.6);--_internal-border-size:var(--bnum-radio-border-size,1px);--_internal-border-radius:var(--bnum-radio-border-radius,var(--bnum-radius-circle,50%));position:relative}.radio{height:0;opacity:0;position:absolute;width:0}.radio__label{display:flex;flex-direction:column;margin-left:calc(var(--_internal-radio-outer-size) + 10px)}.radio__label--legend{font-size:var(--_internal-font-size)}.radio__label:before{border:solid var(--_internal-border-size) var(--_internal-color);box-sizing:border-box;height:var(--_internal-radio-outer-size);left:0;top:0;width:var(--_internal-radio-outer-size)}.radio__label:after,.radio__label:before{border-radius:var(--_internal-border-radius);content:\"\";position:absolute}.radio__label:after{--_internal-pos:calc(var(--_internal-radio-outer-size)/2);background:var(--_internal-color);display:none;height:var(--_internal-radio-inner-size);left:var(--_internal-pos);top:var(--_internal-pos);transform:translate(-50%,-50%);width:var(--_internal-radio-inner-size)}.radio:checked~.radio__label:after{display:block}.radio:focus-visible~.radio__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host(:focus-visible){outline:none}:host(:disabled),:host([disabled]){opacity:.6;pointer-events:none}";
-var radioStyle = css_248z$r;
+var css_248z$s = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-color:var(--bnum-radio-color,var(--bnum-color-primary,#000091));--_internal-font-size:var(--bnum-radio-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-radio-outer-size:var(--_internal-font-size);--_internal-radio-inner-size:calc(var(--_internal-radio-outer-size)*0.6);--_internal-border-size:var(--bnum-radio-border-size,1px);--_internal-border-radius:var(--bnum-radio-border-radius,var(--bnum-radius-circle,50%));position:relative}.radio{height:0;opacity:0;position:absolute;width:0}.radio__label{display:flex;flex-direction:column;margin-left:calc(var(--_internal-radio-outer-size) + 10px)}.radio__label--legend{font-size:var(--_internal-font-size)}.radio__label:before{border:solid var(--_internal-border-size) var(--_internal-color);box-sizing:border-box;height:var(--_internal-radio-outer-size);left:0;top:0;width:var(--_internal-radio-outer-size)}.radio__label:after,.radio__label:before{border-radius:var(--_internal-border-radius);content:\"\";position:absolute}.radio__label:after{--_internal-pos:calc(var(--_internal-radio-outer-size)/2);background:var(--_internal-color);display:none;height:var(--_internal-radio-inner-size);left:var(--_internal-pos);top:var(--_internal-pos);transform:translate(-50%,-50%);width:var(--_internal-radio-inner-size)}.radio:checked~.radio__label:after{display:block}.radio:focus-visible~.radio__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host(:focus-visible){outline:none}:host(:disabled),:host([disabled]){opacity:.6;pointer-events:none}";
+var radioStyle = css_248z$s;
 
 //#region Utilities
 /**
@@ -10911,8 +10681,8 @@ function Schedule() {
     };
 }
 
-var css_248z$q = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host([no-legend]) .bnum-select__container__label{clip:rect(1px,1px,1px,1px)!important;border:0!important;clip-path:inset(50%)!important;height:1px!important;overflow:hidden!important;padding:0!important;position:absolute!important;white-space:nowrap!important;width:1px!important}select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}.icon-arrow-down{position:absolute;right:5px;top:50%;transform:translateY(-50%);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}.select-container{position:relative}";
-var style$q = css_248z$q;
+var css_248z$r = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host([no-legend]) .bnum-select__container__label{clip:rect(1px,1px,1px,1px)!important;border:0!important;clip-path:inset(50%)!important;height:1px!important;overflow:hidden!important;padding:0!important;position:absolute!important;white-space:nowrap!important;width:1px!important}select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}.icon-arrow-down{position:absolute;right:5px;top:50%;transform:translateY(-50%);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}.select-container{position:relative}";
+var style$r = css_248z$r;
 
 //#endregon Types
 //#region Global Constants
@@ -10990,7 +10760,7 @@ let HTMLBnumSelect = (() => {
     let _classDecorators = [Define({
             tag: TAG_SELECT,
             template: TEMPLATE$m,
-            styles: [INPUT_BASE_STYLE, style$q],
+            styles: [INPUT_BASE_STYLE, style$r],
         }), UpdateAll()];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -11429,6 +11199,145 @@ let HTMLBnumSelect = (() => {
         }
         static {
             __runInitializers(_classThis, _classExtraInitializers);
+        }
+    });
+    return _classThis;
+})();
+
+var css_248z$q = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}@keyframes shimmer{0%{background-position:200% 0}to{background-position:-200% 0}}:host{display:block;width:var(--bnum-skeleton-width,100%)}.block{animation:shimmer var(--bnum-skeleton-duration,1.5s) linear infinite;animation-play-state:var(--bnum-skeleton-animation-state,running);background-color:var(--bnum-color-skeleton,#eee);background-image:linear-gradient(90deg,var(--bnum-color-skeleton,#eee) 25%,var(--bnum-color-skeleton-highlight,#f6f6f6) 50%,var(--bnum-color-skeleton,#eee) 75%);background-size:200% 100%;border-radius:var(--bnum-skeleton-radius,4px);display:block;height:var(--bnum-skeleton-height,4rem)}:host([data-shape=text]) .block{height:var(--bnum-skeleton-line-height,1rem)}:host([data-shape=text]) .block+.block{margin-top:var(--bnum-skeleton-line-gap,.5rem)}:host([data-shape=text]) .block:last-child:not(:first-child){width:70%}:host([data-shape=circle]){aspect-ratio:1;width:var(--bnum-skeleton-width,3rem)}:host([data-shape=circle]) .block{border-radius:50%;height:100%}@media (prefers-reduced-motion:reduce){.block{animation:none;background-image:none}}";
+var style$q = css_248z$q;
+
+//#endregion Types
+//#region Global Constants
+const ATTR_SHAPE = 'data-shape';
+const ATTR_LINES = 'data-lines';
+const ATTR_HIDDEN = 'aria-hidden';
+const CLASS_BLOCK$1 = 'block';
+const SHAPES = ['rect', 'text', 'circle'];
+const DEFAULT_SHAPE = 'rect';
+const MAX_LINES = 20;
+//#endregion Global Constants
+/**
+ * Espace réservé animé affiché pendant le chargement d'un contenu (style DSFR).
+ *
+ * Le composant est purement décoratif : il est masqué aux technologies
+ * d'assistance (`aria-hidden`). C'est au composant qui l'utilise d'annoncer
+ * son état de chargement, par exemple avec `aria-busy="true"`.
+ * L'animation est désactivée si l'utilisateur demande moins de mouvement.
+ *
+ * @structure Rectangle (par défaut)
+ * <bnum-skeleton style="--bnum-skeleton-height: 6rem"></bnum-skeleton>
+ *
+ * @structure Texte sur trois lignes
+ * <bnum-skeleton data-shape="text" data-lines="3"></bnum-skeleton>
+ *
+ * @structure Cercle (avatar)
+ * <bnum-skeleton data-shape="circle" style="--bnum-skeleton-width: 4rem"></bnum-skeleton>
+ *
+ * @attr {'rect' | 'text' | 'circle'} (optional) (default:'rect') data-shape - Forme du skeleton.
+ * @attr {number} (optional) (default:1) data-lines - Nombre de lignes pour la forme `text` (1 à 20).
+ *
+ * @cssvar {100%} --bnum-skeleton-width - Largeur du skeleton (3rem pour un cercle).
+ * @cssvar {4rem} --bnum-skeleton-height - Hauteur de la forme `rect`.
+ * @cssvar {1rem} --bnum-skeleton-line-height - Hauteur d'une ligne de la forme `text`.
+ * @cssvar {0.5rem} --bnum-skeleton-line-gap - Espacement entre les lignes de la forme `text`.
+ * @cssvar {4px} --bnum-skeleton-radius - Arrondi des blocs.
+ * @cssvar {1.5s} --bnum-skeleton-duration - Durée d'un cycle d'animation.
+ * @cssvar {running} --bnum-skeleton-animation-state - État de l'animation (`paused` pour la figer).
+ * @cssvar {#eeeeee} --bnum-color-skeleton - Couleur de fond.
+ * @cssvar {#f6f6f6} --bnum-color-skeleton-highlight - Couleur du reflet animé.
+ */
+let HTMLBnumSkeleton = (() => {
+    let _classDecorators = [Define({ tag: TAG_SKELETON, styles: style$q })];
+    let _classDescriptor;
+    let _classExtraInitializers = [];
+    let _classThis;
+    let _classSuper = BnumElement;
+    (class extends _classSuper {
+        static { _classThis = this; }
+        static {
+            const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(_classSuper[Symbol.metadata] ?? null) : void 0;
+            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: "class", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);
+            _classThis = _classDescriptor.value;
+            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });
+            __runInitializers(_classThis, _classExtraInitializers);
+        }
+        //#region Getters/Setters
+        /**
+         * Forme du skeleton (`rect` si l'attribut est absent ou invalide).
+         */
+        get shape() {
+            const shape = this.getAttribute(ATTR_SHAPE);
+            return SHAPES.includes(shape) ? shape : DEFAULT_SHAPE;
+        }
+        set shape(value) {
+            this.setAttribute(ATTR_SHAPE, value);
+        }
+        /**
+         * Nombre de lignes affichées pour la forme `text` (entre 1 et 20).
+         */
+        get lines() {
+            const lines = Number.parseInt(this.getAttribute(ATTR_LINES) ?? '', 10);
+            if (Number.isNaN(lines) || lines < 1)
+                return 1;
+            return Math.min(lines, MAX_LINES);
+        }
+        set lines(value) {
+            this.setAttribute(ATTR_LINES, String(value));
+        }
+        //#endregion Getters/Setters
+        //#region Lifecycle
+        constructor() {
+            super();
+        }
+        /**
+         * Masque le skeleton aux technologies d'assistance.
+         */
+        _p_preload() {
+            super._p_preload();
+            if (!this.hasAttribute(ATTR_HIDDEN))
+                this.setAttribute(ATTR_HIDDEN, 'true');
+        }
+        _p_buildDOM(container) {
+            this.#_render(container);
+        }
+        _p_update() {
+            if (this.shadowRoot)
+                this.#_render(this.shadowRoot);
+        }
+        //#endregion Lifecycle
+        //#region Private Methods
+        /**
+         * (Re)construit les blocs animés selon la forme et le nombre de lignes.
+         */
+        #_render(container) {
+            container.querySelectorAll(`.${CLASS_BLOCK$1}`).forEach(x => x.remove());
+            const count = this.shape === 'text' ? this.lines : 1;
+            for (let index = 0; index < count; ++index) {
+                container.appendChild(this.#_createBlock());
+            }
+        }
+        #_createBlock() {
+            const block = document.createElement('span');
+            block.className = CLASS_BLOCK$1;
+            return block;
+        }
+        //#endregion Private Methods
+        //#region Static Methods
+        static _p_observedAttributes() {
+            return [ATTR_SHAPE, ATTR_LINES];
+        }
+        /**
+         * Crée un skeleton via JavaScript.
+         * @param shape Forme du skeleton (`rect` par défaut)
+         * @param lines Nombre de lignes, pour la forme `text`
+         */
+        static Create(shape = DEFAULT_SHAPE, lines) {
+            const skeleton = document.createElement(this.TAG);
+            skeleton.shape = shape;
+            if (lines)
+                skeleton.lines = lines;
+            return skeleton;
         }
     });
     return _classThis;

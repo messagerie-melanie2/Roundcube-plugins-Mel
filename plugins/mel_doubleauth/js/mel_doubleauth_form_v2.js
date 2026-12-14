@@ -31,6 +31,7 @@ const FOOTER_ALERT_SELECTOR = '.login__footer bnum-alert-info';
 const ID_ADDONS = 'login__addons';
 const ID_MAIN_TITLE = 'login__credentials-title';
 const PLUGIN_NAME = 'mel_doubleauth';
+const ENV_TASK_NAME = '_da_task_after_login';
 
 /**
  * Transforme la page de connexion en page de saisie du code de double authentification.
@@ -171,7 +172,10 @@ class MelDoubleAuthForm extends MelObject {
   #_redirectFormToTask() {
     this.#_getForm()?.setAttribute('action', FORM_TARGET_ACTION);
 
-    this.#_setHiddenInput('_task', TASK_AFTER_LOGIN);
+    this.#_setHiddenInput(
+      '_task',
+      this.get_env(ENV_TASK_NAME) || TASK_AFTER_LOGIN,
+    );
     this.#_setHiddenInput('_action', '');
   }
 

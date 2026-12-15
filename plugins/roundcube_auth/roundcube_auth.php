@@ -213,13 +213,76 @@ class roundcube_auth extends rcube_plugin
     }
 
     /**
-     * 
+     * Est-ce que l'action est une action automatique (polling, refresh, keep-alive, ...) ?
+     */
+    private function isBackgroundAction($action)
+    {
+        $actions = array_merge(['refresh', 'keep-alive'], (array) $this->refresh_actions);
+
+        return is_string($action) && in_array($action, $actions, true);
+    }
+
+    /**
+     * Est-ce que la requête courante est une requête ajax (et non une navigation de l'utilisateur) ?
+     */
+    private function isAjaxRequest()
+    {
+        return !empty($_GET['_remote'])
+            || !empty($_SERVER['HTTP_X_ROUNDCUBE_REQUEST'])
+            || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+            || $this->isBackgroundAction($_GET['_action'] ?? null);
+    }
+
+    /**
+     * Nettoie une query de redirection : retire les paramètres techniques (ajax, auth)
+     * et les actions automatiques pour ne garder qu'une URL de navigation
+     *
+     * @param string $query
+     * @return array Paramètres utilisables pour la redirection (vide si rien d'exploitable)
+     */
+    private function sanitizeRedirectQuery($query)
+    {
+        if (!is_string($query) || $query === '') {
+            return [];
+        }
+
+        parse_str($query, $params);
+
+        // Paramètres des requêtes ajax et du flux d'authentification
+        $remove = ['_remote', '_unlock', '_last', '_t', '_framed', '_err', '_token', 'code', 'state', 'session_state'];
+        if (!empty($this->oidc_keyword)) $remove[] = $this->oidc_keyword;
+        if (!empty($this->kerb_keyword)) $remove[] = $this->kerb_keyword;
+
+        foreach ($remove as $key) {
+            unset($params[$key]);
+        }
+
+        // Pas de redirection vers une action automatique (réponse json)
+        if (isset($params['_action']) && $this->isBackgroundAction($params['_action'])) {
+            unset($params['_action']);
+        }
+
+        // Pas de redirection vers le login ou le logout
+        if (isset($params['_task']) && in_array($params['_task'], ['login', 'logout'], true)) {
+            unset($params['_task']);
+        }
+
+        return $params;
+    }
+
+    /**
+     *
      */
     function storeQuery()
     {
         if(empty($_SESSION['redirect_query']) == false)
         {
             mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] Redirection Query is already stored : ".$_SESSION['redirect_query']);
+        }
+        // Une requête ajax (polling, refresh, ...) ne doit jamais servir d'URL de redirection
+        else if($this->isAjaxRequest())
+        {
+            mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] Redirection Query NOT stored (ajax) : ".$_SERVER['QUERY_STRING']);
         }
         else
         {
@@ -228,16 +291,22 @@ class roundcube_auth extends rcube_plugin
 
             if(empty($_SERVER['QUERY_STRING']) == false && $this->contains($_SERVER['QUERY_STRING'], $avoid) == false)
             {
-                // if the query contains these values, we remove them before storing it
-                $replace = ['&_action=refresh'];
+                $params = $this->sanitizeRedirectQuery($_SERVER['QUERY_STRING']);
 
-                $_SESSION['redirect_query'] = str_replace($replace, [''], $_SERVER['QUERY_STRING']);
+                if(!empty($params))
+                {
+                    $_SESSION['redirect_query'] = http_build_query($params);
 
-                mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] Redirection Query has been stored : ".$_SESSION['redirect_query']);
+                    mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] Redirection Query has been stored : ".$_SESSION['redirect_query']);
+                }
+                else
+                {
+                    mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] Redirection Query NOT stored (empty after sanitize) : ".$_SERVER['QUERY_STRING']);
+                }
             }
             else
             {
-                mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] Redirection Query NOT stored : ".$_SERVER['QUERY_STRING']);  
+                mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] Redirection Query NOT stored : ".$_SERVER['QUERY_STRING']);
             }
         }
     }
@@ -807,12 +876,22 @@ class roundcube_auth extends rcube_plugin
     {
         if(empty($_COOKIE['redirect_query']) == false)
         {
-            // Extract elements from the query
-            parse_str($_COOKIE['redirect_query'] , $args);
+            // Nettoyage de la query stockée (elle peut provenir d'une ancienne session, avant correctif)
+            $params = $this->sanitizeRedirectQuery($_COOKIE['redirect_query']);
+
+            if(!empty($params))
+            {
+                // On complète la redirection par défaut au lieu de l'écraser
+                $args = array_merge($args, $params);
+            }
 
             mel_logs::get_instance()->log(mel_logs::DEBUG, "[RC_Auth] [OIDC] login_after : ".json_encode($args));
         }
-        
+
+        // La query ne doit servir qu'une seule fois
+        unset($_SESSION['redirect_query']);
+        unset($_COOKIE['redirect_query']);
+
         // Roundcube will redirect to that URL
         return $args;
     }

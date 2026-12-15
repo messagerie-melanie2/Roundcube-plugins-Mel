@@ -630,13 +630,20 @@ html.dark-mode-custom {
 
 /* ===== Bloc "Pièces jointes" (vue message) - plugin mel_elastic ===== */
 .bnum-attachments {
-  --bnum-attachments-text-color: var(--body-text-color, #161616);
+  --bnum-attachments-text-color: var(
+    --bnum-body-text-color,
+    var(--bnum-text-primary)
+  );
   position: relative;
   margin-bottom: var(--bnum-space-m, 1rem);
   padding: var(--bnum-space-s, 0.5rem) 0;
   border-top: 1px solid var(--bnum-color-border, #dddddd);
   border-bottom: 1px solid var(--bnum-color-border, #dddddd);
   color: var(--bnum-attachments-text-color);
+
+  html.dark-mode & {
+    background-color: var(--_background);
+  }
 }
 .bnum-attachments__header {
   display: flex;

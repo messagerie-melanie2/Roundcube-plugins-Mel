@@ -21,7 +21,7 @@ export class ListRefresher {
   }
 
   /**
-   * Recharge la liste (en conservant rechelog_if_nothing_usablerche et filtre) et ouvre le message `uid`.
+   * Recharge la liste (en conservant recherche et filtre) et ouvre le message `uid`.
    *
    * Avec une recherche ou un filtre actif, `list_mailbox()` renvoie l'ensemble d'UID mémorisé
    * par le serveur : le nouvel UID n'y figure pas. On refait donc la recherche (`qsearch()` sans

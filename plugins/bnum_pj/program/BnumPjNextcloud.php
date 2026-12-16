@@ -9,6 +9,10 @@ declare(strict_types = 1);
  */
 final class BnumPjNextcloud
 {
+    private const string SESSION_QUOTA = 'bnum_pj_quota';
+    private const int QUOTA_CACHE_SECONDS = 60;
+    private const int QUOTA_TIMEOUT_SECONDS = 3;
+
     private ?roundrive_files_engine $engine = null;
 
     /**
@@ -46,12 +50,46 @@ final class BnumPjNextcloud
     /**
      * Retourne le quota Nextcloud disponible.
      *
+     * La valeur est gardée en session (même une valeur inconnue) et la requête a un délai maximal court :
+     * Nextcloud lent ou en panne coûte au plus un délai par minute et par utilisateur, pas un par page.
+     *
      * @return int|null Octets disponibles (PHP_INT_MAX si illimité), null si inconnu ou indisponible
      */
     #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     public function get_available_quota(): ?int
     {
-        return $this->get_engine()?->get_quota()['available'];
+        $cached = $_SESSION[self::SESSION_QUOTA] ?? null;
+
+        if (is_array($cached) && (time() - (int) ($cached['at'] ?? 0)) < self::QUOTA_CACHE_SECONDS) {
+            return $cached['available'];
+        }
+
+        $available = $this->get_engine()?->get_quota(self::QUOTA_TIMEOUT_SECONDS)['available'];
+        $_SESSION[self::SESSION_QUOTA] = ['available' => $available, 'at' => time()];
+
+        return $available;
+    }
+
+    /**
+     * Ajoute un dossier à l'accès rapide de la modale de stockage (« dernier utilisé », « fréquents »).
+     *
+     * @param string $folder Dossier du drive utilisé avec succès
+     *
+     * @return void
+     */
+    public function remember_destination(string $folder): void
+    {
+        $this->get_engine()?->remember_quick_access($folder);
+    }
+
+    /**
+     * Oublie le quota mémorisé (à appeler après un envoi de fichiers, qui le modifie).
+     *
+     * @return void
+     */
+    public function forget_quota(): void
+    {
+        unset($_SESSION[self::SESSION_QUOTA]);
     }
 
     /**

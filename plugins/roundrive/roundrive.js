@@ -463,7 +463,12 @@ function decode_text(text) {
 // file selection dialog
 function roundrive_selector_dialog() {
   if (roundrive_use_design_system()) {
-    roundrive_storage().then((storage) => storage.openAttachDialog());
+    roundrive_storage()
+      .then((storage) => storage.openAttachDialog())
+      .catch((error) => {
+        console.error('###[roundrive] ouverture de la modale de stockage', error);
+        rcmail.display_message(rcmail.get_label('dialog_error', 'roundrive'), 'error');
+      });
     return;
   }
 
@@ -2887,5 +2892,12 @@ function roundrive_storage() {
  * @param {Object} options Options de la modale (voir `RoundriveStorage.openSaveDialog`)
  */
 function roundrive_open_save_dialog(options) {
-  roundrive_storage().then((storage) => storage.openSaveDialog(options));
+  roundrive_storage()
+    .then((storage) => storage.openSaveDialog(options))
+    .catch((error) => {
+      // Sans ce catch, un module qui ne se charge pas laisse l'appelant en attente (ex. envoi bloqué) sans message
+      console.error('###[roundrive] ouverture de la modale de stockage', error);
+      rcmail.display_message(rcmail.get_label('dialog_error', 'roundrive'), 'error');
+      options.on_cancel?.();
+    });
 }

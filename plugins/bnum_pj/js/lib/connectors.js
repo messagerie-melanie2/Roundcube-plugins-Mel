@@ -13,23 +13,26 @@ const BNUM_PJ_CONNECTORS = {
   /**
    * Demande au serveur quel service doit envoyer les pièces jointes
    * (`none`, `nextcloud`, `francetransfert` ou `unmanaged`).
-   * @type {Connector<{_id: string}, {service: string}>}
+   * `_inline` : identifiants (séparés par des virgules) des pièces jointes affichées dans le corps, à ne pas compter.
+   * @type {Connector<{_id: string, _inline: string}, {service: string}>}
    */
   test_send: Connector.Create('mail', 'plugin.bnum_pj_test', {
     type: Connector.enums.type.post,
     needed: {
       _id: EMPTY_STRING,
+      _inline: EMPTY_STRING,
     },
   }),
   /**
    * Envoie les pièces jointes dans Nextcloud et récupère les liens de partage.
-   * @type {Connector<{_id: string, _dest: string}, {success: boolean, ft_available?: boolean, links?: Array<{id: string, name: string, size: number, url: string}>, expiration?: string}>}
+   * @type {Connector<{_id: string, _dest: string, _inline: string}, {success: boolean, ft_available?: boolean, links?: Array<{id: string, name: string, size: number, url: string}>, expiration?: string}>}
    */
   share: Connector.Create('mail', 'plugin.bnum_pj_share', {
     type: Connector.enums.type.post,
     needed: {
       _id: EMPTY_STRING,
       _dest: EMPTY_STRING,
+      _inline: EMPTY_STRING,
     },
   }),
   /**

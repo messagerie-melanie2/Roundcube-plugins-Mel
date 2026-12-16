@@ -132,9 +132,10 @@ export class SaveDialog {
     this.#_destination = new PathBox(t('destination'));
     this.#_destination.setPath(this.#_selected_path);
 
+    // L'encart « Destination » reste visible quand l'arbre est déplié (il serait sinon sous la zone de défilement)
     body.append(help, this.#_message_holder);
     if (quick_access.length > 0) body.append(this.#_buildQuickAccess(quick_access));
-    body.append(this.#_buildFolderBrowser(quick_access.length === 0), this.#_destination.element);
+    body.append(this.#_destination.element, this.#_buildFolderBrowser(quick_access.length === 0));
 
     return [title, body, this.#_buildSaveFooter()];
   }
@@ -307,7 +308,7 @@ export class SaveDialog {
     name_input.setAttribute('hint', t('folder_name_hint'));
     name_input.setAttribute('required', '');
 
-    const location = HTMLBnumSelect.Create({
+    const location_select = HTMLBnumSelect.Create({
       label: t('location'),
       options: this.#_tree
         .getKnownPaths()
@@ -319,7 +320,7 @@ export class SaveDialog {
 
     const body = document.createElement('div');
     body.slot = 'body';
-    body.append(name_input, location, preview.element);
+    body.append(name_input, location_select, preview.element);
 
     const back = create_button(t('modal_back'), {
       variation: ButtonVariation.SECONDARY,
@@ -330,7 +331,7 @@ export class SaveDialog {
     footer.slot = 'footer';
 
     back.addEventListener('click', () => this.#_showSaveScreen());
-    this.#_wireCreateForm({ name_input, location, preview, create });
+    this.#_wireCreateForm({ name_input, location_select, preview, create });
 
     return [title, body, footer];
   }
@@ -358,14 +359,14 @@ export class SaveDialog {
    * @param {Object} parts - Éléments du formulaire
    * @returns {void}
    */
-  #_wireCreateForm({ name_input, location, preview, create }) {
+  #_wireCreateForm({ name_input, location_select, preview, create }) {
     const { t } = this.#_options;
     let last_check = 0;
 
     const refresh = async () => {
       const check = ++last_check;
       const name = (name_input.value ?? '').trim();
-      const parent = location.value;
+      const parent = location_select.value;
       const siblings = await this.#_tree.getChildNames(parent);
 
       if (check !== last_check) return;
@@ -378,11 +379,11 @@ export class SaveDialog {
     };
 
     name_input.addEventListener('input', refresh);
-    location.addEventListener('change', refresh);
+    location_select.addEventListener('change', refresh);
 
     create.addEventListener('click', async () => {
       create.setAttribute('disabled', '');
-      await this.#_createFolder(name_input, location.value, (name_input.value ?? '').trim());
+      await this.#_createFolder(name_input, location_select.value, (name_input.value ?? '').trim());
       refresh();
     });
   }

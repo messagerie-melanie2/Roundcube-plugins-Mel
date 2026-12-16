@@ -111,6 +111,85 @@ final readonly class BnumPjPolicy
         return str_ends_with($mbox, '-individuelle');
     }
 
+    /** Types MIME d'invitation : ils doivent rester dans le message pour pouvoir être acceptés. */
+    private const array CALENDAR_MIMETYPES = ['text/calendar', 'application/ics'];
+
+    /**
+     * Sélectionne, parmi les parties que Roundcube range en « pièces jointes », celles qui
+     * sont réellement détachables.
+     *
+     * Roundcube classe aussi comme pièces jointes des parties dont le message a besoin :
+     * les images intégrées sans `Content-Disposition: inline` (Thunderbird, Apple Mail) et
+     * les invitations. Les détacher casse l'affichage du corps ou l'acceptation de l'invitation.
+     *
+     * @param array<int, array{mime_id: string, mimetype: string, content_id?: string}> $candidates Parties candidates
+     * @param string $html Corps HTML du message (vide s'il n'y en a pas), où chercher les références `cid:`
+     *
+     * @return array<int, string> Identifiants MIME des parties détachables
+     */
+    #[\NoDiscard("Fonction pure : sans utiliser le résultat, l'appel est inutile")]
+    public function select_detachable(array $candidates, string $html): array
+    {
+        $referenced = $this->extract_cid_references($html);
+        $detachable = [];
+
+        foreach ($candidates as $candidate) {
+            $mimetype = strtolower($candidate['mimetype']);
+            $content_id = strtolower(trim($candidate['content_id'] ?? '', '<> '));
+
+            $keep_in_message = $this->is_secured_mimetype($mimetype)
+                || in_array($mimetype, self::CALENDAR_MIMETYPES, true)
+                || ($content_id !== '' && in_array($content_id, $referenced, true));
+
+            if (!$keep_in_message) {
+                $detachable[] = $candidate['mime_id'];
+            }
+        }
+
+        return $detachable;
+    }
+
+    /**
+     * Extrait les identifiants de contenu référencés (`cid:`) dans un HTML.
+     *
+     * @param string $html Corps HTML
+     *
+     * @return array<int, string> Identifiants en minuscules, sans chevrons
+     */
+    #[\NoDiscard("Fonction pure : sans utiliser le résultat, l'appel est inutile")]
+    public function extract_cid_references(string $html): array
+    {
+        if ($html === '' || preg_match_all('/cid:([^\s"\'<>)]+)/i', $html, $matches) === 0) {
+            return [];
+        }
+
+        return array_values(array_unique(array_map(static fn(string $cid): string => strtolower(rawurldecode($cid)), $matches[1])));
+    }
+
+    /**
+     * Indique pourquoi la structure d'un message interdit de le reconstruire (détachement).
+     *
+     * Le détachement ne conserve qu'un corps texte et un corps HTML : tout autre texte affiché
+     * (pied de liste de diffusion, texte après une image, plusieurs `text/*`) serait perdu, de même
+     * qu'une invitation (partie `text/calendar`) qui doit rester une alternative du message.
+     *
+     * @param int                $displayed_text_parts Nombre de parties de texte affichées dans le corps
+     * @param array<int, string> $mimetypes            Types MIME de toutes les parties du message
+     *
+     * @return string|null `multiple_bodies`, `calendar`, ou null si la reconstruction est sans perte
+     */
+    #[\NoDiscard("Fonction pure : null signifie « sans objection », le résultat doit être lu")]
+    public function rebuild_refusal_reason(int $displayed_text_parts, array $mimetypes): ?string
+    {
+        foreach ($mimetypes as $mimetype) {
+            if (in_array(strtolower($mimetype), self::CALENDAR_MIMETYPES, true)) {
+                return 'calendar';
+            }
+        }
+
+        return $displayed_text_parts > 1 ? 'multiple_bodies' : null;
+    }
+
     /**
      * Indique si un type MIME correspond à un message signé ou chiffré (ou à une signature).
      *

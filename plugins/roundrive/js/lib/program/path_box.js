@@ -24,6 +24,8 @@ export class PathBox {
 
     this.#_element = document.createElement('div');
     this.#_element.className = 'roundrive-path-box';
+    // Annonce aux lecteurs d'écran le changement de destination (RGAA 7.3 : messages de statut)
+    this.#_element.setAttribute('role', 'status');
     this.#_element.append(label_node, this.#_value);
   }
 

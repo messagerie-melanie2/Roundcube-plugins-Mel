@@ -579,17 +579,18 @@ class mel_logs extends rcube_plugin
 	 *
 	 * @param LogLevel $level Niveau de log
 	 * @param string $message Message à journaliser
-	 * @param array<string, mixed> $context Détails additionnels (ex. dossier, raison du refus)
+	 * @param array<string, mixed> $context Détails additionnels (ex. dossier, raison du refus), transmis avec le log relayé
 	 * @param int $offset Frames supplémentaires à sauter pour retrouver l'appelant (si l'appel est encapsulé)
 	 */
 	public static function suspect(LogLevel $level, string $message, array $context = [], int $offset = 0): void {
-		$uid = (string) driver_mel::gi()?->user()?->uid ?? rcmail::get_instance()->get_user_name();
+		$uid = (string) (driver_mel::gi()?->user()?->uid ?? rcmail::get_instance()->get_user_name());
 		$ip = rcube_utils::remote_addr();
 
 		$log = self::get_instance();
 
 		$log->log($level, $message);
-		$log->log_extra($level, "$uid<$ip> : $message", onlyExtra:true);
+		// +1 : la frame de suspect() elle-même (log_extra() ajoute la sienne)
+		$log->log_extra($level, "$uid<$ip> : $message", onlyExtra:true, data:['context' => $context, 'log.offset' => $offset + 1]);
 	}
 
 	public function captureError(\Throwable $th, $writeLogs = false): void {

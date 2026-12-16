@@ -74,6 +74,7 @@ $labels['folderupdatenotice'] = 'Le répertoire a été mis à jour.';
 $labels['foldercreatenotice'] = 'Le répertoire a été créé.';
 $labels['saveallnotice'] = '$n fichier(s) ont été sauvegardé(s)';
 $labels['saveallerror'] = 'La sauvegarde de $n fichier(s) a échoué.';
+$labels['dialog_error'] = 'La fenêtre du stockage n\'a pas pu être ouverte.';
 $labels['attacherror'] = 'L\'attachement de fichier(s) depuis le drive a échoué';
 $labels['fileupdating'] = 'Modification du fichier...';
 $labels['filemoving'] = 'Déplacement de fichier(s)...';

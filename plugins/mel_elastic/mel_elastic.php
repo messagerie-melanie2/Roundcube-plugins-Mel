@@ -64,6 +64,13 @@ class mel_elastic extends bnum_plugin
     private $attachments_renderer = null;
 
     /**
+     * Le hook de rendu des pièces jointes est déjà enregistré (message_load peut se répéter).
+     *
+     * @var bool
+     */
+    private $attachments_render_registered = false;
+
+    /**
      * Liste des dossiers contenant les fichiers CSS à charger.
      *
      * @var array
@@ -223,7 +230,11 @@ class mel_elastic extends bnum_plugin
 
         // Enregistré ici et non dans init() : tous les plugins sont alors initialisés, notre rendu
         // s'exécute donc après ceux de zipdownload, removeattachments... dont il retire les liens.
-        $this->add_hook('template_object_messageattachments', [$this, 'hook_attachments_render']);
+        // Une seule fois : message_load peut se répéter (messages joints) et le rendu écraserait les tailles.
+        if (!$this->attachments_render_registered) {
+            $this->add_hook('template_object_messageattachments', [$this, 'hook_attachments_render']);
+            $this->attachments_render_registered = true;
+        }
 
         return $args;
     }

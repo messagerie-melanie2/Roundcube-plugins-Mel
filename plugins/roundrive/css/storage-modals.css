@@ -23,6 +23,12 @@
   max-height: 20rem;
   overflow: auto;
 }
+/* Dossier sélectionné : fond, graisse et barre latérale (la couleur seule ne suffit pas, RGAA 3.1) */
+.roundrive-tree bnum-tree-item[is-selected='true']::part(row) {
+  background-color: var(--bnum-color-selected, #e3e3fd);
+  box-shadow: inset 4px 0 0 var(--bnum-color-primary, #000091);
+  font-weight: 700;
+}
 /* « Joindre » : arbre à gauche, fichiers à droite (une colonne en layout étroit) */
 .roundrive-attach {
   display: grid;

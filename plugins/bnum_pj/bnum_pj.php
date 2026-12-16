@@ -177,7 +177,9 @@ final class bnum_pj extends bnum_plugin
             return $args;
         }
 
-        $state = $this->compute_detach_state($args['object']);
+        // Pas de lecture du quota ici : cet appel a lieu à chaque ouverture de message, un Nextcloud lent bloquerait l'aperçu.
+        // Le quota est contrôlé à l'action (voir action_save_attachments).
+        $state = $this->compute_detach_state($args['object'], false);
         $state['message'] = $state['allowed'] ? '' : $this->gettext('detach_reason_' . $state['reason']);
 
         $this->set_env('bnum_pj_detach_state', $state);
@@ -202,7 +204,9 @@ final class bnum_pj extends bnum_plugin
         $this->assert_active();
 
         $compose = rcmail_action_mail_compose::get_compose_data($this->get_input('_id'));
-        ['total' => $total, 'largest' => $largest] = $this->measure_attachments($compose['attachments'] ?? []);
+        $attachments = $compose['attachments'] ?? [];
+        $kept_inline = $this->get_inline_attachment_ids($attachments);
+        ['total' => $total, 'largest' => $largest] = $this->measure_attachments(array_diff_key($attachments, array_flip($kept_inline)));
         $threshold = $this->get_threshold();
 
         $nc_available = $total > $threshold ? $this->nextcloud()->get_available_quota() : null;
@@ -239,9 +243,11 @@ final class bnum_pj extends bnum_plugin
         $folder = $this->resolve_destination_folder(self::PREF_LAST_FOLDER_SEND, 'bnum_pj_nc_folder_send', self::DEFAULT_FOLDER_SEND);
         $stored_paths = [];
         $links = [];
+        $attachments = $compose['attachments'] ?? [];
+        $kept_inline = $this->get_inline_attachment_ids($attachments);
 
         try {
-            foreach ($compose['attachments'] ?? [] as $id => $properties) {
+            foreach (array_diff_key($attachments, array_flip($kept_inline)) as $id => $properties) {
                 $path = $this->nextcloud()->store_file($folder, $properties['name'], $properties['path']);
                 $stored_paths[] = $path;
                 $links[] = [
@@ -260,6 +266,8 @@ final class bnum_pj extends bnum_plugin
 
         mel_logs::gi()->log(\MelLogs\LogLevel::Info, count($links) . " pièce(s) jointe(s) partagée(s) par lien Nextcloud (dossier : $folder)");
         $this->reset_failures();
+        $this->nextcloud()->forget_quota();
+        $this->nextcloud()->remember_destination($folder);
         $this->remember_folder(self::PREF_LAST_FOLDER_SEND, $folder);
         $this->remove_compose_attachments($compose_id, array_column($links, 'id'));
 
@@ -297,7 +305,7 @@ final class bnum_pj extends bnum_plugin
             $this->sendEncodedExit(['success' => false, 'error' => $this->gettext('detach_error')]);
         }
 
-        $state = $this->compute_detach_state($message);
+        $state = $this->compute_detach_state($message, true);
 
         if (!$state['allowed']) {
             // L'interface ne propose pas l'action dans ces cas : un appel direct est à surveiller
@@ -307,6 +315,8 @@ final class bnum_pj extends bnum_plugin
 
         $folder = $this->resolve_destination_folder(self::PREF_LAST_FOLDER_RECEIVED, 'bnum_pj_nc_folder_received', self::DEFAULT_FOLDER_RECEIVED);
         $stored_paths = [];
+        $new_uid = null;
+        $detacher = new BnumPjDetacher($this->rc());
         $step = 'enregistrement des pièces jointes';
 
         try {
@@ -327,27 +337,26 @@ final class bnum_pj extends bnum_plugin
             $links = $this->build_internal_links($result['saved'], $sizes);
 
             $step = 'réécriture du message';
-            $detacher = new BnumPjDetacher($this->rc());
             $new_uid = $detacher->detach($message, $mbox, $links);
 
             if ($new_uid === false) {
                 throw new RuntimeException('Réenregistrement du message impossible');
             }
 
-            // L'original n'est supprimé qu'après relecture du message réécrit : sans les liens,
-            // les pièces jointes seraient perdues pour l'utilisateur.
+            // L'original n'est écarté qu'après relecture du message réécrit : sans les liens
+            // ou avec un corps incomplet, l'utilisateur perdrait des informations.
             $step = 'vérification du message réécrit';
-            $check = $detacher->verify($new_uid, $mbox, $links);
+            $check = $detacher->verify($new_uid, $mbox, $links, $message);
 
             if (!$check['ok']) {
-                $detacher->discard($new_uid, $mbox);
-                throw new RuntimeException('Le message réécrit ne contient pas les liens (' . $check['details'] . ')');
+                throw new RuntimeException('Le message réécrit est incomplet (' . $check['details'] . ')');
             }
 
-            $step = "suppression de l'original";
+            $step = "déplacement de l'original dans la corbeille";
             $detacher->remove_original($uid, $mbox);
         } catch (Throwable $e) {
             $this->capture_exception($e, "Détachement impossible (uid=$uid, étape : $step)");
+            $this->discard_rewritten_message($detacher, $new_uid, $mbox);
             $this->nextcloud()->delete_files($stored_paths);
 
             $this->sendEncodedExit(['success' => false, 'error' => $this->gettext('detach_error')]);
@@ -355,6 +364,8 @@ final class bnum_pj extends bnum_plugin
 
         mel_logs::gi()->log(\MelLogs\LogLevel::Info, count($links) . " pièce(s) jointe(s) détachée(s) vers Nextcloud (uid=$uid, dossier : $folder)");
         $this->reset_failures();
+        $this->nextcloud()->forget_quota();
+        $this->nextcloud()->remember_destination($folder);
         $this->remember_folder(self::PREF_LAST_FOLDER_RECEIVED, $folder);
 
         $this->sendEncodedExit([
@@ -364,6 +375,29 @@ final class bnum_pj extends bnum_plugin
             'count' => count($links),
             'folder' => $folder
         ]);
+    }
+
+    /**
+     * Supprime le message réécrit quand le détachement échoue : l'original reste alors seul, sans doublon,
+     * et les fichiers Nextcloud (que les liens du message réécrit désignaient) sont nettoyés par l'appelant.
+     *
+     * @param BnumPjDetacher $detacher Détacheur
+     * @param int|false|null $new_uid  UID du message réécrit, vide s'il n'a pas été créé
+     * @param string         $mbox     Dossier IMAP
+     *
+     * @return void
+     */
+    private function discard_rewritten_message(BnumPjDetacher $detacher, int|false|null $new_uid, string $mbox): void
+    {
+        if (!$new_uid) {
+            return;
+        }
+
+        try {
+            $detacher->discard($new_uid, $mbox);
+        } catch (Throwable $e) {
+            mel_logs::gi()->log(\MelLogs\LogLevel::Error, "Message réécrit (uid=$new_uid) non supprimé après échec : " . $e->getMessage());
+        }
     }
 
     // ------------------------------------------------------------------
@@ -556,12 +590,13 @@ final class bnum_pj extends bnum_plugin
     /**
      * Détermine si les pièces jointes d'un message peuvent être détachées vers Nextcloud.
      *
-     * @param rcube_message $message Message ouvert
+     * @param rcube_message $message     Message ouvert
+     * @param bool          $check_quota Vérifie aussi le quota Nextcloud (appel réseau : à réserver à l'action, pas à l'aperçu)
      *
      * @return array{allowed: bool, reason: string, count: int} Raison vide si autorisé
      */
     #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
-    private function compute_detach_state(rcube_message $message): array
+    private function compute_detach_state(rcube_message $message, bool $check_quota): array
     {
         $attachments = $this->get_detachable_attachments($message);
         $deny = fn(string $reason): array => ['allowed' => false, 'reason' => $reason, 'count' => count($attachments)];
@@ -572,6 +607,15 @@ final class bnum_pj extends bnum_plugin
 
         if ($this->is_secured_message($message)) {
             return $deny('secured');
+        }
+
+        $refusal = $this->policy()->rebuild_refusal_reason(
+            $this->count_displayed_text_parts($message),
+            array_map(static fn($part): string => (string) ($part->mimetype ?? ''), array_values($message->mime_parts))
+        );
+
+        if ($refusal !== null) {
+            return $deny($refusal);
         }
 
         $excluded = $this->policy()->is_excluded_folder(
@@ -586,6 +630,10 @@ final class bnum_pj extends bnum_plugin
             return $deny('excluded_folder');
         }
 
+        if (!$check_quota) {
+            return ['allowed' => true, 'reason' => '', 'count' => count($attachments)];
+        }
+
         ['total' => $total, 'largest' => $largest] = $this->measure_attachments(array_map(fn($attachment) => ['size' => $attachment->size], $attachments));
 
         if (!$this->policy()->can_store_attachments($total, $largest, $this->nextcloud()->get_available_quota(), $this->get_nc_max_file_size())) {
@@ -596,7 +644,9 @@ final class bnum_pj extends bnum_plugin
     }
 
     /**
-     * Retourne les pièces jointes réellement détachables (hors signatures).
+     * Retourne les pièces jointes réellement détachables.
+     *
+     * Exclut les signatures, les invitations et les images intégrées au corps (voir {@see BnumPjPolicy::select_detachable()}).
      *
      * @param rcube_message $message Message ouvert
      *
@@ -605,10 +655,57 @@ final class bnum_pj extends bnum_plugin
     #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
     private function get_detachable_attachments(rcube_message $message): array
     {
+        $candidates = [];
+        $needs_html = false;
+
+        foreach ($message->attachments as $attachment) {
+            $content_id = (string) ($attachment->content_id ?? '');
+            $needs_html = $needs_html || $content_id !== '';
+            $candidates[] = ['mime_id' => (string) $attachment->mime_id, 'mimetype' => (string) $attachment->mimetype, 'content_id' => $content_id];
+        }
+
+        // Le HTML n'est lu que s'il y a des références possibles à chercher
+        $html = $needs_html && $message->has_html_part() ? (string) $message->first_html_part() : '';
+        $detachable_ids = $this->policy()->select_detachable($candidates, $html);
+
         return array_values(array_filter(
             $message->attachments,
-            fn($attachment) => !$this->policy()->is_secured_mimetype((string) $attachment->mimetype)
+            static fn($attachment): bool => in_array((string) $attachment->mime_id, $detachable_ids, true)
         ));
+    }
+
+    /**
+     * Compte les parties de texte affichées dans le corps du message.
+     *
+     * @param rcube_message $message Message ouvert
+     *
+     * @return int Nombre de parties `text/*` affichées
+     */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
+    private function count_displayed_text_parts(rcube_message $message): int
+    {
+        return count(array_filter(
+            $message->parts,
+            static fn($part): bool => str_starts_with(strtolower((string) ($part->mimetype ?? '')), 'text/')
+        ));
+    }
+
+    /**
+     * Identifiants des pièces jointes de la rédaction affichées dans le corps (images collées), signalés par le client.
+     *
+     * Seuls les identifiants qui désignent réellement une pièce jointe du brouillon sont retenus.
+     * Cette information ne sert qu'à ne pas détacher ces images : elle n'ouvre aucun droit.
+     *
+     * @param array<array-key, mixed> $attachments Pièces jointes du brouillon, indexées par identifiant
+     *
+     * @return array<int, string> Identifiants à conserver dans le message
+     */
+    #[\NoDiscard("Lecture sans effet de bord : sans utiliser le résultat, l'appel est inutile")]
+    private function get_inline_attachment_ids(array $attachments): array
+    {
+        $reported = preg_split('/[\s,]+/', (string) $this->get_input('_inline'), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return array_values(array_intersect(array_map('strval', array_keys($attachments)), $reported));
     }
 
     /**

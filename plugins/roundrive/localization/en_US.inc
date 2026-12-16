@@ -134,4 +134,5 @@ $labels['save_title_one'] = 'Save to storage';
 $labels['arialabelfoldertree'] = 'Folder tree';
 $labels['arialabelfilelist'] = 'Folder files';
 $labels['loading_files'] = 'Loading files…';
+$labels['dialog_error'] = 'The storage window could not be opened.';
 ?>

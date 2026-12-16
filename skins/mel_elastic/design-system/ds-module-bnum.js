@@ -9207,7 +9207,7 @@ let HTMLBnumInputUsername = (() => {
     return _classThis;
 })();
 
-var css_248z$u = ":host{--_image-url:var(--_image-light);display:inline-block}img{content:var(--_image-url);height:100%;width:100%}";
+var css_248z$u = ":host{--_image-url:var(--_image-light);display:inline-block}img{--_image-display:block;content:var(--_image-url);display:var(--_image-display,block);height:100%;width:100%}";
 var styles = css_248z$u;
 
 //#endregion Types
@@ -9380,6 +9380,7 @@ let HTMLBnumPicture = (() => {
          */
         _p_buildDOM(container) {
             this.#_img = document.createElement('img');
+            this.#_img.setAttribute('part', 'img');
             this.#_updatePicture(this.src, this.getAttribute(ATTRIBUTE_ALT));
             container.appendChild(this.#_img);
         }

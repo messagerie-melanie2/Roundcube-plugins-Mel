@@ -161,13 +161,21 @@ class roundrive_files_engine
      * ou inconnu (-1, -2) : l'illimité est converti en PHP_INT_MAX, l'inconnu
      * (ou une erreur) en null.
      *
+     * @param int $timeout Délai maximal (secondes) de la requête, 0 pour ne pas en imposer.
+     *                     Un Nextcloud lent ou en panne ne doit pas bloquer une page qui ne fait que consulter le quota.
+     *
      * @return array{available: int|null, used: int|null} Octets disponibles et utilisés
      */
-    public function get_quota(): array
+    public function get_quota(int $timeout = 0): array
     {
         $location = $this->filesystem->getAdapter()->applyPathPrefix('/');
 
         try {
+            if ($timeout > 0) {
+                $this->client->addCurlSetting(CURLOPT_TIMEOUT, $timeout);
+                $this->client->addCurlSetting(CURLOPT_CONNECTTIMEOUT, $timeout);
+            }
+
             $result = $this->client->propFind($location, array(
                 '{DAV:}quota-available-bytes',
                 '{DAV:}quota-used-bytes'
@@ -176,6 +184,12 @@ class roundrive_files_engine
             mel_logs::gi()->log(\MelLogs\LogLevel::Warn, 'get_quota() impossible : ' . $e->getMessage());
             mel_logs::capture($e);
             return array('available' => null, 'used' => null);
+        } finally {
+            // Le client sert aussi aux envois de fichiers : le délai ne doit pas leur survivre (0 = aucun délai)
+            if ($timeout > 0) {
+                $this->client->addCurlSetting(CURLOPT_TIMEOUT, 0);
+                $this->client->addCurlSetting(CURLOPT_CONNECTTIMEOUT, 0);
+            }
         }
 
         $available = $result['{DAV:}quota-available-bytes'] ?? null;
@@ -498,7 +512,7 @@ class roundrive_files_engine
                 'will_be_created_in', 'location', 'folder_name', 'folder_name_hint',
                 'folder_error_empty', 'folder_error_invalid_char', 'folder_error_duplicate',
                 'folder_error_server', 'folder_created_selected', 'attach_title', 'folder_empty',
-                'select_all', 'files_selected_none', 'files_selected_one', 'files_selected_many', 'save_title_all', 'save_title_one', 'arialabelfoldertree', 'arialabelfilelist', 'loading_files'
+                'select_all', 'files_selected_none', 'files_selected_one', 'files_selected_many', 'save_title_all', 'save_title_one', 'arialabelfoldertree', 'arialabelfilelist', 'loading_files', 'dialog_error'
             );
         }
         else if ($this->rc->task == 'roundrive' && $this->rc->config->get('show_drive_task', true)) {
@@ -1630,11 +1644,14 @@ class roundrive_files_engine
     /**
      * Mémorise un enregistrement réussi dans un dossier (date et compteur), et purge l'historique.
      *
+     * Public : un autre plugin qui enregistre des fichiers dans le drive (ex. bnum_pj) alimente ainsi
+     * l'« accès rapide » de la modale de stockage, sinon son « dernier utilisé » serait périmé.
+     *
      * @param string $dest Dossier de destination (avec ou sans le libellé racine)
      *
      * @return void
      */
-    protected function remember_quick_access(string $dest): void
+    public function remember_quick_access(string $dest): void
     {
       $path = $this->sanitize_folder_path($dest);
       if ($path === '') {

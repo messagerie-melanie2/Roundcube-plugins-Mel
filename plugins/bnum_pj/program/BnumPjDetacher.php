@@ -7,7 +7,7 @@ declare(strict_types = 1);
  * Le message est reconstruit via Mail_mime sans les pièces jointes ciblées,
  * avec un bloc de liens Nextcloud placé au début du corps, à leur place, puis
  * enregistré à la place de l'original (enregistrement, recopie des flags, vérification
- * du message relu, puis suppression de l'ancien).
+ * du message relu, puis déplacement de l'ancien dans la corbeille).
  *
  * Code dédié plutôt que le plugin removeattachments : ce dernier ne remplace
  * rien par un lien et son action termine la requête (output->send), et il
@@ -111,14 +111,18 @@ final class BnumPjDetacher
      *
      * Relit le message tel qu'enregistré sur le serveur IMAP : c'est ce que l'utilisateur verra.
      *
-     * @param int                                             $new_uid UID du message réécrit
-     * @param string                                          $mbox    Dossier IMAP
-     * @param array<string, array{name: string, url: string, size?: int}> $links   Liens attendus
+     * Contrôle aussi que tout le texte du message d'origine se retrouve dans le message réécrit
+     * (le détachement ne doit jamais faire perdre de contenu).
+     *
+     * @param int                                             $new_uid  UID du message réécrit
+     * @param string                                          $mbox     Dossier IMAP
+     * @param array<string, array{name: string, url: string, size?: int}> $links    Liens attendus
+     * @param rcube_message                                   $original Message d'origine, avant réécriture
      *
      * @return array{ok: bool, details: string} Résultat, avec un descriptif de structure pour le log
      */
-    #[\NoDiscard("Sans lire le résultat, l'original serait supprimé sans contrôle du message réécrit")]
-    public function verify(int $new_uid, string $mbox, array $links): array
+    #[\NoDiscard("Sans lire le résultat, l'original serait déplacé sans contrôle du message réécrit")]
+    public function verify(int $new_uid, string $mbox, array $links, rcube_message $original): array
     {
         $check = new rcube_message($new_uid, $mbox);
 
@@ -141,31 +145,87 @@ final class BnumPjDetacher
             $parts[] = $mime_id . ':' . ($part->mimetype ?? '?');
         }
 
+        $body_kept = $this->body_text_is_kept($original, $html, $text);
+
         $details = sprintf(
-            'html=%d octets (lien=%s), texte=%d octets (lien=%s), nom=%s, pièces jointes=%d, parties=[%s]',
+            'html=%d octets (lien=%s), texte=%d octets (lien=%s), nom=%s, corps conservé=%s, pièces jointes=%d, parties=[%s]',
             strlen($html),
             $found_in_html ? 'oui' : 'non',
             strlen($text),
             $found_in_text ? 'oui' : 'non',
             $found_name ? 'oui' : 'non',
+            $body_kept ? 'oui' : 'non',
             count($check->attachments),
             implode(' ', $parts)
         );
 
-        return ['ok' => ($found_in_html || $found_in_text) && $found_name, 'details' => $details];
+        return ['ok' => ($found_in_html || $found_in_text) && $found_name && $body_kept, 'details' => $details];
     }
 
     /**
-     * Supprime le message d'origine (à appeler seulement une fois le message réécrit vérifié).
+     * Déplace le message d'origine dans la corbeille (à appeler seulement une fois le message réécrit vérifié).
+     *
+     * Le message n'est jamais supprimé définitivement : la réécriture produit un nouveau message qui n'est
+     * pas identique à l'original, l'utilisateur doit pouvoir le retrouver.
      *
      * @param int|string $uid  UID du message d'origine
      * @param string     $mbox Dossier IMAP
      *
      * @return void
+     *
+     * @throws RuntimeException Si la corbeille est absente ou si le déplacement échoue (l'original reste alors en place)
      */
     public function remove_original(int|string $uid, string $mbox): void
     {
-        $this->rc->get_storage()->delete_message($uid, $mbox);
+        $storage = $this->rc->get_storage();
+        $trash = (string) $this->rc->config->get('trash_mbox', '');
+
+        if ($trash === '' || !$storage->folder_exists($trash)) {
+            throw new RuntimeException("Corbeille introuvable ('$trash') : l'original n'est pas supprimé");
+        }
+
+        if (!$storage->move_message($uid, $trash, $mbox)) {
+            throw new RuntimeException("Déplacement de l'original vers la corbeille impossible (erreur_imap=[{$storage->get_error_code()}] {$storage->get_error_str()})");
+        }
+    }
+
+    /**
+     * Indique si tout le texte du message d'origine figure dans le message réécrit.
+     *
+     * Comparaison sur le texte seul (balises, entités et espaces normalisés) : le bloc de liens est
+     * ajouté, il ne doit rien retirer.
+     *
+     * @param rcube_message $original Message d'origine
+     * @param string        $html     Corps HTML du message réécrit
+     * @param string        $text     Corps texte du message réécrit
+     *
+     * @return bool
+     */
+    #[\NoDiscard("Sans lire le résultat, une perte de contenu passerait inaperçue")]
+    private function body_text_is_kept(rcube_message $original, string $html, string $text): bool
+    {
+        if ($original->has_html_part()) {
+            $kept = $this->normalize_text(strip_tags($html));
+            $expected = $this->normalize_text(strip_tags((string) $original->first_html_part()));
+        } else {
+            $kept = $this->normalize_text($text);
+            $expected = $this->normalize_text((string) $original->first_text_part());
+        }
+
+        return $expected === '' || str_contains($kept, $expected);
+    }
+
+    /**
+     * Normalise un texte pour la comparaison : entités décodées, espaces réduits.
+     *
+     * @param string $text Texte brut
+     *
+     * @return string Texte comparable
+     */
+    #[\NoDiscard("Le texte normalisé est le seul résultat de cet appel")]
+    private function normalize_text(string $text): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 
     /**
@@ -201,7 +261,7 @@ final class BnumPjDetacher
         }
 
         if ($message_id !== null && $message_id !== '') {
-            $found = $storage->search_once($mbox, 'HEADER Message-ID ' . $message_id);
+            $found = $storage->search_once($mbox, 'HEADER Message-ID ' . rcube_imap_generic::escape($message_id));
             $uid = $found->is_empty() ? null : $found->get_max();
 
             if ($uid) {
@@ -435,16 +495,32 @@ final class BnumPjDetacher
     private function parse_headers(string $raw_headers): array
     {
         $headers = [];
-        $lines = explode("\n", preg_replace('/\r?\n(\t| )+/', ' ', $raw_headers));
+        $lines = explode("\n", (string) preg_replace('/\r?\n[\t ]+/', ' ', $raw_headers));
 
         foreach ($lines as $line) {
-            $position = strpos($line, ': ');
-
-            if ($position) {
-                $headers[substr($line, 0, $position)] = trim(substr($line, $position + 1));
+            // RFC 5322 : l'espace après « : » est facultatif
+            if (preg_match('/^([\x21-\x39\x3B-\x7E]+):[ \t]*(.*?)\s*$/', $line, $match) === 1) {
+                $headers[$match[1]] = $this->to_utf8($match[2]);
             }
         }
 
         return $headers;
+    }
+
+    /**
+     * Rend une valeur d'en-tête 8 bits en UTF-8 (Mail_mime l'encode en UTF-8 : sans cela, un en-tête brut en ISO-8859-1 serait mal ré-encodé).
+     *
+     * @param string $value Valeur d'en-tête
+     *
+     * @return string Valeur en UTF-8 valide
+     */
+    #[\NoDiscard("La valeur convertie est le seul résultat de cet appel")]
+    private function to_utf8(string $value): string
+    {
+        if (!preg_match('/[\x80-\xFF]/', $value) || mb_check_encoding($value, 'UTF-8')) {
+            return $value;
+        }
+
+        return rcube_charset::convert($value, 'ISO-8859-1', RCUBE_CHARSET);
     }
 }

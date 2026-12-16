@@ -7,6 +7,7 @@ import { MelObject } from '../../../../mel_metapage/js/lib/mel_object.js';
 import BNUM_PJ_CONNECTORS from '../connectors.js';
 import { escape_html } from '../escape_html.js';
 import { choose_folder } from '../folder_chooser.js';
+import { collect_inline_attachment_ids } from '../inline_attachments.js';
 
 /**
  * Services d'envoi possibles (miroir de BnumPjPolicy côté PHP).
@@ -20,16 +21,26 @@ const SERVICE = Object.freeze({
   UNMANAGED: 'unmanaged',
 });
 
-/** Boutons « Envoyer » de la rédaction (barre d'outils, et bas du formulaire sous mel_elastic). */
-const SEND_BUTTON_SELECTOR =
-  '#toolbar-menu .send, #compose-toolbar .send, .formbuttons .send';
-
 /** Délai (ms) laissé à l'utilisateur pour lire le message avant l'envoi natif. */
 const SEND_DELAY = 1500;
 
 /**
- * Intercepte le bouton « Envoyer » de la rédaction pour convertir les pièces
- * jointes en liens Nextcloud.
+ * Les pièces jointes sont déjà dans Nextcloud (et retirées du brouillon côté serveur) mais leurs
+ * liens n'ont pas pu être ajoutés au message : l'envoi doit s'arrêter, il partirait sans rien.
+ */
+class LinksNotInsertedError extends Error {
+  constructor() {
+    super('Liens de partage non insérés dans le message');
+    this.name = 'LinksNotInsertedError';
+  }
+}
+
+/**
+ * Intercepte l'envoi de la rédaction pour convertir les pièces jointes en liens Nextcloud.
+ *
+ * L'interception se fait sur la commande `send` de Roundcube (événement `beforesend`) et non sur
+ * le clic d'un bouton : un autre plugin, un raccourci ou un envoi différé qui appelle
+ * `rcmail.command('send')` passe aussi par ici.
  *
  * Quand Nextcloud ne convient pas, l'envoi est délégué à France Transfert via
  * sa fonction globale `francetransfert_test_and_send()` : tout le parcours
@@ -39,51 +50,53 @@ const SEND_DELAY = 1500;
 export class ComposeSender extends MelObject {
   #_busy = false;
 
-  /** @type {?HTMLElement} Bouton « Envoyer » de la barre d'outils */
-  #_sendButton = null;
+  /**
+   * Laisse passer le prochain `send` sans le réexaminer : l'envoi vient de nous (envoi classique)
+   * ou de France Transfert à qui nous avons délégué (son parcours se termine par `command('send')`).
+   * @type {boolean}
+   */
+  #_letNextSendPass = false;
 
   constructor() {
     super();
-    this.#_interceptSendButton();
+    this.#_interceptSend();
   }
 
   /**
-   * Remplace le comportement natif des boutons « Envoyer ».
-   *
-   * Interception par délégation, en phase de capture sur le document : les boutons sont
-   * créés après le chargement de ce module (la skin elastic construit `#toolbar-menu` au
-   * démarrage), et la rédaction en compte deux (barre d'outils et bas du formulaire).
-   * Le clic est arrêté avant le `onclick` natif et les gestionnaires jQuery éventuels.
+   * Prend la main sur la commande `send`.
    *
    * @returns {void}
    */
-  #_interceptSendButton() {
-    document.addEventListener(
-      'click',
-      (event) => {
-        const button = event.target.closest?.(SEND_BUTTON_SELECTOR);
+  #_interceptSend() {
+    const rcmail = this.rcmail();
 
-        if (!button || button.classList.contains('disabled')) return;
+    rcmail.addEventListener('beforesend', () => {
+      if (this.#_letNextSendPass) {
+        this.#_letNextSendPass = false;
+        return undefined;
+      }
 
-        event.preventDefault();
-        event.stopImmediatePropagation();
+      if (!this.#_busy) this.#_onSend();
 
-        this.#_sendButton = button;
-        this.#_onSendClick(event);
-      },
-      true,
-    );
+      // Annule l'envoi natif : il est relancé par #_sendNormally() une fois les pièces jointes traitées
+      return false;
+    });
+
+    // France Transfert appelle `command('send')` de façon synchrone dans son propre écouteur de cette
+    // réponse : passé ce tour, une autorisation non consommée ne doit pas survivre à un clic ultérieur.
+    rcmail.addEventListener('responseafterplugin.test_francetransfert', () => {
+      setTimeout(() => {
+        this.#_letNextSendPass = false;
+      }, 0);
+    });
   }
 
   /**
    * Interroge le serveur puis envoie le message par le service retenu.
    *
-   * @param {Event} event - Clic sur le bouton d'envoi
    * @returns {Promise<void>}
    */
-  async #_onSendClick(event) {
-    if (this.#_busy) return;
-
+  async #_onSend() {
     this.#_busy = true;
     BnumMessage.SetBusyLoading();
 
@@ -91,22 +104,29 @@ export class ComposeSender extends MelObject {
       const response = await BnumConnector.connect(
         BNUM_PJ_CONNECTORS.test_send,
         {
-          params: { _id: this.get_env('compose_id') },
+          params: {
+            _id: this.get_env('compose_id'),
+            _inline: this.#_collectInlineAttachmentIds().join(','),
+          },
         },
       );
 
       if (response.has_error) throw new Error(JSON.stringify(response.error));
 
-      await this.#_dispatch(response.datas.service, event);
+      await this.#_dispatch(response.datas.service);
     } catch (error) {
-      // Jamais d'envoi silencieux : l'utilisateur est prévenu que la gestion des pièces jointes a échoué.
       console.error('###[bnum_pj] envoi', error);
       BnumMessage.StopBusyLoading();
-      BnumMessage.DisplayMessage(
-        this.getLocalization('test_failed', { plugin: 'bnum_pj' }),
-        eMessageType.Error,
-      );
-      this.#_sendNormally(event);
+
+      // Pièces jointes déjà converties : un envoi partirait sans pièces jointes ni liens.
+      // Le dialogue des liens a déjà prévenu l'utilisateur.
+      if (!(error instanceof LinksNotInsertedError)) {
+        BnumMessage.DisplayMessage(
+          this.getLocalization('test_failed', { plugin: 'bnum_pj' }),
+          eMessageType.Error,
+        );
+        this.#_sendNormally();
+      }
     } finally {
       BnumMessage.StopBusyLoading();
       this.#_busy = false;
@@ -117,13 +137,12 @@ export class ComposeSender extends MelObject {
    * Exécute l'envoi selon la décision du serveur.
    *
    * @param {string} service - Service retenu par le serveur
-   * @param {Event} event - Clic sur le bouton d'envoi
    * @returns {Promise<void>}
    */
-  async #_dispatch(service, event) {
+  async #_dispatch(service) {
     switch (service) {
       case SERVICE.NEXTCLOUD:
-        await this.#_sendWithNextcloud(event);
+        await this.#_sendWithNextcloud();
         break;
 
       case SERVICE.FRANCE_TRANSFERT:
@@ -135,24 +154,27 @@ export class ComposeSender extends MelObject {
           this.getLocalization('unmanaged', { plugin: 'bnum_pj' }),
           eMessageType.Warning,
         );
-        this.#_sendNormally(event);
+        this.#_sendNormally();
         break;
 
       default:
-        this.#_sendNormally(event);
+        this.#_sendNormally();
         break;
     }
   }
 
   /**
    * Convertit les pièces jointes en liens Nextcloud puis envoie le message.
-   * En cas d'échec côté serveur, bascule sur France Transfert (s'il est chargé)
-   * sans interrompre l'envoi.
+   * En cas d'échec côté serveur (pièces jointes intactes), bascule sur France Transfert
+   * (s'il est chargé) sans interrompre l'envoi.
    *
-   * @param {Event} event - Clic sur le bouton d'envoi
+   * Une fois le partage réussi, les pièces jointes ne sont plus dans le brouillon : le message ne
+   * part que si les liens ont été ajoutés au corps.
+   *
    * @returns {Promise<void>}
+   * @throws {LinksNotInsertedError} Si les liens n'ont pas pu être ajoutés au message
    */
-  async #_sendWithNextcloud(event) {
+  async #_sendWithNextcloud() {
     BnumMessage.StopBusyLoading();
 
     const dest = await choose_folder(this.get_env('bnum_pj_default_folder'), {
@@ -169,7 +191,11 @@ export class ComposeSender extends MelObject {
     if (dest === null) return;
 
     const response = await BnumConnector.connect(BNUM_PJ_CONNECTORS.share, {
-      params: { _id: this.get_env('compose_id'), _dest: dest },
+      params: {
+        _id: this.get_env('compose_id'),
+        _dest: dest,
+        _inline: this.#_collectInlineAttachmentIds().join(','),
+      },
     });
 
     const result = response.has_error
@@ -180,15 +206,23 @@ export class ComposeSender extends MelObject {
       : response.datas;
 
     if (!result.success) {
-      this.#_fallback(result.ft_available, event);
+      this.#_fallback(result.ft_available);
       return;
     }
 
-    this.#_appendLinksToBody(result.links, result.expiration);
+    // Rien à partager (tout est affiché dans le corps) : le message part tel quel
+    if (!result.links?.length) {
+      this.#_sendNormally();
+      return;
+    }
 
+    // Le serveur a retiré ces pièces jointes du brouillon : la liste de l'interface doit suivre,
+    // quoi qu'il arrive ensuite.
     for (const link of result.links) {
       this.rcmail().remove_from_attachment_list('rcmfile' + link.id);
     }
+
+    this.#_insertLinks(result.links, result.expiration);
 
     BnumMessage.StopBusyLoading();
     BnumMessage.DisplayMessage(
@@ -201,17 +235,16 @@ export class ComposeSender extends MelObject {
 
     await new Promise((resolve) => setTimeout(resolve, SEND_DELAY));
 
-    this.#_sendNormally(event);
+    this.#_sendNormally();
   }
 
   /**
    * Poursuit l'envoi après l'échec de Nextcloud : France Transfert si chargé, sinon envoi classique.
    *
    * @param {boolean} ftAvailable - France Transfert est chargé
-   * @param {Event} event - Clic sur le bouton d'envoi
    * @returns {void}
    */
-  #_fallback(ftAvailable, event) {
+  #_fallback(ftAvailable) {
     if (ftAvailable) {
       BnumMessage.DisplayMessage(
         this.getLocalization('nc_fallback', { plugin: 'bnum_pj' }),
@@ -225,12 +258,15 @@ export class ComposeSender extends MelObject {
         }),
         eMessageType.Warning,
       );
-      this.#_sendNormally(event);
+      this.#_sendNormally();
     }
   }
 
   /**
    * Délègue l'envoi à France Transfert (fonction globale de mel_france_transfert).
+   *
+   * France Transfert termine un envoi sans fichier volumineux par `command('send')` : on l'autorise
+   * à passer, sinon `beforesend` le renverrait vers nous en boucle.
    *
    * @returns {void}
    */
@@ -241,23 +277,98 @@ export class ComposeSender extends MelObject {
       );
     }
 
+    this.#_letNextSendPass = true;
     window.francetransfert_test_and_send();
   }
 
   /**
    * Envoie le message par le circuit natif de Roundcube.
    *
-   * @param {Event} event - Clic sur le bouton d'envoi
    * @returns {void}
    */
-  #_sendNormally(event) {
+  #_sendNormally() {
     BnumMessage.StopBusyLoading();
 
-    this.execCommand('send', {
-      props: '',
-      obj: this.#_sendButton,
-      event,
+    this.#_letNextSendPass = true;
+    // Si Roundcube refuse l'envoi (ex. destinataire manquant), la commande ne passe pas par `beforesend` : on ne laisse pas l'autorisation en suspens
+    if (!this.execCommand('send', { props: '' })) {
+      this.#_letNextSendPass = false;
+    }
+  }
+
+  /**
+   * Identifiants des pièces jointes affichées dans le corps HTML (images collées) : elles restent dans le message.
+   *
+   * @returns {Array<string>} Identifiants, vide en édition texte brut
+   */
+  #_collectInlineAttachmentIds() {
+    const editor = this.rcmail().editor;
+
+    if (!editor?.is_html()) return [];
+
+    return collect_inline_attachment_ids(
+      editor.get_content({ refresh: false, format: 'html' }),
+    );
+  }
+
+  /**
+   * Ajoute les liens au message, ou à défaut les affiche pour que l'utilisateur les copie.
+   *
+   * @param {Array<{name: string, size: number, url: string}>} links - Liens de partage
+   * @param {string} expiration - Date d'expiration affichée
+   * @returns {void}
+   * @throws {LinksNotInsertedError} Si l'éditeur n'a pas pu recevoir les liens
+   */
+  #_insertLinks(links, expiration) {
+    try {
+      this.#_appendLinksToBody(links, expiration);
+    } catch (error) {
+      console.error('###[bnum_pj] insertion des liens', error);
+      this.#_showLinksForManualCopy(links);
+      throw new LinksNotInsertedError();
+    }
+  }
+
+  /**
+   * Affiche les liens dans une fenêtre pour une copie manuelle (secours quand l'éditeur échoue).
+   *
+   * @param {Array<{name: string, size: number, url: string}>} links - Liens de partage
+   * @returns {void}
+   */
+  #_showLinksForManualCopy(links) {
+    const content = document.createElement('div');
+    const message = document.createElement('p');
+    const list = document.createElement('ul');
+
+    message.textContent = this.getLocalization('links_not_inserted', {
+      plugin: 'bnum_pj',
     });
+
+    for (const link of links) {
+      const item = document.createElement('li');
+      const anchor = document.createElement('a');
+
+      anchor.href = link.url;
+      anchor.textContent = link.name;
+      item.append(anchor);
+      list.append(item);
+    }
+
+    content.append(message, list);
+
+    this.rcmail().show_popup_dialog(
+      content,
+      this.getLocalization('links_not_inserted_title', { plugin: 'bnum_pj' }),
+      [
+        {
+          text: this.getLocalization('links_close', { plugin: 'bnum_pj' }),
+          class: 'mainaction',
+          click() {
+            $(this).dialog('close');
+          },
+        },
+      ],
+    );
   }
 
   /**

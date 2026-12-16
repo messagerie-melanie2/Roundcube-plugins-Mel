@@ -54,7 +54,7 @@ class mel_attachments_renderer
     {
         // Les liens « supprimer tout » (removeattachments) et « télécharger tout » (zipdownload)
         // sont remplacés par des items du menu « Actions »
-        $content = preg_replace('/<a\b[^>]*\b(?:removeattachments|zipdownload)\b[^>]*>.*?<\/a>/s', '', $content);
+        $content = preg_replace('/<a\b(?=[^>]*\b(?:href|onclick|class)="[^"]*(?:removeattachments|zipdownload))[^>]*>.*?<\/a>/s', '', $content);
 
         // Ce qui suit le `ul` (ex. lien zipdownload) reste juste après lui, à l'intérieur du bloc
         if (!preg_match('/^\s*(<ul\b[^>]*>)(.*?)<\/ul>(.*)$/s', $content, $list)) {

@@ -15,3 +15,6 @@ $labels['workspace_uid_invalid'] = 'L\'identifiant de l\'espace de travail ne pe
 
 $labels['minify_nav'] = 'Minimiser la barre de navigation de l\'espace.';
 $labels['expand_nav'] = 'Maximiser la barre de navigation de l\'espace.';
+
+$labels['participants_emails_copied'] = 'Les adresses des participants ont été copiées, collez-les dans le champ destinataire de votre messagerie.';
+$labels['participants_emails_copy_error'] = 'Impossible de copier les adresses des participants.';

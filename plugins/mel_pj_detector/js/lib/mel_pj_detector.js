@@ -21,7 +21,8 @@ window.addEventListener('load', function() {
     const attachments = rcmail.env.attachments || {},
       has_attachments = Object.keys(attachments).length > 0;
 
-    if (!has_attachments) {
+    // Pièces jointes remplacées par des liens dans le corps : l'absence de fichier est voulue
+    if (!has_attachments && !rcmail.env.attachments_replaced_by_links) {
       let body_text = '';
 
       if (window.tinyMCE && tinyMCE.get(rcmail.env.composebody)) {

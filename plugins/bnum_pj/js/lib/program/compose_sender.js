@@ -322,6 +322,9 @@ export class ComposeSender extends MelObject {
   #_insertLinks(links, expiration) {
     try {
       this.#_appendLinksToBody(links, expiration);
+      // Les pièces jointes sont désormais des liens dans le corps : un contrôle « pièce jointe
+      // manquante » (ex. mel_pj_detector) n'a plus lieu d'être. Clé générique, sans lien avec ce plugin.
+      this.rcmail().env.attachments_replaced_by_links = true;
     } catch (error) {
       console.error('###[bnum_pj] insertion des liens', error);
       this.#_showLinksForManualCopy(links);

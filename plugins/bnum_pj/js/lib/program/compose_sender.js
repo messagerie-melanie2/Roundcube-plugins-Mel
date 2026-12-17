@@ -97,6 +97,10 @@ export class ComposeSender extends MelObject {
    * @returns {Promise<void>}
    */
   async #_onSend() {
+    // Contrôle du core (destinataire, objet, PJ en cours d'envoi) avant toute écriture dans Nextcloud :
+    // il affiche lui-même son message, et relance la commande `send` si l'utilisateur le confirme.
+    if (!this.rcmail().check_compose_input('send')) return;
+
     this.#_busy = true;
     BnumMessage.SetBusyLoading();
 

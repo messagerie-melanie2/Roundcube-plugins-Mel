@@ -3768,7 +3768,7 @@ const FONT_LOAD_TIMEOUT_MS = 3000;
  * @event {unknown} custom:element-changed:icon - Déclenché lors du changement d'icône.
  */
 let HTMLBnumIcon = (() => {
-    var _HTMLBnumIcon__fontPromise, _HTMLBnumIcon__loadFont;
+    var _HTMLBnumIcon__fontReady, _HTMLBnumIcon__fontPromise, _HTMLBnumIcon__loadFont;
     let _classDecorators = [Define({ tag: TAG_ICON })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -3794,6 +3794,7 @@ let HTMLBnumIcon = (() => {
                     fontFace.load().then(() => undefined, () => undefined),
                     new Promise(resolve => setTimeout(resolve, FONT_LOAD_TIMEOUT_MS)),
                 ]);
+                __classPrivateFieldSet(this, _classThis, document.fonts.check(FONT_SPEC), "f", _HTMLBnumIcon__fontReady);
             })(), "f", _HTMLBnumIcon__fontPromise);
             return __classPrivateFieldGet(this, _classThis, "f", _HTMLBnumIcon__fontPromise);
         }; }
@@ -3809,6 +3810,9 @@ let HTMLBnumIcon = (() => {
         }
         static {
             //#region Private fields
+            _HTMLBnumIcon__fontReady = { value: false };
+        }
+        static {
             _HTMLBnumIcon__fontPromise = { value: null };
         }
         #_updateScheduler = null;
@@ -3879,11 +3883,15 @@ let HTMLBnumIcon = (() => {
         //#endregion Lifecycle
         //#region Private methods
         async #_checkAndLoadFont() {
-            var _a;
-            if (document.fonts.check(FONT_SPEC))
+            var _b;
+            if (__classPrivateFieldGet(HTMLBnumIcon, _classThis, "f", _HTMLBnumIcon__fontReady))
                 return;
+            if (!__classPrivateFieldGet(HTMLBnumIcon, _classThis, "f", _HTMLBnumIcon__fontPromise) && document.fonts.check(FONT_SPEC)) {
+                __classPrivateFieldSet(HTMLBnumIcon, _classThis, true, "f", _HTMLBnumIcon__fontReady);
+                return;
+            }
             this._p_addState('loading');
-            await __classPrivateFieldGet((_a = this._), _classThis, "m", _HTMLBnumIcon__loadFont).call(_a);
+            await __classPrivateFieldGet((_b = this._), _classThis, "m", _HTMLBnumIcon__loadFont).call(_b);
             this._p_removeState('loading');
         }
         /**

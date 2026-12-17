@@ -427,12 +427,37 @@ ul.treelist li.selected > div > a,
   background-color: var(--layout-list-background-color);
 
   > .header {
+    // TODO : A mettre dans le ds
+    --_idle-background: var(--nav-button-background, transparent);
+    --_idle-color: var(
+      --nav-button-color,
+      var(--bnum-body-text-color, var(--bnum-text-primary))
+    );
+    --_hover-background: var(
+      --nav-button-background-hover,
+      var(--bnum-color-secondary-hover)
+    );
+    --_hover-color: var(--nav-button-color-hover, var(--_idle-color));
+    --_active-background: var(
+      --nav-button-background-active,
+      var(--bnum-color-secondary-active)
+    );
+    --_active-color: var(--nav-button-color-active, var(--_idle-color));
+    --_focus-background: var(
+      --nav-button-color-focus,
+      var(--_active-background)
+    );
+    --_focus-color: var(--nav-button-color-focus, var(--_active-color));
+    --layout-list-header-background-color: var(--_idle-background);
+
     background-color: var(--layout-list-header-background-color) !important;
 
     .menu a:not(.disabled):focus,
     .menu a:not(.disabled):hover,
     a.toolbar-button.button.icon:not(.disabled):hover,
     .header a.toolbar-button:hover {
+      --layout-list-header-background-hover-color: var(--_hover-background);
+      --layout-list-header-text-hover-color: var(--_hover-color);
       background-color: var(
         --layout-list-header-background-hover-color
       ) !important;

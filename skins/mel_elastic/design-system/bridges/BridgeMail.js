@@ -556,6 +556,20 @@ export default class BridgeMail extends ABridge {
   }
 
   /**
+   * Empêche un appui tactile d'atteindre la ligne, que la liste Roundcube ouvrirait.
+   * @param {T} element
+   * @returns {T} Le même élément.
+   * @template {HTMLElement} T
+   */
+  #stopTouchPropagation(element) {
+    for (const eventType of ['touchstart', 'touchend']) {
+      element.addEventListener(eventType, (e) => e.stopPropagation());
+    }
+
+    return element;
+  }
+
+  /**
    * Enrichit une ligne `<tr>` avec un avatar cliquable et les boutons d'action.
    * @param {HTMLElement} row
    * @returns {HTMLElement} La même ligne, modifiée.
@@ -586,8 +600,10 @@ export default class BridgeMail extends ABridge {
     // de la ligne : la cocher ouvrait le mail en plus de le sélectionner.
     this.#ignoreCapture(row.querySelector('.selection input'));
 
-    const avatarContainer = this.#buildAvatarContainer(row);
-    const rowActions = this.#buildRowActions(row);
+    const avatarContainer = this.#stopTouchPropagation(
+      this.#buildAvatarContainer(row),
+    );
+    const rowActions = this.#stopTouchPropagation(this.#buildRowActions(row));
 
     row.style.position = 'relative';
     row.prepend(avatarContainer, rowActions);

@@ -25,6 +25,13 @@ const SERVICE = Object.freeze({
 const SEND_DELAY = 1500;
 
 /**
+ * Durée (ms) pendant laquelle France Transfert peut rappeler `command('send')` après la délégation.
+ * Roundcube n'émet aucun événement sur une erreur HTTP : sans échéance, une requête échouée
+ * laisserait l'autorisation ouverte pour un clic ultérieur.
+ */
+const FRANCE_TRANSFERT_PASS_WINDOW = 20000;
+
+/**
  * Les pièces jointes sont déjà dans Nextcloud (et retirées du brouillon côté serveur) mais leurs
  * liens n'ont pas pu être ajoutés au message : l'envoi doit s'arrêter, il partirait sans rien.
  */
@@ -57,6 +64,12 @@ export class ComposeSender extends MelObject {
    */
   #_letNextSendPass = false;
 
+  /**
+   * Même autorisation pour la délégation à France Transfert, mais bornée dans le temps (voir {@link FRANCE_TRANSFERT_PASS_WINDOW}).
+   * @type {number} Horodatage (ms) de fin d'autorisation, 0 si aucune
+   */
+  #_franceTransfertPassUntil = 0;
+
   constructor() {
     super();
     this.#_interceptSend();
@@ -71,8 +84,12 @@ export class ComposeSender extends MelObject {
     const rcmail = this.rcmail();
 
     rcmail.addEventListener('beforesend', () => {
-      if (this.#_letNextSendPass) {
+      if (
+        this.#_letNextSendPass ||
+        Date.now() < this.#_franceTransfertPassUntil
+      ) {
         this.#_letNextSendPass = false;
+        this.#_franceTransfertPassUntil = 0;
         return undefined;
       }
 
@@ -86,7 +103,7 @@ export class ComposeSender extends MelObject {
     // réponse : passé ce tour, une autorisation non consommée ne doit pas survivre à un clic ultérieur.
     rcmail.addEventListener('responseafterplugin.test_francetransfert', () => {
       setTimeout(() => {
-        this.#_letNextSendPass = false;
+        this.#_franceTransfertPassUntil = 0;
       }, 0);
     });
   }
@@ -281,7 +298,7 @@ export class ComposeSender extends MelObject {
       );
     }
 
-    this.#_letNextSendPass = true;
+    this.#_franceTransfertPassUntil = Date.now() + FRANCE_TRANSFERT_PASS_WINDOW;
     window.francetransfert_test_and_send();
   }
 

@@ -426,6 +426,20 @@ export default class BridgeEvents extends MelObject {
   }
 
   /**
+   * Redonne le focus à la liste s'il est perdu (ex. après la popup de réponse) :
+   * sans focus, Edge ne démarre pas le glisser natif de la ligne.
+   */
+  onMailMouseDown() {
+    const list = this.rcmail().message_list;
+
+    if (
+      document.activeElement === document.body &&
+      list?.rows?.[list.last_selected]
+    )
+      list.focus();
+  }
+
+  /**
    * Gère le début du drag d'un mail (prépare le ghost et les données).
    * @param {DragEvent} ev
    */

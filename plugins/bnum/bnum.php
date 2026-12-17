@@ -27,7 +27,7 @@ class bnum extends bnum_plugin {
   /**
    * Nom de la balise `<meta>` qui porte la version des scripts (lue par le loader de mel_metapage).
    */
-  public const SCRIPT_VERSION_META = 'bnum-script-version';
+  public const string SCRIPT_VERSION_META = 'bnum-script-version';
 
   /**
    * Suffixe provisoire des modules inclus via `include_module()` / `include_component()`.
@@ -35,14 +35,14 @@ class bnum extends bnum_plugin {
    * Il empêche le core d'ajouter `?s=<mtime>` à l'URL ; mel_metapage le remplace par la query
    * de version canonique avant l'envoi de la page (voir `module_version_query()`).
    */
-  public const PENDING_MODULE_MARKER = '/scriptType:module';
+  public const string PENDING_MODULE_MARKER = '/scriptType:module';
 
   /**
    * Skins dont les modules ESM sont déclarés dans l'import map (relatifs à la racine).
    *
    * @var string[]
    */
-  private const IMPORT_MAP_SKIN_DIRECTORIES = ['skins/mel_elastic'];
+  private const array IMPORT_MAP_SKIN_DIRECTORIES = ['skins/mel_elastic'];
 
   /**
    * Initialise le plugin.
@@ -117,6 +117,7 @@ class bnum extends bnum_plugin {
    *
    * @return string Balises, ou chaîne vide si tout est déjà présent
    */
+  #[\NoDiscard("les balises construites doivent être insérées dans la page")]
   private function build_head_prefix(string $content): string {
     $tags = EMPTY_STRING;
 
@@ -170,6 +171,7 @@ class bnum extends bnum_plugin {
    *
    * @return string[] Balises ouvrantes complètes (ex. `<script src="a.js" type="module">`)
    */
+  #[\NoDiscard("la liste des balises est le seul résultat de cet appel")]
   private function list_html_tags(string $content, string $tag_name): array {
     preg_match_all('/<' . $tag_name . '\b[^>]*>/i', $content, $matches);
 
@@ -184,6 +186,7 @@ class bnum extends bnum_plugin {
    *
    * @return string Valeur décodée, ou chaîne vide si l'attribut est absent
    */
+  #[\NoDiscard("la valeur lue est le seul résultat de cet appel")]
   private function get_tag_attribute(string $tag, string $attribute): string {
     if (preg_match('/\b' . $attribute . '=(["\'])(.*?)\1/i', $tag, $found) !== 1) return EMPTY_STRING;
 
@@ -222,6 +225,7 @@ class bnum extends bnum_plugin {
    *
    * @return string Balise `<script type="importmap">` ou chaîne vide
    */
+  #[\NoDiscard("la balise n'est pas affichée par cette méthode : elle doit être injectée dans la page")]
   private function get_import_map_tag(): string {
     $version = self::get_script_version();
     $resolver = fn(string $path): string => $this->to_import_map_url($this->rc()->output->asset_url($path));
@@ -272,6 +276,7 @@ class bnum extends bnum_plugin {
    * Public : les balises `<script type="module">` émises en PHP doivent porter exactement ce
    * jeton, sans dépendre de l'import map (préchargement du navigateur avant son application).
    */
+  #[\NoDiscard("la version est le seul résultat de cet appel")]
   public static function get_script_version(): string {
     if (!class_exists('Version')) include_once RCUBE_INSTALL_PATH . 'version.php';
 
@@ -286,6 +291,7 @@ class bnum extends bnum_plugin {
    *
    * @return string Query, avec son `?` initial
    */
+  #[\NoDiscard("la query est le seul résultat de cet appel : l'ignorer produit une URL de module sans version")]
   public static function module_version_query(): string {
     return BnumImportMap::version_query(self::get_script_version());
   }
@@ -300,6 +306,7 @@ class bnum extends bnum_plugin {
    *
    * @return string Chemin avec la query de version
    */
+  #[\NoDiscard("l'URL canonique est le seul résultat de cet appel : l'ignorer produit une balise de module sans version")]
   public static function module_url(string $chemin): string {
     return $chemin . self::module_version_query();
   }

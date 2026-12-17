@@ -12,37 +12,33 @@ declare(strict_types = 1);
  * L'import map associe chaque fichier ESM à son URL canonique : la version
  * n'est ajoutée qu'ici, c'est la seule source de vérité.
  */
-class BnumImportMap
+final readonly class BnumImportMap
 {
-    /** @var string[] Dossiers jamais scannés (librairies tierces non ESM du projet). */
-    private const IGNORED_DIRECTORIES = ['external', 'node_modules', 'vendor'];
+    /** Dossiers jamais scannés (librairies tierces non ESM du projet). */
+    private const array IGNORED_DIRECTORIES = ['external', 'node_modules', 'vendor'];
 
-    /** @var string Détecte une syntaxe ESM en début de ligne (import / export). */
-    private const ESM_PATTERN = '/^\s*(import|export)\b/m';
-
-    /** @var string[] Dossiers scannés, relatifs à la racine de l'installation (ex. `plugins/bnum/js`). */
-    private array $directories;
+    /** Détecte une syntaxe ESM en début de ligne (import / export). */
+    private const string ESM_PATTERN = '/^\s*(import|export)\b/m';
 
     /** @var string Racine de l'installation, avec slash final. */
     private string $root_directory;
 
-    /** @var string Jeton de version ajouté en query (`?v=`). */
-    private string $version;
-
-    /** @var callable(string): string Transforme `plugins/x/js/a.js` (relatif à la racine) en URL telle que le navigateur la résout. */
-    private $url_resolver;
+    /** @var Closure(string): string Transforme `plugins/x/js/a.js` (relatif à la racine) en URL telle que le navigateur la résout. */
+    private Closure $url_resolver;
 
     /**
-     * @param string[]                $directories    Dossiers à scanner, relatifs à la racine (ex. `plugins/bnum/js`, `skins/mel_elastic`)
-     * @param string                  $root_directory Racine de l'installation
-     * @param string                  $version        Jeton de version (ex. `26.11.20260217090401`)
-     * @param callable(string): string $url_resolver  Résout un chemin relatif à la racine en URL
+     * @param string[]                 $directories    Dossiers à scanner, relatifs à la racine (ex. `plugins/bnum/js`, `skins/mel_elastic`)
+     * @param string                   $root_directory Racine de l'installation
+     * @param string                   $version        Jeton de version (ex. `26.11.20260217090401`)
+     * @param Closure(string): string  $url_resolver   Résout un chemin relatif à la racine en URL
      */
-    public function __construct(array $directories, string $root_directory, string $version, callable $url_resolver)
-    {
-        $this->directories = $directories;
+    public function __construct(
+        private array $directories,
+        string $root_directory,
+        private string $version,
+        Closure $url_resolver
+    ) {
         $this->root_directory = rtrim($root_directory, '/') . '/';
-        $this->version = $version;
         $this->url_resolver = $url_resolver;
     }
 
@@ -51,6 +47,7 @@ class BnumImportMap
      *
      * @return array<string, string> Table triée par clé (sortie déterministe)
      */
+    #[\NoDiscard("la table construite est le seul résultat de cet appel")]
     public function build_map(): array
     {
         $imports = [];
@@ -74,6 +71,7 @@ class BnumImportMap
      *
      * @return string Query, avec son `?` initial (ex. `?v=26.11.20260217090401`)
      */
+    #[\NoDiscard("la query est le seul résultat de cet appel : l'ignorer produit une URL de module sans version")]
     public static function version_query(string $version): string
     {
         return '?v=' . rawurlencode($version);
@@ -84,6 +82,7 @@ class BnumImportMap
      *
      * @return string Balise HTML, chaîne vide si aucun module n'a été trouvé
      */
+    #[\NoDiscard("la balise rendue n'est pas affichée par cette méthode : elle doit être injectée dans la page")]
     public function render(): string
     {
         $imports = $this->build_map();

@@ -9,7 +9,7 @@ class Version {
   /**
    * Version number
    */
-  const VERSION = '25.7';
+  const VERSION = '26.11';
   
   /**
    * Build

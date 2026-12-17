@@ -150,7 +150,6 @@ class mel_elastic extends bnum_plugin
             $this->include_module('elastic_ui.js', '../../skins/mel_elastic', 'foot');
             $this->include_module('mel_elastic_ui.js', '../../skins/mel_elastic', 'foot');
             $this->preload_design_system();
-            $this->include_component(self::DESIGN_SYSTEM_FILE, self::DESIGN_SYSTEM_PATH, 'mel_elastic');
             $this->include_component('bnum-design-system.js', '../../skins/mel_elastic', 'mel_elastic');
             $this->include_script('../../skins/mel_elastic/jquery.datetimepicker.full.min.js');
             $this->rc->output->set_env('mel_themes', $this->mep_themes());
@@ -191,8 +190,8 @@ class mel_elastic extends bnum_plugin
      * Précharge le module du design system pour qu'il soit téléchargé dès la lecture du `<head>`,
      * en parallèle du reste, au lieu d'attendre l'exécution des scripts qui le consomment.
      *
-     * L'URL doit être strictement identique à celle du `<script type="module">` (chemin et `?v=`
-     * ajouté par mel_metapage::appendTo), sinon le navigateur télécharge le module deux fois.
+     * L'URL doit être strictement identique à celle du `<script type="module">` (voir
+     * {@link design_system_url}), sinon le navigateur télécharge le module deux fois.
      *
      * @return void
      */
@@ -202,17 +201,21 @@ class mel_elastic extends bnum_plugin
             return;
         }
 
-        $url = 'plugins/mel_elastic/' . self::DESIGN_SYSTEM_PATH . '/' . self::DESIGN_SYSTEM_FILE;
-
-        if (class_exists('Version')) {
-            $url .= '?v=' . Version::VERSION . '.' . Version::BUILD;
-        }
-
         $this->rc->output->add_header(html::tag('link', [
             'rel' => 'modulepreload',
-            'href' => $url,
+            'href' => $this->design_system_url(),
             'fetchpriority' => 'high',
         ]));
+    }
+
+    /**
+     * URL versionnée du module du design system (même jeton que l'import map de bnum).
+     *
+     * @return string URL relative, identique pour le préchargement et la balise `<script>`
+     */
+    private function design_system_url(): string
+    {
+        return bnum::module_url('plugins/mel_elastic/' . self::DESIGN_SYSTEM_PATH . '/' . self::DESIGN_SYSTEM_FILE);
     }
 
     /**
@@ -629,6 +632,14 @@ class mel_elastic extends bnum_plugin
 
         // Inclut le fichier contenant la gestion des composants web
         include_once __DIR__.'/program/webcomponents.php';
+
+        // Le design system doit s'exécuter avant tout autre module (les modules s'exécutent dans
+        // l'ordre du document) : sa balise précède donc celles des composants ajoutés ci-dessous.
+        $args['content'] = str_replace(
+            '<<elastic:modules/>>',
+            '<script src="' . $this->design_system_url() . '" type="module"></script><<elastic:modules/>>',
+            $args['content']
+        );
 
         // Récupère les composants personnalisés à partir du contenu de la page
         $webcomponents = WebComponnents::Instance()->getCustomComponents($args['content']);

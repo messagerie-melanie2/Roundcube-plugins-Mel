@@ -37,12 +37,11 @@ class bnum extends bnum_plugin {
    */
   public const string PENDING_MODULE_MARKER = '/scriptType:module';
 
-  /**
-   * Skins dont les modules ESM sont déclarés dans l'import map (relatifs à la racine).
-   *
-   * @var string[]
-   */
-  private const array IMPORT_MAP_SKIN_DIRECTORIES = ['skins/mel_elastic'];
+  /** Chemin sonde : sert à déduire le préfixe d'URL des assets de la requête (`asset_url`). */
+  private const string ASSET_PROBE_PATH = 'plugins/';
+
+  /** Jeton dynamique, mémorisé pour la requête (voir `get_script_version()`). */
+  private static ?string $dynamic_script_version = null;
 
   /**
    * Initialise le plugin.
@@ -219,9 +218,16 @@ class bnum extends bnum_plugin {
   }
 
   /**
-   * Retourne la balise import map, lue depuis le cache sauf en `devel_mode`.
+   * Retourne la balise import map.
    *
-   * Le cache est indexé par version + chemin des assets + dossiers scannés : il change à chaque build.
+   * Ordre de résolution (hors mode dynamique, voir `is_dynamic_script_version()`, où le scan est refait
+   * à chaque requête pour voir les nouveaux modules sans build) :
+   * 1. le fichier généré par `build.php` pour la version courante : un seul fichier lu, aucun scan ;
+   * 2. à défaut (build non lancé, `version.php` périmé en OPcache) : le scan, mis en cache dans `temp_dir`.
+   *
+   * Tous les plugins sont couverts (pas seulement ceux chargés par la requête) : un module d'un
+   * plugin non chargé peut être importé depuis un autre ; sans entrée dans la map il serait
+   * chargé sans version ou sous une seconde URL.
    *
    * @return string Balise `<script type="importmap">` ou chaîne vide
    */
@@ -229,49 +235,96 @@ class bnum extends bnum_plugin {
   private function get_import_map_tag(): string {
     $version = self::get_script_version();
     $resolver = fn(string $path): string => $this->to_import_map_url($this->rc()->output->asset_url($path));
-    $directories = $this->list_import_map_directories();
+    $use_cache = !self::is_dynamic_script_version();
 
-    $cache_file = rtrim((string) $this->rc()->config->get('temp_dir'), '/') . '/bnum_importmap_' . md5($version . $resolver('plugins/') . implode(',', $directories)) . '.html';
-    $use_cache = !$this->rc()->config->get('devel_mode');
+    if ($use_cache) {
+      $generated = $this->read_generated_import_map($version, $resolver);
+      if ($generated !== null) return $generated;
+
+      mel_logs::gi()->log(\MelLogs\LogLevel::Warn, "[bnum] import map générée par build.php introuvable ou invalide pour la version $version : repli sur le scan à l'exécution");
+    }
+
+    $directories = BnumImportMap::DIRECTORIES;
+    $cache_file = rtrim((string) $this->rc()->config->get('temp_dir'), '/') . '/bnum_importmap_' . md5($version . $resolver(self::ASSET_PROBE_PATH) . implode(',', $directories)) . '.html';
 
     if ($use_cache && is_file($cache_file)) {
       $cached = file_get_contents($cache_file);
-      if (is_string($cached)) return $cached;
+      if (is_string($cached) && str_starts_with($cached, BnumImportMap::TAG_OPENING) && str_ends_with($cached, BnumImportMap::TAG_CLOSING)) return $cached;
     }
 
     $import_map = (new BnumImportMap($directories, RCUBE_INSTALL_PATH, $version, $resolver))->render();
 
-    if ($use_cache && $import_map !== '' && is_writable(dirname($cache_file))) {
-      file_put_contents($cache_file, $import_map, LOCK_EX);
-    }
+    if ($use_cache && $import_map !== '') $this->write_import_map_cache($cache_file, $import_map);
 
     return $import_map;
   }
 
   /**
-   * Liste les dossiers scannés : le `js/` de chaque plugin + les skins déclarées.
+   * Lit l'import map générée au build et y pose le préfixe d'URL des assets de la requête.
    *
-   * Tous les plugins sont couverts (pas seulement ceux chargés par la requête) : un module d'un
-   * plugin non chargé peut être importé depuis un autre ; sans entrée dans la map il serait
-   * chargé sous une seconde URL.
+   * Le préfixe (`/`, `/recette/`…) varie selon l'environnement alors que le build est unique : le fichier
+   * contient un marqueur, remplacé ici. Le préfixe est déduit de `asset_url()` sur un chemin sonde.
    *
-   * @return string[] Dossiers relatifs à la racine, triés
+   * @param string                  $version  Jeton de version (nom du fichier à lire)
+   * @param Closure(string): string $resolver Résout un chemin relatif à la racine en URL de clé d'import map
+   *
+   * @return string|null Balise prête à injecter, ou null si aucun fichier exploitable n'existe
    */
-  private function list_import_map_directories(): array {
-    $plugin_directories = glob(RCUBE_INSTALL_PATH . 'plugins/*/js', GLOB_ONLYDIR) ?: [];
-    $directories = array_map(
-      fn(string $directory): string => substr($directory, strlen(RCUBE_INSTALL_PATH)),
-      $plugin_directories
-    );
+  #[\NoDiscard("null signifie qu'il faut se replier sur le scan à l'exécution")]
+  private function read_generated_import_map(string $version, Closure $resolver): ?string {
+    $path = BnumImportMap::generated_path(__DIR__, $version);
+    if ($path === null || !is_file($path)) return null;
 
-    $directories = array_merge($directories, self::IMPORT_MAP_SKIN_DIRECTORIES);
-    sort($directories);
+    $template = file_get_contents($path);
+    if (!is_string($template)) return null;
 
-    return $directories;
+    $probe = $resolver(self::ASSET_PROBE_PATH);
+    if (!str_ends_with($probe, self::ASSET_PROBE_PATH)) return null;
+
+    $prefix = substr($probe, 0, -strlen(self::ASSET_PROBE_PATH));
+
+    return BnumImportMap::apply_asset_prefix($template, $prefix);
+  }
+
+  /**
+   * Écrit le cache du repli de façon atomique : un lecteur voit l'ancien fichier ou le nouveau, jamais un fichier tronqué.
+   *
+   * @param string $cache_file Chemin du cache
+   * @param string $import_map Balise à mémoriser
+   *
+   * @return void
+   */
+  private function write_import_map_cache(string $cache_file, string $import_map): void {
+    if (!is_writable(dirname($cache_file))) return;
+
+    $temporary_file = $cache_file . '.' . getmypid() . '.tmp';
+
+    if (file_put_contents($temporary_file, $import_map, LOCK_EX) === false) return;
+
+    if (!rename($temporary_file, $cache_file)) unlink($temporary_file);
+  }
+
+  /**
+   * Indique si le jeton de version suit les modifications des fichiers (développement).
+   *
+   * Actif avec l'option `bnum_dynamic_script_version` ou en `devel_mode`. En développement `BUILD` ne
+   * change jamais (aucun `build.php`) : sans cela le navigateur garde les modules en cache un mois.
+   * Ce mode relit aussi l'import map à chaque requête, pour voir les nouveaux modules sans build.
+   *
+   * @return bool true si le jeton doit être dynamique
+   */
+  #[\NoDiscard("le mode est le seul résultat de cet appel")]
+  public static function is_dynamic_script_version(): bool {
+    $config = rcmail::get_instance()->config;
+
+    return (bool) ($config->get('bnum_dynamic_script_version', false) || $config->get('devel_mode', false));
   }
 
   /**
    * Jeton de version des scripts : le même que celui écrit par `build.php`.
+   *
+   * En mode dynamique (voir `is_dynamic_script_version()`) : `<version>.dev<date du JS le plus récent>`,
+   * calculé une fois par requête pour que balises, import map et `<meta>` restent identiques.
    *
    * Public : les balises `<script type="module">` émises en PHP doivent porter exactement ce
    * jeton, sans dépendre de l'import map (préchargement du navigateur avant son application).
@@ -280,7 +333,21 @@ class bnum extends bnum_plugin {
   public static function get_script_version(): string {
     if (!class_exists('Version')) include_once RCUBE_INSTALL_PATH . 'version.php';
 
-    return Version::VERSION . '.' . Version::BUILD;
+    if (!self::is_dynamic_script_version()) return Version::VERSION . '.' . Version::BUILD;
+
+    return self::$dynamic_script_version ??= Version::VERSION . '.dev' . self::get_latest_script_modification_time();
+  }
+
+  /**
+   * Date de modification du JavaScript le plus récent de l'installation.
+   *
+   * @return int Timestamp
+   */
+  #[\NoDiscard("la date est le seul résultat de cet appel")]
+  private static function get_latest_script_modification_time(): int {
+    $import_map = new BnumImportMap(BnumImportMap::DIRECTORIES, RCUBE_INSTALL_PATH, EMPTY_STRING, fn(string $path): string => $path);
+
+    return $import_map->get_latest_modification_time();
   }
 
   /**

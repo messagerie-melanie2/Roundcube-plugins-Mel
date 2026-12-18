@@ -93,3 +93,29 @@ div{
 	border-radius: 0.2rem 0.2rem 0 0;
   }
 }
+
+// Champ de groupe d'agenda : même largeur que les autres champs, croix placée dans le champ
+.calendar-folder-field {
+  position: relative;
+
+  #calendar-folder {
+    padding-right: 2.5rem;
+  }
+
+  #calendar-folder-clear {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    transform: translateY(-50%);
+  }
+
+  // Pas de croix quand le champ est vide
+  #calendar-folder:placeholder-shown ~ #calendar-folder-clear {
+    display: none;
+  }
+}
+
+// L'aide ne doit pas élargir la colonne des champs
+#calendar-folder-hint {
+  contain: inline-size;
+}

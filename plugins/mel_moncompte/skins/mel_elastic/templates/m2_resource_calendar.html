@@ -63,6 +63,14 @@
 						<td><input name="color" id="calendar-color" size="7" class="colors form-control minicolors-input" value="#<roundcube:var name="env:resource_color" />" type="color" onchange="rcmail.command('calendar_edit','<roundcube:var name="env:resource_id" />', `['color', '${this.value}']`)"></td>
 				  </tr>
 				  <tr>
+					<td class="title"><label for="calendar-folder"><roundcube:label name="mel_moncompte.calendar_folder" /></label></td>
+					<td><roundcube:object name="calendar_folder_field" /></td>
+				  </tr>
+				  <tr>
+					<td></td>
+					<td><small id="calendar-folder-hint" class="form-text text-muted"><roundcube:label name="mel_moncompte.calendar_folder_hint" /></small></td>
+				  </tr>
+				  <tr>
 					<roundcube:if condition="env:resource_showalarms == true" />
 						<td class="title"><label for="calendar-switch"><roundcube:label name="mel_moncompte.display_reminder" /></label></td>
 							<td><div class="custom-control custom-switch"><input name="showalarms" id="calendar-showalarms" value="1" type="checkbox" class="form-check-input custom-control-input" checked onchange="rcmail.command('calendar_edit','<roundcube:var name="env:resource_id" />', `['showalarms', ${+this.checked}]`)"><label for="calendar-showalarms" class="custom-control-label" title=""></label></div></td>

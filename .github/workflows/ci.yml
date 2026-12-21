@@ -1,119 +1,300 @@
-name: JS & PHP Syntax Checks
+name: CI
 
 on:
   pull_request:
     branches:
-      - '**' # Déclenche sur toute PR vers n'importe quelle branche
+      - '**'
+    # labeled/unlabeled : le label « ci:ignore-eslint » relance la CI ;
+    # edited : corriger le titre de la PR relance le contrôle des conventions.
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches:
+      - 'dwp*'
+      - prod
+      - recette
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Base de comparaison : branche cible de la PR, sinon commit précédent du push.
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
 
 jobs:
   js-check:
-    name: JavaScript Syntax Check (only modified files)
+    name: JavaScript (ESLint + Prettier, fichiers modifiés)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Fetch base branch
-        run: git fetch origin ${{ github.base_ref }}
+      - name: Lister les fichiers JS modifiés
+        run: scripts/ci/list_changed_files.sh '\.js$' "$RUNNER_TEMP/js_files.txt"
 
-      - name: Get modified JS files
-        id: js_files
-        run: |
-          FILES=$(git diff --diff-filter=d --name-only origin/${{ github.base_ref }}...HEAD | grep '\.js$' || true)
-          echo "$FILES"
-          echo "files<<EOF" >> $GITHUB_OUTPUT
-          echo "$FILES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-      - name: Show JS files to be checked or none message
+      - name: Installer les dépendances
         run: |
-          if [ -z "${{ steps.js_files.outputs.files }}" ]; then
-            echo "✅ No modified JS files to check."
-            exit 0
-          else
-            echo "📄 Modified JS files to be checked:"
-            echo "${{ steps.js_files.outputs.files }}" | tr ' ' '\n'
+          [ -s "$RUNNER_TEMP/js_files.txt" ] || { echo "✅ Aucun fichier JS modifié."; exit 0; }
+          npm ci
+
+      # Sortie JSON → annotations sur les lignes (onglet « Files changed ») et
+      # fragment Markdown pour le commentaire de PR.
+      # Verdict : seules les erreurs situées sur des lignes MODIFIÉES par la PR
+      # bloquent (l'ancien code reste signalé en warning). Le label
+      # « ci:ignore-eslint » (posé par un mainteneur) lève tout blocage ESLint.
+      # Un plantage d'ESLint (code 2 : config, etc.) n'est jamais ignorable.
+      - name: ESLint
+        env:
+          IGNORE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:ignore-eslint') }}
+        run: |
+          [ -s "$RUNNER_TEMP/js_files.txt" ] || exit 0
+          mkdir -p "$RUNNER_TEMP/lint"
+          mapfile -d '' files < "$RUNNER_TEMP/js_files.txt"
+
+          set +e
+          npx eslint -f json -o "$RUNNER_TEMP/lint/eslint.json" "${files[@]}"
+          eslint_status=$?
+          set -e
+
+          options=(--base "$BASE_SHA" --fail-on-blocking)
+          if [ "$IGNORE_LABEL" = "true" ]; then
+            echo "::notice title=ESLint ignoré::Label ci:ignore-eslint présent : les erreurs ESLint ne bloquent pas cette PR."
+            options=(--ignore-all)
           fi
 
-      - name: Run JS syntax check
-        if: steps.js_files.outputs.files != ''
-        run: |
-          echo "🔍 Checking JS syntax on modified files:"
-          for file in $(echo "${{ steps.js_files.outputs.files }}"); do
-            if [ -f "$file" ]; then
-              echo "🔍 Checking $file"
-              node --check "$file"
-            else
-              echo "Skipping $file (not a file)"
-            fi
-          done
+          set +e
+          python3 -I scripts/ci/lint_report.py eslint "$RUNNER_TEMP/lint/eslint.json" \
+            --markdown "$RUNNER_TEMP/lint/lint_eslint.md" "${options[@]}"
+          report_status=$?
+          set -e
 
-      - name: Run ESLint (optional)
-        if: steps.js_files.outputs.files != ''
-        run: |
-          if [ -f package.json ]; then
-            npm install
-            echo "Running ESLint on:"
-            for file in $(echo "${{ steps.js_files.outputs.files }}"); do
-              if [ -f "$file" ]; then
-                echo "ESLint $file"
-                npx eslint "$file"
-              else
-                echo "Skipping $file (not a file)"
-              fi
-            done
-          else
-            echo "No package.json found. Skipping ESLint."
+          if [ "$eslint_status" -ge 2 ]; then
+            echo "::error::ESLint a échoué (code ${eslint_status}) : voir le log."
+            exit "$eslint_status"
           fi
+          exit "$report_status"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: pr-lint-eslint
+          path: ${{ runner.temp }}/lint/lint_eslint.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: Prettier (informatif, non bloquant)
+        continue-on-error: true
+        run: |
+          [ -s "$RUNNER_TEMP/js_files.txt" ] || exit 0
+          xargs -0 -a "$RUNNER_TEMP/js_files.txt" npx prettier --check
 
   php-check:
-    name: PHP Syntax Check (only modified files)
+    name: PHP et .inc (php -l, fichiers modifiés)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup PHP 8.5
-        uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           coverage: none
           tools: none
 
-      - name: Fetch base branch
-        run: git fetch origin ${{ github.base_ref }}
+      - name: Lister les fichiers PHP modifiés
+        run: scripts/ci/list_changed_files.sh '\.(php|inc)$' "$RUNNER_TEMP/php_files.txt"
 
-      - name: Get modified PHP files
-        id: php_files
+      # Boucle (et non xargs) : xargs s'arrête au premier `php -l` en échec
+      # (code 255), ce qui masquerait les erreurs des fichiers suivants.
+      - name: php -l
         run: |
-          FILES=$(git diff --diff-filter=d --name-only origin/${{ github.base_ref }}...HEAD | grep '\.php$' || true)
-          echo "$FILES"
-          echo "files<<EOF" >> $GITHUB_OUTPUT
-          echo "$FILES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          [ -s "$RUNNER_TEMP/php_files.txt" ] || { echo "✅ Aucun fichier PHP/.inc modifié."; exit 0; }
+          php -v
+          mkdir -p "$RUNNER_TEMP/lint"
+          : > "$RUNNER_TEMP/lint/php.txt"
+          status=0
+          while IFS= read -r -d '' file; do
+            php -d display_errors=1 -d log_errors=0 -d html_errors=0 -l "$file" >> "$RUNNER_TEMP/lint/php.txt" 2>&1 || status=1
+          done < "$RUNNER_TEMP/php_files.txt"
+          python3 -I scripts/ci/lint_report.py php "$RUNNER_TEMP/lint/php.txt" --markdown "$RUNNER_TEMP/lint/lint_php.md"
+          exit $status
 
-      - name: Show PHP files to be checked or none message
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: pr-lint-php
+          path: ${{ runner.temp }}/lint/lint_php.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+  bnum-rules:
+    name: Règles du projet Bnum (fichiers modifiés)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier les règles non négociables
+        run: scripts/ci/check_bnum_rules.sh
+
+  pr-conventions:
+    name: Conventions de PR (titre, commits, taille)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    # Lecture seule : ce job exécute du code venant de la PR (le script et ce
+    # workflow). Il ne doit jamais détenir de jeton d'écriture.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier titre, commits et taille
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          SIZE_VALIDATED: ${{ contains(github.event.pull_request.labels.*.name, 'ci:taille-validee') }}
+          COMMENT_FILE: ${{ runner.temp }}/report/pr_conventions.md
         run: |
-          if [ -z "${{ steps.php_files.outputs.files }}" ]; then
-            echo "✅ No modified PHP files to check."
-            exit 0
-          else
-            echo "📄 Modified PHP files to be checked:"
-            echo "${{ steps.php_files.outputs.files }}" | tr ' ' '\n'
+          mkdir -p "$RUNNER_TEMP/report"
+          scripts/ci/check_pr_conventions.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pr-conventions
+          path: ${{ runner.temp }}/report/pr_conventions.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Seul job avec droit d'écriture sur la PR. Il n'a PAS de checkout et
+  # n'exécute aucun script du dépôt : il ne manipule que les rapports produits
+  # par les jobs précédents (données non fiables, validées avant publication).
+  # Deux commentaires distincts : conventions de PR, et lint (ESLint + PHP).
+  # Pas de commentaire pour les PR de forks (jeton en lecture seule). Un échec
+  # ne change pas le verdict de la CI.
+  pr-comment:
+    name: Commentaires de PR (conventions, lint)
+    needs: [pr-conventions, js-check, php-check]
+    if: >-
+      always() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true # aucun artifact (jobs ignorés) : rien à publier
+        with:
+          pattern: pr-*
+          path: ${{ runner.temp }}/report
+          merge-multiple: true
+
+      - name: Valider puis publier les rapports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPORT_DIR: ${{ runner.temp }}/report
+        run: |
+          marker_conventions='<!-- bnum-pr-conventions -->'
+          marker_lint='<!-- bnum-pr-lint -->'
+          max_bytes=60000
+
+          # is_safe FICHIER [LIGNES_A_IGNORER] : taille bornée et aucun Markdown
+          # actif hors backticks (@mention, HTML, lien) — le rapport vient d'un
+          # job qui exécute le code de la PR.
+          is_safe() {
+            [ -f "$1" ] || return 1
+            if [ "$(stat -c %s "$1")" -gt "$max_bytes" ]; then
+              echo "::warning::$(basename "$1") trop volumineux, ignoré."
+              return 1
+            fi
+            # Les backticks sont littéraux (Markdown) : rien ne doit être développé.
+            # shellcheck disable=SC2016
+            if tail -n +"$((${2:-0} + 1))" "$1" | sed 's/`[^`]*`//g' | grep -qE '[@<[]|https?:'; then
+              echo "::warning::$(basename "$1") contient des éléments Markdown actifs, ignoré."
+              return 1
+            fi
+          }
+
+          # upsert MARQUEUR FICHIER : crée, met à jour ou supprime NOTRE commentaire
+          # (auteur = bot ET marqueur). Un fichier réduit au marqueur = rien à signaler.
+          upsert() {
+            local marker="$1" file="$2" existing_id
+            existing_id="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
+              --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"${marker}\"))) | .id" \
+              | head -n 1)"
+
+            if [ "$(wc -l < "$file")" -le 1 ]; then
+              [ -z "$existing_id" ] || gh api --method DELETE "repos/${REPO}/issues/comments/${existing_id}" > /dev/null
+            elif [ -n "$existing_id" ]; then
+              gh api --method PATCH "repos/${REPO}/issues/comments/${existing_id}" -F body=@"$file" > /dev/null
+            else
+              gh api --method POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@"$file" > /dev/null
+            fi
+          }
+
+          # --- Conventions de PR ---
+          conventions="$REPORT_DIR/pr_conventions.md"
+          if [ -f "$conventions" ] \
+            && [ "$(head -n 1 "$conventions")" = "$marker_conventions" ] \
+            && is_safe "$conventions" 1; then
+            upsert "$marker_conventions" "$conventions"
           fi
 
-      - name: Run PHP lint
-        if: steps.php_files.outputs.files != ''
-        run: |
-          php -v
-          echo "🔍 Checking PHP syntax on modified files:"
-          for file in $(echo "${{ steps.php_files.outputs.files }}"); do
-            if [ -f "$file" ]; then
-              echo "🔍 Checking $file"
-              php -l "$file"
-            else
-              echo "Skipping $file (not a file)"
+          # --- Lint : fragments validés, assemblés avec un en-tête statique ---
+          lint="$REPORT_DIR/lint_comment.md"
+          { echo "$marker_lint"; echo "### Lint (ESLint, PHP)"; } > "$lint"
+          has_lint=0
+          for fragment in "$REPORT_DIR/lint_eslint.md" "$REPORT_DIR/lint_php.md"; do
+            if is_safe "$fragment"; then
+              { echo; cat "$fragment"; } >> "$lint"
+              has_lint=1
             fi
           done
+          if [ "$has_lint" -eq 1 ]; then
+            { echo; echo "_Commentaire mis à jour automatiquement par la CI ; il disparaît quand il n'y a plus rien à signaler._"; } >> "$lint"
+          else
+            echo "$marker_lint" > "$lint"
+          fi
+          upsert "$marker_lint" "$lint"
+
+  actionlint:
+    name: Workflows GitHub Actions (actionlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lancer actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.7
+        run: |
+          bash <(curl -sSfL "https://raw.githubusercontent.com/rhysd/actionlint/v${ACTIONLINT_VERSION}/scripts/download-actionlint.bash") "$ACTIONLINT_VERSION" "$RUNNER_TEMP"
+          "$RUNNER_TEMP/actionlint" -color
+
+  python-check:
+    name: Python (scripts/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compiler les scripts
+        run: python -m compileall -q scripts

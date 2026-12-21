@@ -46,17 +46,6 @@ jobs:
           [ -n "$BASE_SHA" ] && opts=(--log-opts="${BASE_SHA}..HEAD")
           "$RUNNER_TEMP/gitleaks" git --redact --verbose --exit-code 1 "${opts[@]}" .
 
-  codeql:
-    name: CodeQL (JavaScript)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: github/codeql-action/init@v3
-        with:
-          languages: javascript-typescript
-
-      - uses: github/codeql-action/analyze@v3
+  # CodeQL n'est volontairement pas ici : il est déjà activé via la
+  # « configuration par défaut » du dépôt (Settings → Code security), et GitHub
+  # refuse un workflow CodeQL personnalisé tant que ce mode est actif.

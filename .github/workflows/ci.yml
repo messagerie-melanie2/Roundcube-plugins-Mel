@@ -44,10 +44,26 @@ jobs:
           [ -s "$RUNNER_TEMP/js_files.txt" ] || { echo "✅ Aucun fichier JS modifié."; exit 0; }
           npm ci
 
+      # Sortie JSON → annotations sur les lignes (onglet « Files changed ») et
+      # fragment Markdown pour le commentaire de PR. Le verdict d'ESLint est conservé.
       - name: ESLint
         run: |
           [ -s "$RUNNER_TEMP/js_files.txt" ] || exit 0
-          xargs -0 -a "$RUNNER_TEMP/js_files.txt" npx eslint
+          mkdir -p "$RUNNER_TEMP/lint"
+          set +e
+          xargs -0 -a "$RUNNER_TEMP/js_files.txt" npx eslint -f json -o "$RUNNER_TEMP/lint/eslint.json"
+          status=$?
+          set -e
+          python3 -I scripts/ci/lint_report.py eslint "$RUNNER_TEMP/lint/eslint.json" --markdown "$RUNNER_TEMP/lint/lint_eslint.md"
+          exit $status
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: pr-lint-eslint
+          path: ${{ runner.temp }}/lint/lint_eslint.md
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Prettier (informatif, non bloquant)
         continue-on-error: true
@@ -72,11 +88,28 @@ jobs:
       - name: Lister les fichiers PHP modifiés
         run: scripts/ci/list_changed_files.sh '\.(php|inc)$' "$RUNNER_TEMP/php_files.txt"
 
+      # Boucle (et non xargs) : xargs s'arrête au premier `php -l` en échec
+      # (code 255), ce qui masquerait les erreurs des fichiers suivants.
       - name: php -l
         run: |
           [ -s "$RUNNER_TEMP/php_files.txt" ] || { echo "✅ Aucun fichier PHP/.inc modifié."; exit 0; }
           php -v
-          xargs -0 -a "$RUNNER_TEMP/php_files.txt" -n1 php -l
+          mkdir -p "$RUNNER_TEMP/lint"
+          : > "$RUNNER_TEMP/lint/php.txt"
+          status=0
+          while IFS= read -r -d '' file; do
+            php -d display_errors=1 -d log_errors=0 -d html_errors=0 -l "$file" >> "$RUNNER_TEMP/lint/php.txt" 2>&1 || status=1
+          done < "$RUNNER_TEMP/php_files.txt"
+          python3 -I scripts/ci/lint_report.py php "$RUNNER_TEMP/lint/php.txt" --markdown "$RUNNER_TEMP/lint/lint_php.md"
+          exit $status
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: pr-lint-php
+          path: ${{ runner.temp }}/lint/lint_php.md
+          if-no-files-found: ignore
+          retention-days: 1
 
   bnum-rules:
     name: Règles du projet Bnum (fichiers modifiés)
@@ -119,12 +152,14 @@ jobs:
           retention-days: 1
 
   # Seul job avec droit d'écriture sur la PR. Il n'a PAS de checkout et
-  # n'exécute aucun script du dépôt : il ne manipule que le rapport (donnée non
-  # fiable, validée avant publication). Pas de commentaire pour les PR de forks
-  # (jeton en lecture seule). Un échec ne change pas le verdict de la CI.
+  # n'exécute aucun script du dépôt : il ne manipule que les rapports produits
+  # par les jobs précédents (données non fiables, validées avant publication).
+  # Deux commentaires distincts : conventions de PR, et lint (ESLint + PHP).
+  # Pas de commentaire pour les PR de forks (jeton en lecture seule). Un échec
+  # ne change pas le verdict de la CI.
   pr-comment:
-    name: Commentaire de PR (conventions)
-    needs: pr-conventions
+    name: Commentaires de PR (conventions, lint)
+    needs: [pr-conventions, js-check, php-check]
     if: >-
       always() && github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
@@ -134,43 +169,79 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true # aucun artifact (jobs ignorés) : rien à publier
         with:
-          name: pr-conventions
+          pattern: pr-*
           path: ${{ runner.temp }}/report
+          merge-multiple: true
 
-      - name: Valider puis publier le rapport
+      - name: Valider puis publier les rapports
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPORT: ${{ runner.temp }}/report/pr_conventions.md
+          REPORT_DIR: ${{ runner.temp }}/report
         run: |
-          marker='<!-- bnum-pr-conventions -->'
+          marker_conventions='<!-- bnum-pr-conventions -->'
+          marker_lint='<!-- bnum-pr-lint -->'
           max_bytes=60000
 
-          [ -f "$REPORT" ] || { echo "Aucun rapport."; exit 0; }
-          [ "$(stat -c %s "$REPORT")" -le "$max_bytes" ] \
-            || { echo "::warning::Rapport trop volumineux, ignoré."; exit 0; }
-          [ "$(head -n 1 "$REPORT")" = "$marker" ] \
-            || { echo "::warning::Rapport sans marqueur attendu, ignoré."; exit 0; }
-          # Hors backticks, ni mention (@), ni HTML (<), ni lien ([) : le rapport vient d'un job qui exécute le code de la PR.
-          if tail -n +2 "$REPORT" | sed 's/`[^`]*`//g' | grep -qE '[@<[]|https?:'; then
-            echo "::warning::Rapport contenant des éléments Markdown actifs, ignoré."
-            exit 0
+          # is_safe FICHIER [LIGNES_A_IGNORER] : taille bornée et aucun Markdown
+          # actif hors backticks (@mention, HTML, lien) — le rapport vient d'un
+          # job qui exécute le code de la PR.
+          is_safe() {
+            [ -f "$1" ] || return 1
+            if [ "$(stat -c %s "$1")" -gt "$max_bytes" ]; then
+              echo "::warning::$(basename "$1") trop volumineux, ignoré."
+              return 1
+            fi
+            if tail -n +"$((${2:-0} + 1))" "$1" | sed 's/`[^`]*`//g' | grep -qE '[@<[]|https?:'; then
+              echo "::warning::$(basename "$1") contient des éléments Markdown actifs, ignoré."
+              return 1
+            fi
+          }
+
+          # upsert MARQUEUR FICHIER : crée, met à jour ou supprime NOTRE commentaire
+          # (auteur = bot ET marqueur). Un fichier réduit au marqueur = rien à signaler.
+          upsert() {
+            local marker="$1" file="$2" existing_id
+            existing_id="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
+              --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"${marker}\"))) | .id" \
+              | head -n 1)"
+
+            if [ "$(wc -l < "$file")" -le 1 ]; then
+              [ -z "$existing_id" ] || gh api --method DELETE "repos/${REPO}/issues/comments/${existing_id}" > /dev/null
+            elif [ -n "$existing_id" ]; then
+              gh api --method PATCH "repos/${REPO}/issues/comments/${existing_id}" -F body=@"$file" > /dev/null
+            else
+              gh api --method POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@"$file" > /dev/null
+            fi
+          }
+
+          # --- Conventions de PR ---
+          conventions="$REPORT_DIR/pr_conventions.md"
+          if [ -f "$conventions" ] \
+            && [ "$(head -n 1 "$conventions")" = "$marker_conventions" ] \
+            && is_safe "$conventions" 1; then
+            upsert "$marker_conventions" "$conventions"
           fi
 
-          # Seulement nos propres commentaires (auteur = bot ET marqueur).
-          existing_id="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- bnum-pr-conventions -->"))) | .id' \
-            | head -n 1)"
-
-          if [ "$(wc -l < "$REPORT")" -le 1 ]; then # marqueur seul : PR conforme
-            [ -z "$existing_id" ] || gh api --method DELETE "repos/${REPO}/issues/comments/${existing_id}" > /dev/null
-          elif [ -n "$existing_id" ]; then
-            gh api --method PATCH "repos/${REPO}/issues/comments/${existing_id}" -F body=@"$REPORT" > /dev/null
+          # --- Lint : fragments validés, assemblés avec un en-tête statique ---
+          lint="$REPORT_DIR/lint_comment.md"
+          { echo "$marker_lint"; echo "### Lint (ESLint, PHP)"; } > "$lint"
+          has_lint=0
+          for fragment in "$REPORT_DIR/lint_eslint.md" "$REPORT_DIR/lint_php.md"; do
+            if is_safe "$fragment"; then
+              { echo; cat "$fragment"; } >> "$lint"
+              has_lint=1
+            fi
+          done
+          if [ "$has_lint" -eq 1 ]; then
+            { echo; echo "_Commentaire mis à jour automatiquement par la CI ; il disparaît quand il n'y a plus rien à signaler._"; } >> "$lint"
           else
-            gh api --method POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@"$REPORT" > /dev/null
+            echo "$marker_lint" > "$lint"
           fi
+          upsert "$marker_lint" "$lint"
 
   actionlint:
     name: Workflows GitHub Actions (actionlint)

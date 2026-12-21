@@ -7,7 +7,8 @@
 # Env : PR_TITLE     titre de la PR
 #       BASE_SHA     commit de base
 #       COMMENT_FILE (optionnel) fichier où écrire le rapport Markdown destiné au
-#                    commentaire de la PR ; laissé vide si tout est conforme.
+#                    commentaire de la PR ; il ne contient que le marqueur si tout
+#                    est conforme. Il est posté par un job séparé (voir ci.yml).
 # Les valeurs contrôlées par l'auteur de la PR (titre, sujets, auteurs) passent
 # par `env:` et ne sont jamais interpolées dans le shell.
 set -uo pipefail
@@ -17,6 +18,7 @@ title="${PR_TITLE:-}"
 base="${BASE_SHA:?BASE_SHA manquant}"
 comment_file="${COMMENT_FILE:-}"
 max_lines=400
+max_commit_rows=20 # borne la taille du commentaire (limite de l'API : 65 536 caractères)
 marker='<!-- bnum-pr-conventions -->'
 
 # gitmoji : emoji Unicode ou code « :nom: », suivi d'une description.
@@ -81,7 +83,9 @@ fi
 # --- Rapport pour le commentaire de la PR ------------------------------
 write_report() {
 	[ -n "$comment_file" ] || return 0
-	: > "$comment_file"
+	# PR conforme : le fichier ne contient que le marqueur (le job de commentaire
+	# supprime alors le commentaire existant).
+	echo "$marker" > "$comment_file"
 	if [ -z "$title_error" ] && [ "${#commit_shas[@]}" -eq 0 ] && [ -z "$size_note" ]; then
 		return 0
 	fi
@@ -105,6 +109,11 @@ write_report() {
 			echo "|---|---|---|"
 			local i
 			for i in "${!commit_shas[@]}"; do
+				if [ "$i" -ge "$max_commit_rows" ]; then
+					echo
+					echo "… et $((${#commit_shas[@]} - max_commit_rows)) autre(s) commit(s) (voir les annotations du job)."
+					break
+				fi
 				echo "| \`${commit_shas[$i]}\` | $(md_code "${commit_authors[$i]}") | $(md_code "${commit_subjects[$i]}") |"
 			done
 			echo

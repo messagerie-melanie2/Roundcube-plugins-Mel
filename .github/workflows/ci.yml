@@ -93,44 +93,83 @@ jobs:
     name: Conventions de PR (titre, commits, taille)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    # Lecture seule : ce job exécute du code venant de la PR (le script et ce
+    # workflow). Il ne doit jamais détenir de jeton d'écriture.
     permissions:
       contents: read
-      pull-requests: write # commentaire récapitulatif sur la PR
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Vérifier titre, commits et taille
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-          COMMENT_FILE: ${{ runner.temp }}/pr_conventions.md
-        run: scripts/ci/check_pr_conventions.sh
+          COMMENT_FILE: ${{ runner.temp }}/report/pr_conventions.md
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          scripts/ci/check_pr_conventions.sh
 
-      # Un seul commentaire, créé/mis à jour/supprimé selon le rapport. Pas de
-      # commentaire pour les PR de forks (jeton en lecture seule) : les
-      # annotations restent la seule sortie. Un échec d'API ne change pas le verdict.
-      - name: Commenter la PR
-        if: always() && github.event.pull_request.head.repo.full_name == github.repository
-        continue-on-error: true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pr-conventions
+          path: ${{ runner.temp }}/report/pr_conventions.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Seul job avec droit d'écriture sur la PR. Il n'a PAS de checkout et
+  # n'exécute aucun script du dépôt : il ne manipule que le rapport (donnée non
+  # fiable, validée avant publication). Pas de commentaire pour les PR de forks
+  # (jeton en lecture seule). Un échec ne change pas le verdict de la CI.
+  pr-comment:
+    name: Commentaire de PR (conventions)
+    needs: pr-conventions
+    if: >-
+      always() && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: pr-conventions
+          path: ${{ runner.temp }}/report
+
+      - name: Valider puis publier le rapport
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          COMMENT_FILE: ${{ runner.temp }}/pr_conventions.md
+          REPORT: ${{ runner.temp }}/report/pr_conventions.md
         run: |
-          [ -f "$COMMENT_FILE" ] || exit 0
-          existing_id="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
-            --jq '.[] | select(.body | contains("<!-- bnum-pr-conventions -->")) | .id' | head -n 1)"
+          marker='<!-- bnum-pr-conventions -->'
+          max_bytes=60000
 
-          if [ -s "$COMMENT_FILE" ]; then
-            if [ -n "$existing_id" ]; then
-              gh api --method PATCH "repos/${REPO}/issues/comments/${existing_id}" -F body=@"$COMMENT_FILE" > /dev/null
-            else
-              gh api --method POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@"$COMMENT_FILE" > /dev/null
-            fi
+          [ -f "$REPORT" ] || { echo "Aucun rapport."; exit 0; }
+          [ "$(stat -c %s "$REPORT")" -le "$max_bytes" ] \
+            || { echo "::warning::Rapport trop volumineux, ignoré."; exit 0; }
+          [ "$(head -n 1 "$REPORT")" = "$marker" ] \
+            || { echo "::warning::Rapport sans marqueur attendu, ignoré."; exit 0; }
+          # Hors backticks, ni mention (@), ni HTML (<), ni lien ([) : le rapport vient d'un job qui exécute le code de la PR.
+          if tail -n +2 "$REPORT" | sed 's/`[^`]*`//g' | grep -qE '[@<[]|https?:'; then
+            echo "::warning::Rapport contenant des éléments Markdown actifs, ignoré."
+            exit 0
+          fi
+
+          # Seulement nos propres commentaires (auteur = bot ET marqueur).
+          existing_id="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- bnum-pr-conventions -->"))) | .id' \
+            | head -n 1)"
+
+          if [ "$(wc -l < "$REPORT")" -le 1 ]; then # marqueur seul : PR conforme
+            [ -z "$existing_id" ] || gh api --method DELETE "repos/${REPO}/issues/comments/${existing_id}" > /dev/null
           elif [ -n "$existing_id" ]; then
-            gh api --method DELETE "repos/${REPO}/issues/comments/${existing_id}" > /dev/null
+            gh api --method PATCH "repos/${REPO}/issues/comments/${existing_id}" -F body=@"$REPORT" > /dev/null
+          else
+            gh api --method POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@"$REPORT" > /dev/null
           fi
 
   actionlint:

@@ -1,0 +1,6 @@
+# Le pipeline CI détient des jetons et décide des merges : toute modification
+# exige la revue de ces personnes (à activer via « Require review from Code
+# Owners » dans la protection de branche).
+/.github/        @Rotomeca
+/scripts/ci/     @Rotomeca
+/.eslintrc.json  @Rotomeca

@@ -439,6 +439,10 @@ class mel_moncompte extends rcube_plugin {
             $this->rc->output->add_handler('groupsaclframe', array(new M2calendargroup($this->get_user_bal()),'acl_frame'));
           }
 
+          $this->rc->output->add_handler('calendar_folder_field', function () use ($calendar) {
+            return $this->calendar_folder_field($calendar->id, (string) $calendar->name, (string) $calendar->owner);
+          });
+
           $this->rc->output->add_handler('restore_cal', array(new M2calendar($this->get_user_bal()),'restore_cal'));
 
           $this->rc->output->send('mel_moncompte.m2_resource_calendar');
@@ -487,6 +491,48 @@ class mel_moncompte extends rcube_plugin {
     catch (\Exception $ex) {
       return false;
     }
+  }
+
+  /**
+   * Champ du groupe de l'agenda, avec les groupes déjà utilisés en suggestion et une croix pour le vider
+   */
+  #[\NoDiscard('Le HTML du champ doit être affiché dans le template')]
+  protected function calendar_folder_field(string $id, string $name, string $owner): string {
+    $folders = driver_mel::gi()->getCalendarGroups();
+
+    $suggestions = array_values($folders);
+    foreach (driver_mel::gi()->getUser()->getSharedCalendars() as $shared) {
+      $suggestions[] = driver_mel::gi()->getCalendarGroup($shared->id, (string) $shared->name, (string) $shared->owner, []);
+    }
+    $suggestions = array_unique(array_filter($suggestions, fn ($folder_name) => is_string($folder_name) && $folder_name !== ''));
+    (new Collator('fr_FR'))->sort($suggestions);
+
+    $options = '';
+    foreach ($suggestions as $folder_name) {
+      $options .= html::tag('option', ['value' => $folder_name]);
+    }
+
+    $input = html::tag('input', [
+        'type' => 'text',
+        'name' => 'folder',
+        'id' => 'calendar-folder',
+        'class' => 'form-control',
+        'list' => 'calendar-folder-list',
+        'maxlength' => 100,
+        'placeholder' => ' ',
+        'value' => driver_mel::gi()->getCalendarGroup($id, $name, $owner, $folders),
+        'aria-describedby' => 'calendar-folder-hint',
+        'data-calendar-id' => driver_mel::gi()->mceToRcId($id),
+      ])
+      . html::tag('datalist', ['id' => 'calendar-folder-list'], $options);
+
+    $clear = html::tag('bnum-icon-button', [
+        'id' => 'calendar-folder-clear',
+        'title' => $this->gettext('calendar_folder_clear'),
+        'aria-label' => $this->gettext('calendar_folder_clear'),
+      ], 'close');
+
+    return html::div('calendar-folder-field', $input . $clear);
   }
 
   public function ressources_calendar_agendas_tri_alpha() {

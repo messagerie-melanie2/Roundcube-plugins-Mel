@@ -93,6 +93,9 @@ jobs:
     name: Conventions de PR (titre, commits, taille)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # commentaire récapitulatif sur la PR
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,7 +104,34 @@ jobs:
       - name: Vérifier titre, commits et taille
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          COMMENT_FILE: ${{ runner.temp }}/pr_conventions.md
         run: scripts/ci/check_pr_conventions.sh
+
+      # Un seul commentaire, créé/mis à jour/supprimé selon le rapport. Pas de
+      # commentaire pour les PR de forks (jeton en lecture seule) : les
+      # annotations restent la seule sortie. Un échec d'API ne change pas le verdict.
+      - name: Commenter la PR
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMENT_FILE: ${{ runner.temp }}/pr_conventions.md
+        run: |
+          [ -f "$COMMENT_FILE" ] || exit 0
+          existing_id="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.body | contains("<!-- bnum-pr-conventions -->")) | .id' | head -n 1)"
+
+          if [ -s "$COMMENT_FILE" ]; then
+            if [ -n "$existing_id" ]; then
+              gh api --method PATCH "repos/${REPO}/issues/comments/${existing_id}" -F body=@"$COMMENT_FILE" > /dev/null
+            else
+              gh api --method POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@"$COMMENT_FILE" > /dev/null
+            fi
+          elif [ -n "$existing_id" ]; then
+            gh api --method DELETE "repos/${REPO}/issues/comments/${existing_id}" > /dev/null
+          fi
 
   actionlint:
     name: Workflows GitHub Actions (actionlint)

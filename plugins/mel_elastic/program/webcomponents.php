@@ -202,7 +202,7 @@ class WebComponnents
         $scripts = [];
         foreach ($this->GetAlreadyExistsComponentsGenerator($keys, $html) as $component) {
             // Ajouter un script pour chaque composant manquant
-            if (!in_array($component->name, $scripts)) $scripts[] = "<script src=\"plugins/$component->plugin$component->path/$component->name\" type=\"module\"></script>";
+            if (!in_array($component->name, $scripts)) $scripts[] = '<script src="' . bnum::module_url("plugins/$component->plugin$component->path/$component->name") . '" type="module"></script>';
         }
 
         // Remplacer le placeholder dans le HTML par les scripts générés

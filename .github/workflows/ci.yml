@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - '**'
+    # labeled/unlabeled : le label « ci:ignore-eslint » relance la CI ;
+    # edited : corriger le titre de la PR relance le contrôle des conventions.
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   push:
     branches:
       - 'dwp*'
@@ -45,17 +48,41 @@ jobs:
           npm ci
 
       # Sortie JSON → annotations sur les lignes (onglet « Files changed ») et
-      # fragment Markdown pour le commentaire de PR. Le verdict d'ESLint est conservé.
+      # fragment Markdown pour le commentaire de PR.
+      # Verdict : seules les erreurs situées sur des lignes MODIFIÉES par la PR
+      # bloquent (l'ancien code reste signalé en warning). Le label
+      # « ci:ignore-eslint » (posé par un mainteneur) lève tout blocage ESLint.
+      # Un plantage d'ESLint (code 2 : config, etc.) n'est jamais ignorable.
       - name: ESLint
+        env:
+          IGNORE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:ignore-eslint') }}
         run: |
           [ -s "$RUNNER_TEMP/js_files.txt" ] || exit 0
           mkdir -p "$RUNNER_TEMP/lint"
+          mapfile -d '' files < "$RUNNER_TEMP/js_files.txt"
+
           set +e
-          xargs -0 -a "$RUNNER_TEMP/js_files.txt" npx eslint -f json -o "$RUNNER_TEMP/lint/eslint.json"
-          status=$?
+          npx eslint -f json -o "$RUNNER_TEMP/lint/eslint.json" "${files[@]}"
+          eslint_status=$?
           set -e
-          python3 -I scripts/ci/lint_report.py eslint "$RUNNER_TEMP/lint/eslint.json" --markdown "$RUNNER_TEMP/lint/lint_eslint.md"
-          exit $status
+
+          options=(--base "$BASE_SHA" --fail-on-blocking)
+          if [ "$IGNORE_LABEL" = "true" ]; then
+            echo "::notice title=ESLint ignoré::Label ci:ignore-eslint présent : les erreurs ESLint ne bloquent pas cette PR."
+            options=(--ignore-all)
+          fi
+
+          set +e
+          python3 -I scripts/ci/lint_report.py eslint "$RUNNER_TEMP/lint/eslint.json" \
+            --markdown "$RUNNER_TEMP/lint/lint_eslint.md" "${options[@]}"
+          report_status=$?
+          set -e
+
+          if [ "$eslint_status" -ge 2 ]; then
+            echo "::error::ESLint a échoué (code ${eslint_status}) : voir le log."
+            exit "$eslint_status"
+          fi
+          exit "$report_status"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && github.event_name == 'pull_request'

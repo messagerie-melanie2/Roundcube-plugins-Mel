@@ -2,28 +2,36 @@
 """Convertit la sortie d'un linter en annotations GitHub et en fragment Markdown.
 
 Usage :
-    lint_report.py eslint <sortie.json> [--markdown <fragment.md>]
-    lint_report.py php    <sortie.txt>  [--markdown <fragment.md>]
+    lint_report.py eslint <sortie.json> [options]
+    lint_report.py php    <sortie.txt>  [options]
+
+Options :
+    --markdown FICHIER   écrit le fragment Markdown (commentaire de PR)
+    --base SHA           ne rend BLOQUANTES que les erreurs situées sur des lignes
+                         modifiées depuis SHA ; les autres (ancien code) deviennent
+                         des warnings visibles mais non bloquants
+    --ignore-all         plus rien de bloquant (label d'échappement de la PR)
+    --fail-on-blocking   code retour 1 s'il reste au moins une erreur bloquante
 
 - eslint : sortie de `eslint -f json`.
 - php    : sortie concaténée de `php -d display_errors=1 -l <fichier>`.
 
 Effets :
-- annotations `::error` / `::warning` sur stdout : GitHub les affiche à la ligne
-  concernée dans « Files changed » (10 erreurs + 10 warnings par étape au plus) ;
+- annotations `::error` (bloquant) / `::warning` sur stdout : GitHub les affiche
+  à la ligne concernée dans « Files changed » (10 de chaque par étape au plus) ;
 - un résumé lisible dans le log ;
-- avec --markdown : un fragment listant TOUTES les entrées (tronqué à
-  MAX_MD_ENTRIES), destiné au commentaire de PR. Le fichier n'est pas créé s'il
-  n'y a rien à signaler.
+- avec --markdown : un fragment listant les entrées (tronqué à MAX_MD_ENTRIES),
+  destiné au commentaire de PR ; le fichier n'est pas créé s'il n'y a rien à signaler.
 
-Le code retour est toujours 0 : c'est l'étape appelante qui conserve le verdict
-du linter. Le fragment est publié par un job sans droit sur le code ; il est
-construit pour ne contenir aucun Markdown actif (valeurs entre backticks).
+Sans --fail-on-blocking le code retour est 0 : l'étape appelante garde alors le
+verdict du linter. Le fragment est publié par un job sans droit sur le code ; il
+est construit pour ne contenir aucun Markdown actif (valeurs entre backticks).
 """
 import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 MAX_ANNOTATIONS = 200
@@ -33,6 +41,10 @@ MAX_MESSAGE_LENGTH = 200
 PHP_LINE = re.compile(
     r"^(?:PHP )?(Parse error|Fatal error|Warning|Deprecated|Notice):\s+(.*) in (.+) on line (\d+)\s*$"
 )
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+REASON_LEGACY = "hors lignes modifiées"
+REASON_IGNORED = "ignoré par le label de la PR"
 
 
 def escape_data(value):
@@ -99,28 +111,82 @@ def parse_php(path):
     return findings
 
 
+def changed_lines(base, file):
+    """Ensemble des numéros de lignes ajoutées/modifiées dans `file` depuis `base`.
+
+    Retourne None si la comparaison est impossible (base inconnue…) : l'appelant
+    considère alors que tout est modifié, ce qui reste le comportement le plus strict.
+    """
+    try:
+        result = subprocess.run(
+            ["git", "diff", "-U0", "--no-color", "--no-ext-diff", base, "HEAD", "--", file],
+            capture_output=True, text=True, check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+    lines = set()
+    for raw_line in result.stdout.splitlines():
+        match = HUNK.match(raw_line)
+        if not match:
+            continue
+        start = int(match.group(1))
+        count = 1 if match.group(2) is None else int(match.group(2))
+        lines.update(range(start, start + count))
+    return lines
+
+
+def classify(findings, base, ignore_all):
+    """Ajoute `blocking` (bool) et `reason` (str ou None) à chaque entrée."""
+    cache = {}
+    for finding in findings:
+        finding["reason"] = None
+        if finding["level"] != "error":
+            finding["blocking"] = False
+            continue
+        if ignore_all:
+            finding["blocking"], finding["reason"] = False, REASON_IGNORED
+            continue
+        finding["blocking"] = True
+        if base:
+            file = finding["file"]
+            if file not in cache:
+                cache[file] = changed_lines(base, file)
+            touched = cache[file]
+            if touched is not None and finding["line"] not in touched:
+                finding["blocking"], finding["reason"] = False, REASON_LEGACY
+
+
 def sort_key(finding):
-    return (finding["level"] != "error", finding["file"], finding["line"])
+    return (not finding["blocking"], finding["level"] != "error", finding["file"], finding["line"])
 
 
 def emit_annotations(tool, findings):
     for finding in findings[:MAX_ANNOTATIONS]:
-        title = escape_property(f"{tool} {finding['rule']}")
+        level = "error" if finding["blocking"] else "warning"
+        title = f"{tool} {finding['rule']}"
+        if finding["reason"]:
+            title += f" ({finding['reason']})"
         print(
-            f"::{finding['level']} file={escape_property(finding['file'])},"
-            f"line={finding['line']},col={finding['col']},title={title}::"
-            f"{escape_data(finding['message'])}"
+            f"::{level} file={escape_property(finding['file'])},"
+            f"line={finding['line']},col={finding['col']},"
+            f"title={escape_property(title)}::{escape_data(finding['message'])}"
         )
 
 
+def counts(findings):
+    blocking = sum(1 for f in findings if f["blocking"])
+    return blocking, len(findings) - blocking
+
+
 def print_summary(tool, findings):
-    errors = sum(1 for f in findings if f["level"] == "error")
-    warnings = len(findings) - errors
-    print(f"{tool} : {errors} erreur(s), {warnings} warning(s)")
+    blocking, other = counts(findings)
+    print(f"{tool} : {blocking} bloquant(s), {other} non bloquant(s)")
     for finding in findings:
+        tag = "BLOQUANT" if finding["blocking"] else (finding["reason"] or finding["level"])
         print(
             f"  {finding['file']}:{finding['line']}:{finding['col']}  "
-            f"{finding['level']:<7} {finding['rule']}  {finding['message']}"
+            f"[{tag}] {finding['rule']}  {finding['message']}"
         )
 
 
@@ -135,14 +201,14 @@ def write_markdown(tool, findings, path):
         if os.path.exists(path):
             os.remove(path)
         return
-    errors = sum(1 for f in findings if f["level"] == "error")
-    warnings = len(findings) - errors
-    lines = [f"#### {tool} — {errors} erreur(s), {warnings} warning(s)", ""]
+    blocking, other = counts(findings)
+    lines = [f"#### {tool} — {blocking} bloquant(s), {other} non bloquant(s)", ""]
     for finding in findings[:MAX_MD_ENTRIES]:
-        icon = "❌" if finding["level"] == "error" else "⚠️"
+        icon = "❌" if finding["blocking"] else "⚠️"
+        suffix = f" _({finding['reason']})_" if finding["reason"] else ""
         lines.append(
             f"- {icon} {code(finding['file'] + ':' + str(finding['line']))} — "
-            f"{code(finding['rule'])} : {code(finding['message'])}"
+            f"{code(finding['rule'])} : {code(finding['message'])}{suffix}"
         )
     hidden = len(findings) - MAX_MD_ENTRIES
     if hidden > 0:
@@ -157,6 +223,9 @@ def main():
     parser.add_argument("tool", choices=["eslint", "php"])
     parser.add_argument("input")
     parser.add_argument("--markdown")
+    parser.add_argument("--base", default="")
+    parser.add_argument("--ignore-all", action="store_true")
+    parser.add_argument("--fail-on-blocking", action="store_true")
     args = parser.parse_args()
 
     label, parse = ("ESLint", parse_eslint) if args.tool == "eslint" else ("PHP", parse_php)
@@ -166,11 +235,15 @@ def main():
         print(f"::warning::Rapport {label} illisible : {escape_data(str(error))}")
         return 0
 
+    classify(findings, args.base, args.ignore_all)
     findings.sort(key=sort_key)
     emit_annotations(label, findings)
     print_summary(label, findings)
     if args.markdown:
         write_markdown(label, findings, args.markdown)
+
+    if args.fail_on_blocking and any(f["blocking"] for f in findings):
+        return 1
     return 0
 
 

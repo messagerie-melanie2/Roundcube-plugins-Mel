@@ -433,3 +433,37 @@ table.propform td.source table.propform td {
 .auth-options label {
   vertical-align: middle;
 }
+
+/* Dossiers récents (dialogue d'enregistrement de PJ) */
+#files-recent-folders {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  height: 30px;
+  white-space: nowrap;
+}
+
+#files-dialog.hasrecent #files-recent-folders {
+  display: flex;
+}
+
+#files-dialog.saveas #files-recent-folders {
+  margin-top: 10px;
+}
+
+#files-recent-folders label {
+  margin: 0;
+}
+
+#files-recent-folders select {
+  flex: 1;
+  min-width: 0;
+}
+
+#files-dialog.hasrecent #folderlistbox {
+  top: 40px;
+}
+
+#files-dialog.saveas.hasrecent #folderlistbox {
+  top: 80px;
+}

@@ -4,6 +4,12 @@
         <label for="file-save-as-input"><roundcube:label name="roundrive.saveas" /></label>
         <input id="file-save-as-input" type="text" value="">
     </div>
+    <div id="files-recent-folders">
+        <label for="files-recent-folders-select"><roundcube:label name="roundrive.recentfolders" /></label>
+        <select id="files-recent-folders-select" class="pretty-select custom-select form-control">
+            <option value=""><roundcube:label name="roundrive.recentfolderschoose" /></option>
+        </select>
+    </div>
     <div id="folderlistbox" class="uibox listbox" role="navigation" aria-labelledby="aria-label-folderlist">
         <h3 id="aria-label-folderlist" class="voice"><roundcube:label name="roundrive.arialabelfolderlist" /></h3>
         <div id="files-folder-list" class="scroller withfooter"></div>

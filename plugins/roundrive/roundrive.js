@@ -276,16 +276,24 @@ function roundrive_directory_selector_dialog(id) {
       request.id = id;
       request.name = input.val();
     }
+    roundrive_recent_folders_add(file_api.env.folder);
 
     rcmail.http_post('plugin.roundrive', request, lock);
     roundrive_dialog_close(this);
   };
 
+  // Liste des dossiers récents + dépliage automatique jusqu'au dernier dossier utilisé
+  var recent_folders = roundrive_recent_folders_render(dialog),
+    last_folder = recent_folders.length ? recent_folders[0] : null;
+
   if (!rcmail.env.folders_loaded) {
     fn = function () {
+      if (last_folder) file_api.env.folder_reveal = { target: last_folder, tried: {} };
       file_api.folder_list();
       rcmail.env.folders_loaded = true;
     };
+  } else if (last_folder && file_api.env.folder !== last_folder) {
+    file_api.folder_reveal(last_folder);
   }
 
   /**
@@ -348,9 +356,11 @@ function roundrive_directory_selector_dialog(id) {
     ).style.justifyContent = 'center';
 
     if (createFolderBtn) {
-      createFolderBtn.addEventListener('click', function () {
+      // onclick (et non addEventListener) : le bouton est conservé entre deux ouvertures
+      // du dialogue, un listener ajouté à chaque ouverture ouvrirait N fenêtres de création
+      createFolderBtn.onclick = function () {
         roundrive_folder_create_dialog();
-      });
+      };
     }
 
     icon = null;
@@ -366,7 +376,7 @@ function roundrive_directory_selector_dialog(id) {
       button_classes: ['mel-button btn-danger', 'mainaction mel-button'],
       minWidth: 330,
       minHeight: 380,
-      height: 400,
+      height: recent_folders.length ? 440 : 400,
       width: 350,
     },
     fn,
@@ -382,6 +392,98 @@ function roundrive_directory_selector_dialog(id) {
 
   // Corrige le bug de défilement de la page chromium
   correct_render();
+}
+
+// nbr max de dossiers conservés dans la liste des dossiers récents
+var ROUNDRIVE_RECENT_FOLDERS_MAX = 5;
+
+// local stockage key pour la liste des derniers dossiers utilisés
+var ROUNDRIVE_RECENT_FOLDERS_KEY = 'roundrive_recent_folders';
+
+/**
+ * Retourne la liste des derniers dossiers dans lesquels des PJ ont été enregistrées,
+ * du plus récent au plus ancien.
+ *
+ * @returns {string[]}
+ */
+function roundrive_recent_folders_get() {
+  var list = rcmail.local_storage_get_item(ROUNDRIVE_RECENT_FOLDERS_KEY, []);
+
+  return Array.isArray(list) ? list : [];
+}
+
+/**
+ * Place un dossier en tête de la liste des dossiers récents.
+ *
+ * @param {string} folder Chemin du dossier (clé de file_api.env.folders)
+ */
+function roundrive_recent_folders_add(folder) {
+  if (!folder) return;
+
+  var list = roundrive_recent_folders_get().filter(function (f) {
+    return f !== folder;
+  });
+
+  list.unshift(folder);
+  rcmail.local_storage_set_item(
+    ROUNDRIVE_RECENT_FOLDERS_KEY,
+    list.slice(0, ROUNDRIVE_RECENT_FOLDERS_MAX),
+  );
+}
+
+/**
+ * Retire un dossier de la liste des dossiers récents (dossier supprimé ou renommé).
+ *
+ * @param {string} folder
+ */
+function roundrive_recent_folders_remove(folder) {
+  rcmail.local_storage_set_item(
+    ROUNDRIVE_RECENT_FOLDERS_KEY,
+    roundrive_recent_folders_get().filter(function (f) {
+      return f !== folder;
+    }),
+  );
+}
+
+/**
+ * Remplit la liste déroulante "Dossiers récents" du dialogue d'enregistrement.
+ * La liste est masquée s'il n'y a aucun dossier récent.
+ *
+ * @param {jQuery} dialog Le dialogue #files-dialog
+ * @returns {string[]} Les dossiers récents
+ */
+function roundrive_recent_folders_render(dialog) {
+  var list = roundrive_recent_folders_get(),
+    select = dialog.find('#files-recent-folders-select'),
+    placeholder = select.find('option').first().detach(),
+    separator = file_api.env.directory_separator || '/';
+
+  select.empty().append(placeholder);
+
+  $.each(list, function (i, folder) {
+    var pos = folder.indexOf(separator),
+      // Masquer la racine sauf pour la racine elle-même
+      label = pos > -1 ? folder.substring(pos + 1) : folder;
+
+    // Ajouter chaque dossier dans la liste déroulante
+    select.append($('<option>').val(folder).text(label).attr('title', folder));
+  });
+
+  select
+    .val('')
+    .off('change.roundrive')
+    .on('change.roundrive', function () {
+      var folder = $(this).val();
+
+      if (folder) file_api.folder_reveal(folder);
+
+      // Revient sur l'invite pour pouvoir re-choisir le même dossier
+      this.selectedIndex = 0;
+    });
+
+  dialog.toggleClass('hasrecent', list.length > 0);
+
+  return list;
 }
 
 /**
@@ -1431,7 +1533,10 @@ function roundrive_ui() {
 
   // folder list response handler
   this.folder_list_response = function (response) {
-    if (!this.response(response)) return;
+    if (!this.response(response)) {
+      this.env.folder_reveal = null;
+      return;
+    }
 
     var first,
       is_new_list,
@@ -1506,6 +1611,85 @@ function roundrive_ui() {
 
     // handle authentication errors on external sources
     this.folder_list_auth_errors(response.result);
+
+    // continue unfolding the tree up to the requested folder
+    if (this.env.folder_reveal) this.folder_reveal_step();
+  };
+
+  // returns the folder list element
+  this.folder_list_elem = function () {
+    var elem = $('#files-folder-list');
+
+    if (!elem.length && window.parent && parent.rcmail) {
+      elem = $('#files-folder-list', window.parent.document.body);
+    }
+
+    return elem;
+  };
+
+  // unfold the folder tree up to the given folder and select it
+  this.folder_reveal = function (folder) {
+    this.env.folder_reveal = { target: folder, tried: {} };
+    this.folder_reveal_step();
+  };
+
+  // expand the folder tree until env.folder_reveal.target is found and select it
+  this.folder_reveal_step = function () {
+    var i,
+      parent_folder,
+      reveal = this.env.folder_reveal,
+      folders = this.env.folders || {},
+      separator = this.env.directory_separator || '/',
+      elem = this.folder_list_elem();
+
+    //no search in progress : stop
+    if (!reveal) return;
+
+    var target = reveal.target,
+      row = folders[target] ? elem.find('li#' + folders[target].id) : $();
+
+    // target is displayed: select it
+    if (row.length) {
+      this.env.folder_reveal = null;
+      this.folder_select(target);
+      if (row[0].scrollIntoView) row[0].scrollIntoView({ block: 'nearest' });
+      return;
+    }
+
+    // find the deepest displayed parent folder of the target folder
+    for (i in folders) {
+      if (
+        !reveal.tried[i] &&
+        target.indexOf(i + separator) === 0 &&
+        (!parent_folder || i.length > parent_folder.length) &&
+        elem.find('li#' + folders[i].id).length
+      ) {
+        parent_folder = i;
+      }
+    }
+
+    // target not found : forget it
+    if (!parent_folder) {
+      this.env.folder_reveal = null;
+      if (window.roundrive_recent_folders_remove) {
+        roundrive_recent_folders_remove(target);
+      }
+      return;
+    }
+
+    reveal.tried[parent_folder] = true;
+
+    var folder_id = folders[parent_folder].id,
+      children = elem.find('ul#folders' + folder_id + ' > li');
+
+    elem
+      .find('ul li#' + folder_id + ' > div.treetoggle')
+      .removeClass('collapsed')
+      .addClass('expanded');
+
+    // children already loaded: go, otherwise wait for folder_list()
+    if (children.length) this.folder_reveal_step();
+    else this.folder_list(parent_folder);
   };
 
   this.folder_select = function (folder, is_collection) {

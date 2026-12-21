@@ -1,119 +1,103 @@
-name: JS & PHP Syntax Checks
+name: CI
 
 on:
   pull_request:
     branches:
-      - '**' # Déclenche sur toute PR vers n'importe quelle branche
+      - '**'
+  push:
+    branches:
+      - 'dwp*'
+      - prod
+      - recette
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Base de comparaison : branche cible de la PR, sinon commit précédent du push.
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
 
 jobs:
   js-check:
-    name: JavaScript Syntax Check (only modified files)
+    name: JavaScript (ESLint + Prettier, fichiers modifiés)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Fetch base branch
-        run: git fetch origin ${{ github.base_ref }}
+      - name: Lister les fichiers JS modifiés
+        run: scripts/ci/list_changed_files.sh '\.js$' "$RUNNER_TEMP/js_files.txt"
 
-      - name: Get modified JS files
-        id: js_files
-        run: |
-          FILES=$(git diff --diff-filter=d --name-only origin/${{ github.base_ref }}...HEAD | grep '\.js$' || true)
-          echo "$FILES"
-          echo "files<<EOF" >> $GITHUB_OUTPUT
-          echo "$FILES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-      - name: Show JS files to be checked or none message
+      - name: Installer les dépendances
         run: |
-          if [ -z "${{ steps.js_files.outputs.files }}" ]; then
-            echo "✅ No modified JS files to check."
-            exit 0
-          else
-            echo "📄 Modified JS files to be checked:"
-            echo "${{ steps.js_files.outputs.files }}" | tr ' ' '\n'
-          fi
+          [ -s "$RUNNER_TEMP/js_files.txt" ] || { echo "✅ Aucun fichier JS modifié."; exit 0; }
+          npm ci
 
-      - name: Run JS syntax check
-        if: steps.js_files.outputs.files != ''
+      - name: ESLint
         run: |
-          echo "🔍 Checking JS syntax on modified files:"
-          for file in $(echo "${{ steps.js_files.outputs.files }}"); do
-            if [ -f "$file" ]; then
-              echo "🔍 Checking $file"
-              node --check "$file"
-            else
-              echo "Skipping $file (not a file)"
-            fi
-          done
+          [ -s "$RUNNER_TEMP/js_files.txt" ] || exit 0
+          xargs -0 -a "$RUNNER_TEMP/js_files.txt" npx eslint
 
-      - name: Run ESLint (optional)
-        if: steps.js_files.outputs.files != ''
+      - name: Prettier (informatif, non bloquant)
+        continue-on-error: true
         run: |
-          if [ -f package.json ]; then
-            npm install
-            echo "Running ESLint on:"
-            for file in $(echo "${{ steps.js_files.outputs.files }}"); do
-              if [ -f "$file" ]; then
-                echo "ESLint $file"
-                npx eslint "$file"
-              else
-                echo "Skipping $file (not a file)"
-              fi
-            done
-          else
-            echo "No package.json found. Skipping ESLint."
-          fi
+          [ -s "$RUNNER_TEMP/js_files.txt" ] || exit 0
+          xargs -0 -a "$RUNNER_TEMP/js_files.txt" npx prettier --check
 
   php-check:
-    name: PHP Syntax Check (only modified files)
+    name: PHP (php -l, fichiers modifiés)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup PHP 8.5
-        uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           coverage: none
           tools: none
 
-      - name: Fetch base branch
-        run: git fetch origin ${{ github.base_ref }}
+      - name: Lister les fichiers PHP modifiés
+        run: scripts/ci/list_changed_files.sh '\.php$' "$RUNNER_TEMP/php_files.txt"
 
-      - name: Get modified PHP files
-        id: php_files
+      - name: php -l
         run: |
-          FILES=$(git diff --diff-filter=d --name-only origin/${{ github.base_ref }}...HEAD | grep '\.php$' || true)
-          echo "$FILES"
-          echo "files<<EOF" >> $GITHUB_OUTPUT
-          echo "$FILES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Show PHP files to be checked or none message
-        run: |
-          if [ -z "${{ steps.php_files.outputs.files }}" ]; then
-            echo "✅ No modified PHP files to check."
-            exit 0
-          else
-            echo "📄 Modified PHP files to be checked:"
-            echo "${{ steps.php_files.outputs.files }}" | tr ' ' '\n'
-          fi
-
-      - name: Run PHP lint
-        if: steps.php_files.outputs.files != ''
-        run: |
+          [ -s "$RUNNER_TEMP/php_files.txt" ] || { echo "✅ Aucun fichier PHP modifié."; exit 0; }
           php -v
-          echo "🔍 Checking PHP syntax on modified files:"
-          for file in $(echo "${{ steps.php_files.outputs.files }}"); do
-            if [ -f "$file" ]; then
-              echo "🔍 Checking $file"
-              php -l "$file"
-            else
-              echo "Skipping $file (not a file)"
-            fi
-          done
+          xargs -0 -a "$RUNNER_TEMP/php_files.txt" -n1 php -l
+
+  bnum-rules:
+    name: Règles du projet Bnum (fichiers modifiés)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier les règles non négociables
+        run: scripts/ci/check_bnum_rules.sh
+
+  python-check:
+    name: Python (scripts/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compiler les scripts
+        run: python -m compileall -q scripts

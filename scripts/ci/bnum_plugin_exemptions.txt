@@ -1,0 +1,49 @@
+# Plugins exemptés de la règle « hériter de bnum_plugin » (un nom de dossier
+# sous plugins/ par ligne ; les lignes « # » sont ignorées).
+#
+# Raisons légitimes : plugin antérieur à bnum_plugin, plugin conçu pour
+# fonctionner aussi hors Bnum, ou plugin tiers « approprié » par l'équipe.
+# Liste initiale = état du dépôt au moment de l'ajout de la règle : à élaguer
+# (retirer un plugin ici l'oblige à hériter de bnum_plugin à sa prochaine
+# modification). Tout NOUVEAU plugin doit hériter de bnum_plugin.
+bnum
+calendar
+contextmenu
+csv_export
+electron
+libcalendaring
+libkolab
+mel
+mel_archivage
+mel_commentaire
+mel_courrielleur
+mel_envoi_differe
+mel_external_users
+mel_france_transfert
+mel_help
+mel_helper
+mel_junk
+mel_labels_sync
+mel_ldap_auth
+mel_logs
+mel_massmail
+mel_melanissimo
+mel_metapage
+mel_moncompte
+mel_nextcloud
+mel_notification
+mel_onboarding
+mel_plugin_ext
+mel_roadmap
+mel_sharedmailboxes
+mel_shortcuts
+mel_sondage
+mel_suggestion_box
+mi_auth
+pdfviewer
+removeattachments
+rizomo
+rocket_chat
+roundcube_auth
+roundrive
+tasklist

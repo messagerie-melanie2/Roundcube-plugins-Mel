@@ -4,7 +4,6 @@
 /.settings/
 **/config.inc.php
 node_modules/*
-package-lock.json
 jsdoc-config.json
 yarn.lock
 jsdoc-tutorials
@@ -28,3 +27,4 @@ plugins/mel_nextcloud/nextcloud/apps/*.tar.gz
 .vscode/launch.json
 .claude
 CLAUDE.md
+plugins/*/package-lock.json

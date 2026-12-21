@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /plugins/mi_auth
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /plugins/bnum_glitchtip
+    schedule:
+      interval: weekly

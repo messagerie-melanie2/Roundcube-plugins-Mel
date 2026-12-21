@@ -24,9 +24,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: gitleaks/gitleaks-action@v2
+      # Binaire officiel plutôt que gitleaks-action@v2 : l'action exige une
+      # licence payante (GITLEAKS_LICENSE) pour les dépôts d'organisation.
+      - name: Installer gitleaks (version épinglée, checksum vérifié)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.24.3
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" "$base/$archive"
+          curl -sSfL -o "$RUNNER_TEMP/checksums.txt" "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          (cd "$RUNNER_TEMP" && grep " $archive\$" checksums.txt | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Scanner les secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # PR : uniquement les commits de la PR ; sinon (cron, manuel) : tout l'historique.
+          opts=()
+          [ -n "$BASE_SHA" ] && opts=(--log-opts="${BASE_SHA}..HEAD")
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --exit-code 1 "${opts[@]}" .
 
   codeql:
     name: CodeQL (JavaScript)

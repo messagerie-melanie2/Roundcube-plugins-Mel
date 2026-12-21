@@ -1,7 +1,8 @@
 {
+  "root": true,
   "env": {
     "browser": true,
-    "es6": true,
+    "es2022": true,
     "node": false
   },
   "extends": ["eslint:recommended"],
@@ -9,15 +10,37 @@
     "ecmaVersion": 2024,
     "sourceType": "module"
   },
+  "ignorePatterns": [
+    "**/external/**",
+    "**/vendor/**",
+    "**/node_modules/**",
+    "**/*.min.js"
+  ],
+  "globals": {
+    "rcmail": "readonly",
+    "rcube_webmail": "readonly",
+    "rcube_event": "readonly",
+    "$": "readonly",
+    "jQuery": "readonly",
+    "BnumUtils": "readonly",
+    "BnumEvent": "readonly",
+    "MelEnumerable": "readonly",
+    "NavBarManager": "readonly",
+    "FramesManager": "readonly"
+  },
   "rules": {
     "no-unsafe-optional-chaining": "off",
-    "no-debugger": 1,
+    "no-debugger": "error",
     "no-undef": "warn",
     "no-shadow": "error",
     "yoda": ["error", "never"],
     "eqeqeq": ["error", "always"],
     "semi": ["error", "always"],
-    "quotes": ["error", "single"],
+    "quotes": [
+      "error",
+      "single",
+      { "avoidEscape": true, "allowTemplateLiterals": true }
+    ],
     "no-console": "off",
     "object-curly-spacing": ["error", "always"],
     "func-name-matching": [
@@ -29,6 +52,46 @@
       }
     ],
     "vars-on-top": "error",
-    "new-cap": ["error", { "capIsNewExceptionPattern": "\\.[A-Z]" }]
+    "new-cap": ["error", { "capIsNewExceptionPattern": "\\.[A-Z]" }],
+
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-script-url": "error",
+    "no-throw-literal": "error",
+    "no-extend-native": "error",
+    "no-proto": "error",
+    "no-new-wrappers": "error",
+    "no-self-compare": "error",
+    "no-unreachable-loop": "error",
+    "no-promise-executor-return": "error",
+    "no-constructor-return": "error",
+    "no-unused-private-class-members": "error",
+
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-await-in-loop": "warn",
+    "no-return-assign": "warn",
+    "no-template-curly-in-string": "warn",
+
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "PrivateIdentifier[name=/^[^_]/]",
+        "message": "Champs et méthodes privés : préfixe #_ obligatoire (ex. this.#_storage)."
+      },
+      {
+        "selector": "MemberExpression[property.name='name'][object.type='MemberExpression'][object.object.type='ThisExpression'][object.property.name='constructor']",
+        "message": "Utiliser new.target === NomDeClasse, jamais this.constructor.name (cassé par la minification)."
+      },
+      {
+        "selector": "VariableDeclarator[id.name='location']",
+        "message": "Ne jamais nommer une variable 'location' (résolution silencieuse vers window.location)."
+      },
+      {
+        "selector": ":function > Identifier[name='location']",
+        "message": "Ne jamais nommer un paramètre ou une fonction 'location' (masque window.location)."
+      }
+    ]
   }
 }

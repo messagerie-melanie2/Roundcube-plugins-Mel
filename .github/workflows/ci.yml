@@ -56,7 +56,7 @@ jobs:
           xargs -0 -a "$RUNNER_TEMP/js_files.txt" npx prettier --check
 
   php-check:
-    name: PHP (php -l, fichiers modifiés)
+    name: PHP et .inc (php -l, fichiers modifiés)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -70,11 +70,11 @@ jobs:
           tools: none
 
       - name: Lister les fichiers PHP modifiés
-        run: scripts/ci/list_changed_files.sh '\.php$' "$RUNNER_TEMP/php_files.txt"
+        run: scripts/ci/list_changed_files.sh '\.(php|inc)$' "$RUNNER_TEMP/php_files.txt"
 
       - name: php -l
         run: |
-          [ -s "$RUNNER_TEMP/php_files.txt" ] || { echo "✅ Aucun fichier PHP modifié."; exit 0; }
+          [ -s "$RUNNER_TEMP/php_files.txt" ] || { echo "✅ Aucun fichier PHP/.inc modifié."; exit 0; }
           php -v
           xargs -0 -a "$RUNNER_TEMP/php_files.txt" -n1 php -l
 
@@ -88,6 +88,33 @@ jobs:
 
       - name: Vérifier les règles non négociables
         run: scripts/ci/check_bnum_rules.sh
+
+  pr-conventions:
+    name: Conventions de PR (titre, commits, taille)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier titre, commits et taille
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/ci/check_pr_conventions.sh
+
+  actionlint:
+    name: Workflows GitHub Actions (actionlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lancer actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.7
+        run: |
+          bash <(curl -sSfL "https://raw.githubusercontent.com/rhysd/actionlint/v${ACTIONLINT_VERSION}/scripts/download-actionlint.bash") "$ACTIONLINT_VERSION" "$RUNNER_TEMP"
+          "$RUNNER_TEMP/actionlint" -color
 
   python-check:
     name: Python (scripts/)

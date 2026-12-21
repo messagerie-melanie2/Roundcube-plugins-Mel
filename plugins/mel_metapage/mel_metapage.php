@@ -1191,7 +1191,7 @@ class mel_metapage extends bnum_plugin
     /**
      * Modifie le contenu HTML reçu pour y injecter des éléments personnalisés.
      *
-     * - Ajoute une version (version + build) en paramètre dans les balises script de type module.
+     * - Ajoute la version (jeton de l'import map bnum) aux balises script de type module.
      * - Supprime les caractères BOM invisibles s'ils sont présents.
      * - Injecte le contenu du template "mel_metapage.custom_options" juste après la div avec l'id "layout".
      *
@@ -1200,8 +1200,10 @@ class mel_metapage extends bnum_plugin
      */
     function appendTo($args)
     {
-        if (strpos($args['content'], '/scriptType:module"') !== false) {
-            $args["content"] = str_replace('/scriptType:module"', '?v=' . Version::VERSION . '.' . Version::BUILD . '" type="module"', $args["content"]);
+        $pending_marker = bnum::PENDING_MODULE_MARKER . '"';
+        if (strpos($args['content'], $pending_marker) !== false) {
+            // Même jeton que l'import map (bnum) : une seule URL par module.
+            $args["content"] = str_replace($pending_marker, bnum::module_version_query() . '" type="module"', $args["content"]);
         }
 
         if (strpos($args['content'], '﻿') !== false) $args['content'] = str_replace('﻿', '', $args['content']);

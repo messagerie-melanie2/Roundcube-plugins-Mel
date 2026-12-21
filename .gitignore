@@ -28,3 +28,4 @@ plugins/mel_nextcloud/nextcloud/apps/*.tar.gz
 .vscode/launch.json
 .claude
 CLAUDE.md
+plugins/bnum/generated/

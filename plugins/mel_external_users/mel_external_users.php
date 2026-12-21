@@ -75,13 +75,17 @@ class mel_external_users extends rcube_plugin {
     }
 
     if (in_array($task, self::FORBIDDEN_TASKS, true)) {
-      if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
-        header('Location: ' . $this->rc->url(['task' => 'workspace']));
-      }
-      else {
-        header('HTTP/1.1 403 Forbidden');
-      }
-      exit;
+        //TODO : Améliorer en 26.11
+        if ($task === 'calendar' && $this->rc->action === 'freebusy-times') {}
+        else  {
+            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+                header('Location: ' . $this->rc->url(['task' => 'workspace']));
+            }
+            else {
+                header('HTTP/1.1 403 Forbidden');
+            }
+            exit;
+        }
     }
 
     $this->add_hook('main-nav-bar', [$this, 'main_nav_manager']);

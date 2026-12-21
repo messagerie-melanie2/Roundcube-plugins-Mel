@@ -165,6 +165,7 @@ jobs:
       - name: Vérifier titre, commits et taille
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          SIZE_VALIDATED: ${{ contains(github.event.pull_request.labels.*.name, 'ci:taille-validee') }}
           COMMENT_FILE: ${{ runner.temp }}/report/pr_conventions.md
         run: |
           mkdir -p "$RUNNER_TEMP/report"
@@ -222,6 +223,8 @@ jobs:
               echo "::warning::$(basename "$1") trop volumineux, ignoré."
               return 1
             fi
+            # Les backticks sont littéraux (Markdown) : rien ne doit être développé.
+            # shellcheck disable=SC2016
             if tail -n +"$((${2:-0} + 1))" "$1" | sed 's/`[^`]*`//g' | grep -qE '[@<[]|https?:'; then
               echo "::warning::$(basename "$1") contient des éléments Markdown actifs, ignoré."
               return 1

@@ -6,6 +6,8 @@
 #
 # Env : PR_TITLE     titre de la PR
 #       BASE_SHA     commit de base
+#       SIZE_VALIDATED  « true » si la PR porte le label ci:taille-validee
+#                    (l'avertissement de taille devient une simple notice)
 #       COMMENT_FILE (optionnel) fichier où écrire le rapport Markdown destiné au
 #                    commentaire de la PR ; il ne contient que le marqueur si tout
 #                    est conforme. Il est posté par un job séparé (voir ci.yml).
@@ -18,6 +20,7 @@ title="${PR_TITLE:-}"
 base="${BASE_SHA:?BASE_SHA manquant}"
 comment_file="${COMMENT_FILE:-}"
 max_lines=400
+size_label='ci:taille-validee' # label posé par un mainteneur : la taille est normale
 max_commit_rows=20 # borne la taille du commentaire (limite de l'API : 65 536 caractères)
 marker='<!-- bnum-pr-conventions -->'
 
@@ -76,8 +79,12 @@ changed_lines="$(git diff --numstat "$base" HEAD -- . \
 	':(exclude,glob)**/vendor/**' ':(exclude,glob)**/external/**' \
 	| awk '$1 ~ /^[0-9]+$/ { total += $1 + $2 } END { print total + 0 }')"
 if [ "$changed_lines" -gt "$max_lines" ]; then
-	size_note="${changed_lines} lignes modifiées (recommandé : moins de ${max_lines}). Envisager de découper la PR."
-	echo "::warning title=Taille de la PR::$(escape "$size_note")"
+	if [ "${SIZE_VALIDATED:-false}" = "true" ]; then
+		echo "::notice title=Taille de la PR::$(escape "${changed_lines} lignes modifiées : taille validée par le label ${size_label}.")"
+	else
+		size_note="${changed_lines} lignes modifiées (recommandé : moins de ${max_lines}). Envisager de découper la PR, ou, si c'est normal, faire poser le label \`${size_label}\` par un mainteneur."
+		echo "::warning title=Taille de la PR::$(escape "$size_note")"
+	fi
 fi
 
 # --- Rapport pour le commentaire de la PR ------------------------------

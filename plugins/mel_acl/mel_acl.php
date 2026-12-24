@@ -572,6 +572,7 @@ class mel_acl extends bnum_plugin
         $acl    = array_intersect(str_split($acl), $this->rights_supported());
         $users  = $oldid ? array($user) : explode('###', $user);
         $result = 0;
+        $mutual_management_error = false;
 
         // PAMELA
         $class = ucfirst($type);
@@ -596,7 +597,8 @@ class mel_acl extends bnum_plugin
             // PAMELA
             if ($user != $session_username && $username != $session_username) {
             	// PAMELA
-                if ($object->setAcl($user, $acl)) {
+                $acl_result = $object->setAcl($user, $acl);
+                if ($acl_result) {
                     $js_table_objects[$user] = $objects;
 
                     $userText = strpos($user, 'mineqRDN') !== false ? driver_mel::get_instance()->getUser(null, true, false, $user) : driver_mel::get_instance()->getUser($user);
@@ -608,15 +610,25 @@ class mel_acl extends bnum_plugin
                     $this->rc->output->command('acl_update', $ret);
                     $result++;
                 }
+                else if (
+                    method_exists($object, 'getLastAclError')
+                    && $object->getLastAclError() === 'mutual_management'
+                ) {
+                    $mutual_management_error = true;
+                }
             }
         }
 
         $this->rc->output->set_env('acl_objects', $js_table_objects);
 
+        if ($mutual_management_error) {
+            $this->rc->output->show_message('mel_acl.mutualmanagementerror', 'error');
+        }
+
         if ($result) {
             $this->rc->output->show_message($oldid ? 'mel_acl.updatesuccess' : 'mel_acl.createsuccess', 'confirmation');
         }
-        else {
+        else if (!$mutual_management_error) {
             $this->rc->output->show_message($oldid ? 'mel_acl.updateerror' : 'mel_acl.createerror', 'error');
         }
     }

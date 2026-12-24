@@ -104,6 +104,7 @@ $messages['createsuccess'] = 'Les droits d\'accès ont été ajoutés avec succ�
 $messages['updateerror'] = 'Impossible de mettre à jour les droits d\'accès';
 $messages['deleteerror'] = 'Impossible de supprimer les droits d\'accès';
 $messages['createerror'] = 'Impossible d\'ajouter des droits d\'accès';
+$messages['mutualmanagementerror'] = 'Vous ne pouvez pas donner le droit de gestion à un utilisateur qui vous a confié la gestion de sa boîte aux lettres. Le droit qu\'il vous a attribué doit être révoqué pour pouvoir procéder à cette opération.';
 $messages['deleteconfirm'] = 'Êtes-vous sûr de vouloir retirer les droits d\'accès du/des utilisateur(s) sélectionné(s) ?';
 $messages['norights'] = 'Aucun droit n\'a été spécifié !';
 $messages['nouser'] = 'Aucun nom d\'utilisateur n\'a été spécifié !';

@@ -15,7 +15,7 @@ $config['acl_users_source'] = '';
 // g = gestion, c = émission, e = écriture, l = lecture (mel_acl form values).
 $config['acl_mailbox_share_policy'] = array(
     'BALI' => array(
-        'BALI' => array('c', 'e', 'l'),
+        'BALI' => array('g', 'c', 'e', 'l'),
         'BALF' => array('g', 'c', 'e', 'l'),
     ),
     'BALF' => array(
@@ -23,6 +23,10 @@ $config['acl_mailbox_share_policy'] = array(
         'BALF' => array(),
     ),
 );
+
+// Prevent reciprocal management grants (A manages B and B manages A).
+// Set to true to prevent reciprocal management grants.
+$config['acl_prevent_mutual_management'] = false;
 
 // The LDAP attribute which will be used as ACL user identifier
 $config['acl_users_field'] = 'uid';

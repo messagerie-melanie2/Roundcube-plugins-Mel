@@ -58,6 +58,7 @@ if (window.rcmail) {
           if (!e.field || e.field.id !== 'acluser') return;
 
           e.field.value = e.insert.replace(/[ ,;]+$/, '');
+          clearTimeout(rcmail.acl_policy_timer);
           rcmail.acl_refresh_recipient_rights(e.field.value);
         };
         inst.addEventListener(
@@ -425,12 +426,22 @@ rcube_webmail.prototype.acl_init_form = function (id) {
     name_input
       .off('.aclpolicy')
       .on('input.aclpolicy', function () {
-        // Invalidate any result for the previous value. Rights are looked up
-        // only after an autocomplete entry is selected.
+        clearTimeout(rcmail.acl_policy_timer);
+        // Invalidate any result for the previous value while the user types.
         rcmail.env.acl_policy_reqid = (rcmail.env.acl_policy_reqid || 0) + 1;
         rcmail.env.acl_policy_last_key = null;
         rcmail.env.acl_policy_request_mailbox = null;
         rcmail.acl_recipient_rights([]);
+        rcmail.acl_policy_timer = setTimeout(function () {
+          rcmail.acl_refresh_recipient_rights(name_input.val());
+        }, 300);
+      })
+      .on('blur.aclpolicy', function () {
+        // Resolve manual entries immediately when the user leaves the field.
+        setTimeout(function () {
+          clearTimeout(rcmail.acl_policy_timer);
+          rcmail.acl_refresh_recipient_rights(name_input.val());
+        }, 0);
       });
   }
 
@@ -508,6 +519,7 @@ rcube_webmail.prototype.acl_init_form = function (id) {
     }
   }
   if (this.env.type === 'm2mailbox') {
+    clearTimeout(this.acl_policy_timer);
     // Invalidate any lookup still in flight from the previous popup opening.
     this.env.acl_policy_reqid = (this.env.acl_policy_reqid || 0) + 1;
     this.env.acl_policy_last_key = null;
@@ -542,6 +554,7 @@ rcube_webmail.prototype.acl_init_form = function (id) {
       modal: true,
       closeOnEscape: true,
       close: function (/*e, ui*/) {
+        clearTimeout(me.acl_policy_timer);
         me.env.acl_policy_reqid = (me.env.acl_policy_reqid || 0) + 1;
         me.env.acl_policy_last_key = null;
         me.env.acl_policy_request_mailbox = null;

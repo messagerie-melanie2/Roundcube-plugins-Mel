@@ -43,6 +43,8 @@ class M2mailbox
    * @var rcmail The one and only instance
    */
   protected $rc;
+  /** @var string|null Last ACL refusal reason, when available */
+  private $last_acl_error;
 
   /**
    * Constructeur
@@ -113,6 +115,7 @@ class M2mailbox
    */
   public function setAcl($user, $rights)
   {
+    $this->last_acl_error = null;
     mel_logs::get_instance()->log(mel_logs::INFO, "[Resources] mailbox::setAcl($user, " . implode(' ', $rights) . ") mbox = " . $this->mbox);
     // Ajouter un hook lors du positionnement des ACLs
     $data = $this->rc->plugins->exec_hook('mce.setAcl_before', [
@@ -166,6 +169,22 @@ class M2mailbox
       return false;
     }
 
+    // Avoid reciprocal manager shares, which can create delegation loops.
+    if (
+      $this->rc->config->get('acl_prevent_mutual_management', false)
+      && strtoupper((string) ($rights[0] ?? '')) === \LibMelanie\Api\Defaut\Users\Share::TYPE_ADMIN
+    ) {
+      if (!$_user->load(['shares'])) {
+        return false;
+      }
+
+      $reverse_share = $_user->shares[$_mbox->uid] ?? null;
+      if (isset($reverse_share) && $reverse_share->type === \LibMelanie\Api\Defaut\Users\Share::TYPE_ADMIN) {
+        $this->last_acl_error = 'mutual_management';
+        return false;
+      }
+    }
+
     $user = $_user->uid;
 
     // 0008506: On peut s'autopartager son calendrier ou sa boite en passant par l'adresse email
@@ -196,6 +215,12 @@ class M2mailbox
       'ret'     => !is_null($ret),
     ]);
     return $data['ret'];
+  }
+
+  /** Return a specific reason for the last rejected ACL update, if any. */
+  public function getLastAclError()
+  {
+    return $this->last_acl_error;
   }
 
   /**
@@ -264,7 +289,7 @@ class M2mailbox
   {
     $default_policy = [
       'BALI' => [
-        'BALI' => ['c', 'e', 'l'],
+        'BALI' => ['g', 'c', 'e', 'l'],
         'BALF' => ['g', 'c', 'e', 'l'],
       ],
       'BALF' => [

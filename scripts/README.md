@@ -57,3 +57,14 @@ Date du déploiement (heure de Paris) + 1 mois, puis le premier **mercredi** à 
 | `BNUM_NOTIF_ALBERT_MODEL` | Optionnel | Modèle à utiliser (ex. `albert-large`) ; défaut : premier modèle de génération de texte |
 
 Tant que l'URL du bot ou le webhook du salon n'est pas renseigné, le message est seulement affiché dans les logs du job : le pipeline ne tombe pas en erreur.
+
+# CI : PHPStan (analyse statique PHP)
+
+Le job `phpstan` de `.github/workflows/ci.yml` analyse les fichiers `plugins/**/*.php` **modifiés** par la PR, avec la configuration `phpstan.neon.dist`. Il repère ce que `php -l` ne voit pas : méthode ou propriété inexistante, type incompatible, variable non définie, `null` non géré.
+
+- **Core** : `Roundcube-Mel` (branche `dwp`) est cloné dans `.rcube-core` pour que PHPStan connaisse `rcube_plugin`, `rcmail`… ; il n'est pas analysé. Le dossier est passé via `RCUBE_CORE_DIR`.
+- **Verdict** : seules les erreurs sur des lignes modifiées par la PR sont bloquantes (comme ESLint) ; le reste est un warning. Pendant le rodage, le job entier est `continue-on-error`. Le label `ci:ignore-phpstan` lève tout blocage.
+- **Rapport** : annotations dans « Files changed » et section « PHPStan » du commentaire de lint de la PR.
+- **Niveau** : `level: 1` dans `phpstan.neon.dist`. À relever (3 puis 5) une fois la CI stable.
+- **Baseline** : `phpstan-baseline.neon` liste les erreurs existantes tolérées. Pour la régénérer : vider le fichier (`ignoreErrors: []`), lancer le workflow CI à la main (**Run workflow**), puis committer l'artifact `phpstan-baseline`.
+- **Pas de PHP en local** : PHPStan n'est pas une dépendance Composer, il ne tourne qu'en CI.

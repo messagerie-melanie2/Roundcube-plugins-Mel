@@ -4,7 +4,8 @@ on:
   pull_request:
     branches:
       - '**'
-    # labeled/unlabeled : le label « ci:ignore-eslint » relance la CI ;
+    # labeled/unlabeled : les labels « ci:ignore-eslint » et « ci:ignore-phpstan »
+    # relancent la CI ;
     # edited : corriger le titre de la PR relance le contrôle des conventions.
     types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   push:
@@ -138,6 +139,116 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
+  # Analyse statique (types, méthodes inconnues, null non géré…) des fichiers PHP
+  # modifiés. PHPStan est un outil de CI : jamais ajouté à un composer.json.
+  # Le core Roundcube-Mel n'est cloné que pour résoudre ses classes (rcube_plugin,
+  # rcmail…) : il n'est pas analysé. Phase de rodage : le job ne bloque pas
+  # (continue-on-error) ; retirer cette ligne une fois la baseline en place.
+  # Le label « ci:ignore-phpstan » lève tout blocage.
+  phpstan:
+    name: PHPStan (analyse statique, fichiers modifiés)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      RCUBE_CORE_DIR: ${{ github.workspace }}/.rcube-core
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: messagerie-melanie2/Roundcube-Mel
+          ref: dwp
+          path: .rcube-core
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: phpstan:^2.1
+
+      - name: Lister les fichiers PHP modifiés
+        run: scripts/ci/list_changed_files.sh '^plugins/.*\.php$' "$RUNNER_TEMP/phpstan_files.txt"
+
+      - name: PHPStan
+        env:
+          IGNORE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:ignore-phpstan') }}
+        run: |
+          [ -s "$RUNNER_TEMP/phpstan_files.txt" ] || { echo "✅ Aucun fichier PHP modifié."; exit 0; }
+          mkdir -p "$RUNNER_TEMP/lint"
+          mapfile -d '' files < "$RUNNER_TEMP/phpstan_files.txt"
+
+          set +e
+          phpstan analyse --no-progress --memory-limit=1G --error-format=json "${files[@]}" \
+            > "$RUNNER_TEMP/lint/phpstan.json"
+          phpstan_status=$?
+          set -e
+
+          options=(--base "$BASE_SHA" --fail-on-blocking)
+          if [ "$IGNORE_LABEL" = "true" ]; then
+            echo "::notice title=PHPStan ignoré::Label ci:ignore-phpstan présent : les erreurs PHPStan ne bloquent pas cette PR."
+            options=(--ignore-all)
+          fi
+
+          set +e
+          python3 -I scripts/ci/lint_report.py phpstan "$RUNNER_TEMP/lint/phpstan.json" \
+            --markdown "$RUNNER_TEMP/lint/lint_phpstan.md" "${options[@]}"
+          report_status=$?
+          set -e
+
+          # Code 0 : propre ; 1 : erreurs trouvées (jugées par le rapport) ; autre : plantage.
+          if [ "$phpstan_status" -ge 2 ]; then
+            echo "::error::PHPStan a échoué (code ${phpstan_status}) : voir le log."
+            exit "$phpstan_status"
+          fi
+          exit "$report_status"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: pr-lint-phpstan
+          path: ${{ runner.temp }}/lint/lint_phpstan.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Déclenchement manuel uniquement : génère la baseline (erreurs existantes
+  # tolérées) sur TOUT le code, à récupérer dans l'artifact « phpstan-baseline »
+  # puis à committer en phpstan-baseline.neon. Vider d'abord ce fichier
+  # (`ignoreErrors: []`), sinon ses erreurs ne seraient pas régénérées.
+  phpstan-baseline:
+    name: PHPStan (génération de la baseline)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      RCUBE_CORE_DIR: ${{ github.workspace }}/.rcube-core
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: messagerie-melanie2/Roundcube-Mel
+          ref: dwp
+          path: .rcube-core
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: phpstan:^2.1
+
+      - name: Générer la baseline
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline"
+          phpstan analyse --no-progress --memory-limit=2G --allow-empty-baseline \
+            --generate-baseline "$RUNNER_TEMP/baseline/phpstan-baseline.neon"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: phpstan-baseline
+          path: ${{ runner.temp }}/baseline/phpstan-baseline.neon
+          retention-days: 7
+
   bnum-rules:
     name: Règles du projet Bnum (fichiers modifiés)
     runs-on: ubuntu-latest
@@ -182,12 +293,12 @@ jobs:
   # Seul job avec droit d'écriture sur la PR. Il n'a PAS de checkout et
   # n'exécute aucun script du dépôt : il ne manipule que les rapports produits
   # par les jobs précédents (données non fiables, validées avant publication).
-  # Deux commentaires distincts : conventions de PR, et lint (ESLint + PHP).
+  # Deux commentaires distincts : conventions de PR, et lint (ESLint, PHP, PHPStan).
   # Pas de commentaire pour les PR de forks (jeton en lecture seule). Un échec
   # ne change pas le verdict de la CI.
   pr-comment:
     name: Commentaires de PR (conventions, lint)
-    needs: [pr-conventions, js-check, php-check]
+    needs: [pr-conventions, js-check, php-check, phpstan]
     if: >-
       always() && github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
@@ -258,9 +369,9 @@ jobs:
 
           # --- Lint : fragments validés, assemblés avec un en-tête statique ---
           lint="$REPORT_DIR/lint_comment.md"
-          { echo "$marker_lint"; echo "### Lint (ESLint, PHP)"; } > "$lint"
+          { echo "$marker_lint"; echo "### Lint (ESLint, PHP, PHPStan)"; } > "$lint"
           has_lint=0
-          for fragment in "$REPORT_DIR/lint_eslint.md" "$REPORT_DIR/lint_php.md"; do
+          for fragment in "$REPORT_DIR/lint_eslint.md" "$REPORT_DIR/lint_php.md" "$REPORT_DIR/lint_phpstan.md"; do
             if is_safe "$fragment"; then
               { echo; cat "$fragment"; } >> "$lint"
               has_lint=1

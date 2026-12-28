@@ -4,6 +4,7 @@
 Usage :
     lint_report.py eslint <sortie.json> [options]
     lint_report.py php    <sortie.txt>  [options]
+    lint_report.py phpstan <sortie.json> [options]
 
 Options :
     --markdown FICHIER   écrit le fragment Markdown (commentaire de PR)
@@ -15,6 +16,7 @@ Options :
 
 - eslint : sortie de `eslint -f json`.
 - php    : sortie concaténée de `php -d display_errors=1 -l <fichier>`.
+- phpstan : sortie de `phpstan analyse --error-format=json` (toute entrée est une erreur).
 
 Effets :
 - annotations `::error` (bloquant) / `::warning` sur stdout : GitHub les affiche
@@ -108,6 +110,37 @@ def parse_php(path):
                 "rule": kind.lower().replace(" ", "-"),
                 "message": text,
             })
+    return findings
+
+
+def parse_phpstan(path):
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        print("PHPStan n'a produit aucun rapport JSON (erreur de configuration ?).")
+        return []
+    with open(path, encoding="utf-8") as handle:
+        report = json.load(handle)
+
+    findings = []
+    for file, details in report.get("files", {}).items():
+        for message in details.get("messages", []):
+            findings.append({
+                "level": "error",
+                "file": relative_path(file),
+                "line": message.get("line") or 1,
+                "col": 1,
+                "rule": message.get("identifier") or "phpstan",
+                "message": message.get("message", ""),
+            })
+    # Erreurs globales (configuration, fichier introuvable…) : non rattachées à une ligne.
+    for text in report.get("errors", []):
+        findings.append({
+            "level": "error",
+            "file": "phpstan.neon.dist",
+            "line": 1,
+            "col": 1,
+            "rule": "configuration",
+            "message": str(text),
+        })
     return findings
 
 
@@ -218,9 +251,16 @@ def write_markdown(tool, findings, path):
         handle.write("\n".join(lines) + "\n")
 
 
+TOOLS = {
+    "eslint": ("ESLint", parse_eslint),
+    "php": ("PHP", parse_php),
+    "phpstan": ("PHPStan", parse_phpstan),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("tool", choices=["eslint", "php"])
+    parser.add_argument("tool", choices=["eslint", "php", "phpstan"])
     parser.add_argument("input")
     parser.add_argument("--markdown")
     parser.add_argument("--base", default="")
@@ -228,7 +268,7 @@ def main():
     parser.add_argument("--fail-on-blocking", action="store_true")
     args = parser.parse_args()
 
-    label, parse = ("ESLint", parse_eslint) if args.tool == "eslint" else ("PHP", parse_php)
+    label, parse = TOOLS[args.tool]
     try:
         findings = parse(args.input)
     except (OSError, ValueError, KeyError) as error:

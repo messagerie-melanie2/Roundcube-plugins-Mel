@@ -741,13 +741,13 @@ function getSignatureHTML(embeddedImage = true, images_url = "", isOutlook = fal
     mobile = formatPhoneNumber(mobile);
     document.getElementById("input-mobile").value = mobile;
     if (phone && mobile) {
-        signature_html = signature_html.replace('%%TEMPLATE_PHONE%%', rcmail.get_label('mel_signatures.phonephone') + phone + ' - ' + rcmail.get_label('mel_signatures.mobilephone') + mobile + '<br>');
+        signature_html = signature_html.replace('%%TEMPLATE_PHONE%%', rcmail.get_label('mel_signatures.phonephone') + createPhoneLink(phone) + ' - ' + rcmail.get_label('mel_signatures.mobilephone') + createPhoneLink(mobile) + '<br>');
     }
     else if (phone) {
-        signature_html = signature_html.replace('%%TEMPLATE_PHONE%%', rcmail.get_label('mel_signatures.phonephone') + phone + '<br>');
+        signature_html = signature_html.replace('%%TEMPLATE_PHONE%%', rcmail.get_label('mel_signatures.phonephone') + createPhoneLink(phone) + '<br>');
     }
     else if (mobile) {
-        signature_html = signature_html.replace('%%TEMPLATE_PHONE%%', rcmail.get_label('mel_signatures.mobilephone') + mobile + '<br>');
+        signature_html = signature_html.replace('%%TEMPLATE_PHONE%%', rcmail.get_label('mel_signatures.mobilephone') + createPhoneLink(mobile) + '<br>');
     }
     else {
         signature_html = signature_html.replace('%%TEMPLATE_PHONE%%', '');
@@ -945,6 +945,21 @@ function formatPhoneNumber(number) {
         number = number.replace(/(.{2})/g,"$1 ");
     }
     return number.trim();
+}
+
+/**
+ * Renvoie le numéro sous forme de lien tel: (format international, sans espaces).
+ */
+function createPhoneLink(number) {
+    let international = number.replace(/[^\d+]/g, '');
+    if (/^0\d{9}$/.test(international)) {
+        international = '+33' + international.substring(1);
+    }
+    const a = document.createElement('a');
+    a.style = 'color:#000000;text-decoration:none;';
+    a.href = 'tel:' + international;
+    a.innerText = number;
+    return a.outerHTML;
 }
 
 /**

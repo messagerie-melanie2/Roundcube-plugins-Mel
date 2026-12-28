@@ -722,6 +722,36 @@ abstract class driver_mel {
   }
 
   /**
+   * Groupes d'agendas de l'utilisateur connecté [id MCE => nom] ; un nom vide signifie « sorti de son groupe par défaut »
+   */
+  #[\NoDiscard('Les groupes lus doivent être utilisés')]
+  public function getCalendarGroups(): array {
+    $groups = json_decode($this->getUser()->getCalendarPreference('folder_calendars') ?? '', true);
+    return is_array($groups) ? $groups : [];
+  }
+
+  /**
+   * Enregistre les groupes d'agendas de l'utilisateur connecté
+   */
+  public function saveCalendarGroups(array $groups): bool {
+    return (bool) $this->getUser()->saveCalendarPreference('folder_calendars', json_encode($groups, JSON_THROW_ON_ERROR));
+  }
+
+  /**
+   * Groupe d'un agenda, celui choisi par l'utilisateur, sinon le service de la personne pour son agenda principal
+   */
+  #[\NoDiscard('Le nom du groupe est le seul résultat de cet appel')]
+  public function getCalendarGroup(string $id, string $name, string $owner, array $groups): string {
+    if (array_key_exists($id, $groups)) {
+      return is_string($groups[$id]) ? $groups[$id] : '';
+    }
+    if ($id !== $owner || $owner === $this->getUser()->uid || !str_contains($name, ' - ')) {
+      return '';
+    }
+    return trim(explode(' - ', $name, 2)[1]);
+  }
+
+  /**
    * Retourne l'identité associé au dossier IMAP (pour les BALP par exemple)
    * 
    * @param string $mbox

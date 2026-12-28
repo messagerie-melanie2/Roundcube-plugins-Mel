@@ -459,6 +459,42 @@ class mel_driver extends calendar_driver {
             uasort($child->children, $sortTree);
           }
         }
+
+        // Déplace les agendas de premier niveau dans leur groupe (choisi par l'utilisateur ou service du collègue), ajoutés en fin de liste par ordre alphabétique
+        $folders = driver_mel::gi()->getCalendarGroups();
+        $groups = [];
+        foreach ($tree->children as $rcId => $node) {
+          $folder_name = driver_mel::gi()->getCalendarGroup(
+            driver_mel::gi()->rcToMceId($rcId),
+            $calendars[$rcId]['name'] ?? '',
+            $calendars[$rcId]['owner'] ?? '',
+            $folders
+          );
+          if ($folder_name === '') {
+            continue;
+          }
+          $groups[$folder_name][$rcId] = $node;
+          unset($tree->children[$rcId]);
+        }
+
+        $names = array_map(strval(...), array_keys($groups));
+        (new Collator('fr_FR'))->sort($names);
+
+        foreach ($names as $folder_name) {
+          $folderId = 'folder-' . md5($folder_name);
+          $folder = new stdClass();
+          $folder->id = $folderId;
+          $folder->children = $groups[$folder_name];
+          $tree->children[$folderId] = $folder;
+
+          $calendars[$folderId] = [
+            'id'       => $folderId,
+            'name'     => $folder_name,
+            'listname' => $folder_name,
+            'group'    => 'folder',
+            'virtual'  => true,
+          ];
+        }
       }
 
       if ($haveActive === false) {
@@ -624,8 +660,8 @@ class mel_driver extends calendar_driver {
           $cal->id = $id;
           if ($cal->load()) {
             $mailbox = driver_mel::gi()->getUser($cal->owner);
-            //On laisse la possibilité à l'utilisateur de modifier la couleur d'un agenda partagé
-            if (!isset($prop['color'])) {
+            //On laisse la possibilité à l'utilisateur de modifier la couleur d'un agenda partagé et de le classer dans un groupe de son choix
+            if (!isset($prop['color']) && !isset($prop['folder'])) {
               //Si l'utilisateur n'à pas les droits d'admin sur l'agenda partagé
               if (!isset($mailbox->shares[$this->rc->get_user_name()]) || !($mailbox->shares[$this->rc->get_user_name()]->type == \LibMelanie\Api\Defaut\Users\Share::TYPE_ADMIN)) {
                 $this->rc->output->show_message($this->rc->gettext('calendar.aclnorights'), 'error');
@@ -655,13 +691,35 @@ class mel_driver extends calendar_driver {
             $alarm_calendars[$cal->id] = 1;
             $param_change = true;
           }
-          else if (isset($alarm_calendars[$cal->id]) && $prop['showalarms'] == 0) {
+          else if (isset($alarm_calendars[$cal->id]) && isset($prop['showalarms']) && $prop['showalarms'] == 0) {
             unset($alarm_calendars[$cal->id]);
             $param_change = true;
           }
           
           if ($param_change) {
             $this->rc->user->save_prefs(array('color_calendars' => $color_calendars,'alarm_calendars' => $alarm_calendars));
+          }
+          // Classe l'agenda dans un groupe ; un nom vide le sort aussi de son groupe par défaut
+          if (isset($prop['folder']) && is_string($prop['folder'])) {
+            $folders = driver_mel::gi()->getCalendarGroups();
+            $folder_name = mb_substr(trim($prop['folder']), 0, 100);
+            $old_folder_name = driver_mel::gi()->getCalendarGroup($cal->id, (string) $cal->name, (string) $cal->owner, $folders);
+            $default_folder_name = driver_mel::gi()->getCalendarGroup($cal->id, (string) $cal->name, (string) $cal->owner, []);
+
+            if ($folder_name === $default_folder_name) {
+              unset($folders[$cal->id]);
+            }
+            else {
+              $folders[$cal->id] = $folder_name;
+            }
+            driver_mel::gi()->saveCalendarGroups($folders);
+
+            if ($folder_name !== '') {
+              $this->rc->output->show_message('calendar.calendar_folder_added', 'confirmation', ['group' => $folder_name]);
+            }
+            else if ($old_folder_name !== '') {
+              $this->rc->output->show_message('calendar.calendar_folder_removed', 'confirmation', ['group' => $old_folder_name]);
+            }
           }
           return true;
         }

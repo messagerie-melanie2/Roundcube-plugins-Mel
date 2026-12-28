@@ -396,4 +396,7 @@ $labels['sort'] = 'Alpha. order';
 $labels['sort_title'] = 'Sort by alphabetical order';
 $labels['sort_warning'] = 'This will change the order of your agenda, are you sure of your action?';
 $labels['cannot_sort'] = 'You can sort alphabetically only from your personal agenda!';
+$labels['calendar_folder'] = 'Put this calendar in a group';
+$labels['calendar_folder_hint'] = 'Type a new group name or select an existing group. To remove this calendar from the group, delete the group name.';
+$labels['calendar_folder_clear'] = 'Remove this calendar from the group';
 ?>

@@ -12,6 +12,8 @@ LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
 OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ***************************************************************************** */
+/* global Reflect, Promise, SuppressedError, Symbol, Iterator */
+
 
 function __esDecorate(ctor, descriptorIn, decorators, contextIn, initializers, extraInitializers) {
     function accept(f) { if (f !== void 0 && typeof f !== "function") throw new TypeError("Function expected"); return f; }
@@ -82,6 +84,7 @@ var ResultState;
 })(ResultState || (ResultState = {}));
 
 // type: class
+// description: Abstract class implementing the ITResult interface.
 /**
  * Abstract class representing a result that can be either a success or an error.
  */
@@ -130,6 +133,7 @@ class ATresult {
 }
 
 // type: class
+// description: Class representing a successful result.
 /**
  * Class representing a successful result.
  * @template TSuccess - The type of the success value.
@@ -231,6 +235,7 @@ class Success extends ATresult {
 }
 
 // type: class
+// description: Class representing a error result.
 /**
  * Class representing a failed result.
  * @template TSuccess - The type of the success value.
@@ -333,6 +338,7 @@ class Fail extends ATresult {
 }
 
 // type: functions
+// description: Functions to handle risky operations by converting exceptions into Result types.
 /**
  * Handles synchronous risky operations by converting exceptions into Result types.
  * @param this The context in which the original function is called.
@@ -351,6 +357,7 @@ function riskySync(original, ...args) {
 }
 
 // type: decorators
+// description: Decorators to handle risky operations by converting exceptions into Result types.
 /**
  * Decorator to handle risky operations by converting exceptions into Result types.
  * @returns A method decorator that wraps the original method with error handling.
@@ -367,6 +374,7 @@ function Risky() {
 }
 
 // type: decorators
+// description: Decorators to handle risky operations by converting exceptions into Result types.
 /**
  * Decorator to handle risky operations by converting exceptions into Result types.
  * Use with HappyPath or ErrorPath to handle the respective paths.
@@ -384,6 +392,7 @@ function RiskyPath() {
 }
 
 //type: functions
+//description: Functions to handle error path operations by executing a callback on errored results.
 /**
  * Handles the error path for synchronous functions by executing a callback on errored results.
  * @param this The context in which the original function is called.
@@ -404,6 +413,7 @@ function errorPathSync(original, path, ...args) {
 }
 
 //type: decorators
+//description: Decorator to handle error path operations by executing a callback on errored results.
 /**
  * Decorator to handle error path operations by executing a callback on errored results.
  * @param fn Error path callback to be executed on errored results.
@@ -462,7 +472,7 @@ function isObject(item) {
  * @param source L'objet source (qui écrase la cible).
  * @returns L'objet cible fusionné.
  */
-function deepMerge(target, source) {
+function deepMerge$1(target, source) {
     // Si l'un des deux n'est pas un objet, on retourne la source (écrasement)
     if (!isObject(target) || !isObject(source)) {
         return source;
@@ -478,7 +488,7 @@ function deepMerge(target, source) {
         }
         else if (isObject(targetValue) && isObject(sourceValue)) {
             // Récursion pour les objets imbriqués
-            output[key] = deepMerge(targetValue, sourceValue);
+            output[key] = deepMerge$1(targetValue, sourceValue);
         }
         else {
             // Assignation directe pour les primitives
@@ -508,7 +518,7 @@ let BnumConfig = (() => {
          * À appeler au démarrage si une config globale existe.
          */
         static Initialize(overrides) {
-            _currentConfig = deepMerge(_currentConfig, overrides);
+            _currentConfig = deepMerge$1(_currentConfig, overrides);
             return ATresult.Ok();
         }
         static Get(key) {
@@ -609,6 +619,55 @@ function toUfloat(n) {
 }
 
 /**
+ * Classe utilitaire pour générer des nombres et des chaînes aléatoires.
+ */
+class Random {
+    /**
+     * Génère un entier aléatoire entre deux bornes.
+     * @param min Valeur minimale incluse
+     * @param max Valeur maximale exclue
+     * @returns Un entier aléatoire
+     */
+    static intRange(min, max) {
+        min = toInt(Math.ceil(min));
+        max = toInt(Math.floor(max));
+        return toInt(~~(Math.random() * (max - min) + min));
+    }
+    /**
+     * Génère un nombre à virgule flottante aléatoire entre deux bornes.
+     * @param min Valeur minimale
+     * @param max Valeur maximale
+     * @returns Un nombre aléatoire
+     */
+    static range(min, max) {
+        return Math.random() * (max - min) + min;
+    }
+    /**
+     * @deprecated utilisez {@link Random.randomString} plutôt.
+     * @param size Taille de la chaîne aléatoire
+     * @returns Une chaîne aléatoire
+     */
+    static random_string(size) {
+        return this.randomString(size);
+    }
+    /**
+     * Génère une chaîne de caractères aléatoire de la longueur indiquée.
+     * @param size Taille de la chaîne
+     * @returns Une chaîne aléatoire composée de lettres minuscules
+     */
+    static randomString(size) {
+        const ALPHA = 'abcdefghijklmnopqrstuvwxyz';
+        const ALPHA_MIN = toInt(0);
+        const ALPHA_MAX = toInt(ALPHA.length);
+        const chars = [];
+        for (let index = 0; index < size; ++index) {
+            chars.push(ALPHA[this.intRange(ALPHA_MIN, ALPHA_MAX)]);
+        }
+        return chars.join(EMPTY_STRING);
+    }
+}
+
+/**
  * Vérifie si une valeur inconnue est une chaîne de caractères non vide.
  *
  * Une chaîne composée uniquement d'espaces blancs est considérée comme vide.
@@ -624,6 +683,39 @@ function toUfloat(n) {
  * isNonEmptyString(null)     // → false
  * ```
  */
+/**
+ * Vérifie si une valeur est un objet plain, c'est-à-dire un objet littéral
+ * ou créé via `Object.create(null)`, sans prototype de classe custom.
+ *
+ * Sont exclus : `null`, les tableaux, et toute instance de classe
+ * (`Date`, `RegExp`, `Map`, `Set`, `Error`, classes custom, etc.).
+ *
+ * Contrairement à {@link isObject} qui n'exclut que `null` et les tableaux,
+ * cette fonction garantit que la valeur est un objet plain sûr à itérer
+ * clé par clé, sans effets de bord liés à un prototype custom.
+ *
+ * @param item - La valeur à tester.
+ * @returns `true` si `item` est un objet plain, affinant le type en `Record<string, unknown>`.
+ *
+ * @example
+ * ```ts
+ * isPlainObject({ a: 1 })          // → true
+ * isPlainObject(Object.create(null)) // → true
+ * isPlainObject([1, 2])            // → false
+ * isPlainObject(new Date())        // → false
+ * isPlainObject(new Map())         // → false
+ * isPlainObject(null)              // → false
+ * isPlainObject(new MyClass())     // → false
+ * ```
+ */
+function isPlainObject(item) {
+    if (item === null || typeof item !== "object" || Array.isArray(item))
+        return false;
+    const proto = Object.getPrototypeOf(item);
+    if (proto === null)
+        return true;
+    return proto === Object.prototype;
+}
 /**
  * Vérifie si une valeur n'est ni `null` ni `undefined`.
  *
@@ -673,6 +765,105 @@ function isDefined(item) {
  */
 function isNullOrUndefined$1(item) {
     return !isDefined(item);
+}
+
+/**
+ * Renvoie le premier élément du tableau ou `null` si vide.
+ *
+ * @typeParam T - Type des éléments.
+ * @param arr - Tableau source.
+ * @returns Le premier élément ou `null`.
+ */
+function first(arr) {
+    if (arr.length === 0)
+        return null;
+    return arr[0];
+}
+/**
+ * Combine deux tableaux en un tableau de paires, en s'arrêtant au tableau le plus court.
+ *
+ * Chaque élément du tableau résultant est un tuple `[A, B]` associant
+ * l'élément de `a` et celui de `b` au même index.
+ * Les deux tableaux d'origine ne sont pas mutés.
+ *
+ * @typeParam A - Type des éléments du premier tableau.
+ * @typeParam B - Type des éléments du second tableau.
+ * @param a - Premier tableau source.
+ * @param b - Second tableau source.
+ * @returns Un tableau de tuples `[A, B]` de longueur `Math.min(a.length, b.length)`.
+ *
+ * @example
+ * ```ts
+ * zip([1, 2, 3], ['a', 'b', 'c']) // → [[1, 'a'], [2, 'b'], [3, 'c']]
+ * zip([1, 2, 3], ['a', 'b'])      // → [[1, 'a'], [2, 'b']]  (s'arrête au plus court)
+ * zip([], [1, 2, 3])              // → []
+ * ```
+ */
+function zip(a, b) {
+    const len = Math.min(a.length, b.length);
+    const result = new Array(len);
+    for (let i = 0; i < len; ++i) {
+        result[i] = [a[i], b[i]];
+    }
+    return result;
+}
+
+/**
+ * Implémentation générique de `pipe` qui enchaîne un nombre arbitraire de fonctions.
+ *
+ * @param value Valeur initiale.
+ * @param fns Liste des fonctions à appliquer successivement.
+ * @returns Valeur résultante après application de toutes les fonctions.
+ */
+function pipe(value, ...fns) {
+    return fns.reduce((acc, fn) => fn(acc), value);
+}
+
+/**
+ * Fusionne `source` dans `target` de façon récursive et retourne un nouvel objet.
+ *
+ * Les objets plains imbriqués sont fusionnés récursivement. Les tableaux,
+ * les valeurs primitives et les instances de classes (`Date`, `Map`, etc.)
+ * de `source` écrasent ceux de `target`. Les propriétés présentes dans
+ * `target` mais absentes de `source` sont conservées.
+ * Les deux objets d'origine ne sont pas mutés.
+ *
+ * Les clés sensibles (`__proto__`, `constructor`, `prototype`) sont ignorées
+ * pour prévenir toute pollution de prototype.
+ *
+ * @typeParam T - Type de l'objet cible.
+ * @typeParam U - Type de l'objet source.
+ * @param target - L'objet de base.
+ * @param source - L'objet dont les propriétés sont fusionnées dans `target`.
+ * @returns Un nouvel objet de type `T & U` résultant de la fusion récursive.
+ *
+ * @example
+ * ```ts
+ * deepMerge({ a: 1, b: { c: 2, d: 3 } }, { b: { c: 99 } })
+ * // → { a: 1, b: { c: 99, d: 3 } }
+ *
+ * deepMerge({ a: [1, 2] }, { a: [3, 4, 5] })
+ * // → { a: [3, 4, 5] }  (tableau écrasé, pas fusionné)
+ *
+ * deepMerge({ d: new Date('2020') }, { d: new Date('2024') })
+ * // → { d: Date(2024) }  (instance écrasée, pas fusionnée)
+ * ```
+ */
+function deepMerge(target, source) {
+    const result = { ...target };
+    for (let i = 0, keys = Object.keys(source), len = keys.length; i < len; ++i) {
+        const key = keys[i];
+        if (key === "__proto__" || key === "constructor" || key === "prototype") {
+            continue;
+        }
+        const targetValue = result[key];
+        const sourceValue = source[key];
+        if (isPlainObject(targetValue) && isPlainObject(sourceValue))
+            result[key] = deepMerge(targetValue, sourceValue);
+        else
+            result[key] = sourceValue;
+    }
+    return result;
 }
 
 /**
@@ -769,7 +960,7 @@ const Uint = createBrandedProxy(toUint, { 0: 0, 1: 1, 2: 2 });
  * const n = Int[-42]; // int
  * ```
  */
-createBrandedProxy(toInt, { 0: 0, 1: 1, '-1': -1 });
+const Int = createBrandedProxy(toInt, { 0: 0, 1: 1, '-1': -1 });
 /**
  * Proxy de conversion vers le type {@link float} (flottant signé).
  *
@@ -854,8 +1045,6 @@ function sleep(ms) {
 async function retry(fn, attempts, delay, signal) {
     let trys = UI_ZERO;
     while (true) {
-        if (signal?.aborted)
-            throw new Error("retry aborted");
         try {
             return await fn();
         }
@@ -869,7 +1058,6 @@ async function retry(fn, attempts, delay, signal) {
 }
 
 var css_248z$M = ":host([block]){display:block;flex:1;width:100%}:host(.flex){display:flex}:host(.center){align-items:center;justify-content:center;text-align:center}";
-var style$H = css_248z$M;
 
 class BnumDOM {
     /**
@@ -1837,8 +2025,11 @@ class BnumElement extends HTMLElement {
 /**
  * Style commun à tous les BnumElement.
  */
-const BASE_STYLE = BnumElement.ConstructCSSStyleSheet(style$H);
+const BASE_STYLE = BnumElement.ConstructCSSStyleSheet(css_248z$M);
 
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 class RotomecaCookies {
     /**
      * Récupère la valeur d'un cookie par son nom
@@ -1876,6 +2067,9 @@ class RotomecaCookies {
     }
 }
 
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /**
  *  Classe pour gérer les métadonnées du document HTML (titre, balises meta).
  */
@@ -1897,7 +2091,7 @@ class RotomecaMeta {
      * @param content Contenu de la balise meta description
      */
     setDescription(content) {
-        return this.#updateMeta('name', 'description', content);
+        return this.#_updateMeta('name', 'description', content);
     }
     /**
      * Définit une balise OpenGraph (property="og:image")
@@ -1905,7 +2099,7 @@ class RotomecaMeta {
      * @param content Valeur de la propriété
      */
     setOgTag(property, content) {
-        return this.#updateMeta('property', `og:${property}`, content);
+        return this.#_updateMeta('property', `og:${property}`, content);
     }
     /**
      * Méthode générique interne pour créer ou mettre à jour une balise meta
@@ -1914,7 +2108,7 @@ class RotomecaMeta {
      * @param content Contenu de la balise meta
      * @private
      */
-    #updateMeta(attrKey, attrValue, content) {
+    #_updateMeta(attrKey, attrValue, content) {
         let tag = document.querySelector(`meta[${attrKey}="${attrValue}"]`);
         if (!tag) {
             tag = document.createElement('meta');
@@ -1926,6 +2120,9 @@ class RotomecaMeta {
     }
 }
 
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 class RotomecaScripts {
     /**
      * Cache pour ne pas charger 2 fois le même script
@@ -1963,6 +2160,9 @@ class RotomecaScripts {
     }
 }
 
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /**
  * Gère un ensemble de feuilles de style CSS dynamiques pour l'application.
  * Permet d'ajouter, supprimer et mettre à jour des règles CSS à la volée.
@@ -2107,6 +2307,9 @@ class RotomecaStyleSheets {
     }
 }
 
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /**
  * Singleton pour accéder aux feuilles de style dynamiques de l'application.
  */
@@ -2166,306 +2369,923 @@ class RotomecaDocument {
     }
 }
 
-function getDefaultExportFromCjs (x) {
-	return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, 'default') ? x['default'] : x;
+/**
+ * Implémentation concrète de {@link IEventData}.
+ *
+ * @typeParam TArgs - Tuple représentant les types des arguments du callback.
+ *                    Par défaut `any[]`.
+ * @typeParam T - Type du callback, doit étendre `Func<TArgs>`.
+ *               Par défaut `Func<TArgs>`.
+ *
+ * @example
+ * ```ts
+ * const data = new EventData((msg: string) => console.log(msg), 'bonjour');
+ * const event = new EventHandler();
+ * event.push(data);
+ * ```
+ *
+ * @implements {IEventData}
+ */
+class EventData {
+    /**
+     * Crée une instance de {@link EventData}.
+     *
+     * @param callback - Le callback à encapsuler.
+     * @param args - Les arguments par défaut transmis au callback à chaque appel.
+     */
+    constructor(callback, ...args) {
+        this.callback = callback;
+        this.args = args;
+    }
 }
-
-var event = {exports: {}};
 
 /**
- * @template T
- * @callback OnCallbackAddedCallback
- * @param {string} key
- * @param {T} callbackAdded
- * @return {void}
+ * Implémentation abstraite de {@link IEventHandler}.
+ *
+ * Fournit toute la logique commune aux gestionnaires d'événements :
+ * gestion de la liste des callbacks, génération des clés, déclenchement
+ * des événements d'observation (`onHandlerAdded`, `onHandlerRemoved`,
+ * `onHandlerCleared`).
+ *
+ * Les classes concrètes n'ont qu'à implémenter {@link invoke} et les trois
+ * méthodes d'initialisation des événements d'observation.
+ *
+ * @typeParam TArgs - Tuple représentant les types des arguments transmis
+ *                    aux callbacks lors de l'appel. Par défaut `any[]`.
+ * @typeParam T - Type des callbacks attachés à l'événement,
+ *               doit étendre `Func<TArgs>`. Par défaut `Func<TArgs>`.
+ *
+ * @see {@link IEventHandler}
+ * @abstract
  */
-
-var JsEvent_1;
-var hasRequiredJsEvent;
-
-function requireJsEvent () {
-	if (hasRequiredJsEvent) return JsEvent_1;
-	hasRequiredJsEvent = 1;
-	/**
-	 * @template T
-	 * @callback OnCallbackRemovedCallback
-	 * @param {string} key
-	 * @param {T} callbackRemoved
-	 * @return {void}
-	 */
-
-	/**
-	 * @class
-	 * @classdesc Contient les données d'un callback. La fonction et les arguments.
-	 * @template T
-	 * @package
-	 */
-	class JsEventData {
-	  /**
-	   * T doit être une fonction
-	   * @param {T} callback Fonction qui sera appelé
-	   * @param {Array} args Arguments à ajouter lorsque la fonction sera appelé
-	   */
-	  constructor(callback, args) {
-	    /**
-	     * Fonction qui sera appelé
-	     * @type {T}
-	     */
-	    this.callback = callback;
-	    /**
-	     * Arguments à ajouter lorsque la fonction sera appelé
-	     * @type {Array}
-	     */
-	    this.args = args;
-	  }
-	}
-
-	/**
-	 * @class
-	 * @classdesc Représente un évènement. On lui ajoute ou supprime des callbacks, puis on les appelle les un après les autres.
-	 * @template T
-	 */
-	class JsEvent {
-	  #_onnadded;
-	  #_onremoved;
-	  /**
-	   * Constructeur de la classe.
-	   */
-	  constructor() {
-	    /**
-	     * Liste des évènements à appeler
-	     * @type {Object<string, JsEventData<T>>}
-	     * @member
-	     */
-	    this.events = {};
-	  }
-
-	  /**
-	   * Fire when a callback is added
-	   * @type {JsEvent<OnCallbackAddedCallback<T>>}
-	   * @readonly
-	   * @event
-	   */
-	  get onadded() {
-	    if (!this.#_onnadded) this.#_onnadded = new JsEvent();
-
-	    return this.#_onnadded;
-	  }
-
-	  /**
-	   * Fire when a callback is removed
-	   * @type {JsEvent<OnCallbackRemovedCallback<T>>}
-	   * @event
-	   * @readonly
-	   */
-	  get onremoved() {
-	    if (!this.#_onremoved) this.#_onremoved = new JsEvent();
-
-	    return this.#_onremoved;
-	  }
-
-	  /**
-	   * Ajoute un callback
-	   * @param {T} event Callback qui sera appelé lors de l'appel de l'évènement
-	   * @param  {...any} args Liste des arguments qui seront passé aux callback
-	   * @returns {string} Clé créée
-	   * @fires JsEvent.onadded
-	   */
-	  push(event, ...args) {
-	    const key = this.#_generateKey();
-	    this.add(key, event, ...args);
-	    return key;
-	  }
-
-	  /**
-	   * Ajoute un callback avec un clé qui permet de le retrouver plus tard
-	   * @param {string} key Clé de l'évènement
-	   * @param {T} event Callback qui sera appelé lors de l'appel de l'évènement
-	   * @param  {...any} args Liste des arguments qui seront passé aux callback
-	   * @fires JsEvent.onadded
-	   */
-	  add(key, event, ...args) {
-	    this.events[key] = new JsEventData(event, args);
-	    this.onadded.call(key, this.events[key]);
-	  }
-
-	  /**
-	   * Vérifie si une clé éxiste
-	   * @param {string} key
-	   * @returns {boolean}
-	   */
-	  has(key) {
-	    return !!this.events[key];
-	  }
-
-	  /**
-	   * Supprime un callback
-	   * @param {string} key Clé
-	   * @fires JsEvent.onremoved
-	   */
-	  remove(key) {
-	    this.onremoved.call(key, this.events[key]);
-	    this.events[key] = null;
-	  }
-
-	  /**
-	   * Renvoie si il y a des évènements ou non.
-	   * @returns {boolean}
-	   */
-	  haveEvents() {
-	    return this.count() > 0;
-	  }
-
-	  /**
-	   * Affiche le nombre d'évènements
-	   * @returns {number}
-	   */
-	  count() {
-	    return Object.keys(this.events).length;
-	  }
-
-	  /**
-	   * Appèle les callbacks
-	   * @param  {...any} params Paramètres à envoyer aux callbacks
-	   * @returns {null | any | Array}
-	   */
-	  call(...params) {
-	    let results = {};
-	    const keys = Object.keys(this.events);
-
-	    if (keys.length !== 0) {
-	      for (let index = 0, len = keys.length; index < len; ++index) {
-	        const key = keys[index];
-
-	        if (this.events[key]) {
-	          const { args, callback } = this.events[key];
-
-	          if (callback)
-	            results[key] = this.#_call_callback(
-	              callback,
-	              ...[...args, ...params],
-	            );
-	        }
-	      }
-	    }
-
-	    switch (Object.keys(results).length) {
-	      case 0:
-	        return null;
-	      case 1:
-	        return results[Object.keys(results)[0]];
-	      default:
-	        return results;
-	    }
-	  }
-
-	  /**
-	   * Vide la classe
-	   */
-	  clear() {
-	    this.events = {};
-	  }
-
-	    /**
-	   * Lance un callback
-	   * @param {T} callback Callback à appeler
-	   * @param  {...any} args Paramètres à envoyer aux callbacks
-	   * @returns {*}
-	   * @private
-	   */
-	  #_call_callback(callback, ...args) {
-	    return callback(...args);
-	  }
-
-	  /**
-	   * Génère une clé pour l'évènement
-	   * @private
-	   * @returns {string}
-	   */
-	  #_generateKey() {
-	    const g_key = Math.random() * (this.count() + 10);
-
-	    let ae = false;
-	    for (const key in this.events) {
-	      if (Object.hasOwnProperty.call(this.events, key)) {
-	        if (key === g_key) {
-	          ae = true;
-	          break;
-	        }
-	      }
-	    }
-
-	    if (ae) return this.#_generateKey();
-	    else return g_key;
-	  }
-	}
-
-	JsEvent_1 = JsEvent;
-	return JsEvent_1;
+class AEventHandler {
+    /** Dictionnaire interne des callbacks indexés par clé. */
+    #_callbacks = new Map();
+    /**
+     * Instance lazy de l'événement d'observation des ajouts.
+     * Initialisée uniquement lors du premier accès à {@link onHandlerAdded}.
+     */
+    #_handlerAdded;
+    /**
+     * Instance lazy de l'événement d'observation des suppressions unitaires.
+     * Initialisée uniquement lors du premier accès à {@link onHandlerRemoved}.
+     */
+    #_handlerRemoved;
+    /**
+     * Instance lazy de l'événement d'observation des effacements globaux.
+     * Initialisée uniquement lors du premier accès à {@link onHandlerCleared}.
+     */
+    #_handlerCleared;
+    /**
+     * Retourne la liste des clés des callbacks actuellement enregistrés.
+     *
+     * @example
+     * ```ts
+     * const keys = event.keys; // ['handler1', 'handler2']
+     * ```
+     */
+    get keys() {
+        return [...this.#_callbacks.keys()];
+    }
+    /**
+     * Événement déclenché chaque fois qu'un handler est ajouté
+     * via {@link add} ou {@link push}.
+     *
+     * Initialisé de façon lazy via {@link _p_initOnHandlerAdded} lors du
+     * premier accès — aucun coût si personne ne s'y abonne.
+     *
+     * @example
+     * ```ts
+     * event.onHandlerAdded.push((key, cb) => {
+     *   console.log(`Handler "${key}" ajouté`);
+     * });
+     * ```
+     *
+     * @see {@link HandlerAddedCallback}
+     */
+    get onHandlerAdded() {
+        return (this.#_handlerAdded ??= this._p_initOnHandlerAdded());
+    }
+    /**
+     * Événement déclenché chaque fois qu'un handler est retiré via {@link remove}.
+     *
+     * Initialisé de façon lazy via {@link _p_initOnHandlerRemoved} lors du
+     * premier accès — aucun coût si personne ne s'y abonne.
+     *
+     * @example
+     * ```ts
+     * event.onHandlerRemoved.push((key, cb) => {
+     *   console.log(`Handler "${key}" retiré`);
+     * });
+     * ```
+     *
+     * @see {@link HandlerRemovedCallback}
+     */
+    get onHandlerRemoved() {
+        return (this.#_handlerRemoved ??= this._p_initOnHandlerRemoved());
+    }
+    /**
+     * Événement déclenché une seule fois lorsque tous les handlers sont
+     * supprimés via {@link clear}.
+     *
+     * Initialisé de façon lazy via {@link _p_initOnHandlerCleared} lors du
+     * premier accès — aucun coût si personne ne s'y abonne.
+     *
+     * @example
+     * ```ts
+     * event.onHandlerCleared.push((callbacks) => {
+     *   console.log(`${callbacks.length} handler(s) supprimé(s)`);
+     * });
+     * ```
+     *
+     * @see {@link HandlerClearedCallback}
+     */
+    get onHandlerCleared() {
+        return (this.#_handlerCleared ??= this._p_initOnHandlerCleared());
+    }
+    constructor() { }
+    /**
+     * Ajoute un callback en générant automatiquement une clé unique.
+     *
+     * @param event - Le callback à ajouter.
+     * @param args - Arguments par défaut transmis au callback à chaque appel.
+     * @returns La clé générée.
+     */
+    push(event, ...args) {
+        const key = this.#_generateKey();
+        this.add(key, event, ...args);
+        return key;
+    }
+    /**
+     * Ajoute un callback avec une clé spécifique.
+     *
+     * @param key - Clé identifiant le callback.
+     * @param event - Le callback à ajouter.
+     * @param args - Arguments par défaut transmis au callback à chaque appel.
+     * @returns L'instance courante pour permettre le chaînage.
+     */
+    add(key, event, ...args) {
+        this.#_callbacks.set(key, new EventData(event, ...args));
+        if (isDefined(this.#_handlerAdded) && this.onHandlerAdded.haveEvents())
+            this.onHandlerAdded.invoke(key, event);
+        return this;
+    }
+    /**
+     * Vérifie si un callback est enregistré sous la clé donnée.
+     *
+     * @param key - La clé à vérifier.
+     * @returns `true` si un callback existe pour cette clé, `false` sinon.
+     */
+    has(key) {
+        return this.#_callbacks.has(key);
+    }
+    /**
+     * Supprime le callback associé à la clé donnée et le retourne.
+     *
+     * Déclenche {@link onHandlerRemoved} si des observateurs sont abonnés.
+     *
+     * @param key - La clé du callback à supprimer.
+     * @returns Le callback supprimé, ou `null` si la clé n'existe pas.
+     */
+    remove(key) {
+        let element = null;
+        if (this.has(key)) {
+            element = this.#_callbacks.get(key);
+            this.#_callbacks.delete(key);
+            if (isDefined(this.#_handlerRemoved) &&
+                this.onHandlerRemoved.haveEvents())
+                this.onHandlerRemoved.invoke(key, element?.callback);
+        }
+        return element?.callback;
+    }
+    /**
+     * Indique si au moins un callback est enregistré.
+     *
+     * @returns `true` si l'événement a au moins un callback, `false` sinon.
+     */
+    haveEvents() {
+        return this.count() > 0;
+    }
+    /**
+     * Retourne le nombre de callbacks actuellement enregistrés.
+     *
+     * @returns Le nombre de callbacks sous forme de {@link uint}.
+     */
+    count() {
+        return toUint(this.#_callbacks.size);
+    }
+    /**
+     * Retourne les données associées à la clé donnée, ou `null` si la clé
+     * n'existe pas.
+     *
+     * Point d'accès protégé au dictionnaire interne — permet aux classes
+     * concrètes d'accéder aux données d'un callback sans exposer
+     * `#_callbacks` directement.
+     *
+     * @param key - La clé du callback à récupérer.
+     * @returns Les données du callback, ou `null` si la clé est absente.
+     * @protected
+     */
+    _p_get(key) {
+        if (this.has(key))
+            return this.#_callbacks.get(key);
+        return null;
+    }
+    /**
+     * Supprime tous les callbacks enregistrés en une seule opération O(1).
+     *
+     * Capture la liste des callbacks **avant** l'effacement, puis déclenche
+     * {@link onHandlerCleared} **après** — garantissant que la Map est vide
+     * avant la notification, sans risque de double déclenchement si un
+     * observateur appelle {@link add} dans son callback.
+     *
+     * @returns L'instance courante pour permettre le chaînage.
+     */
+    clear() {
+        const hasHandlers = isDefined(this.#_handlerCleared) && this.onHandlerCleared.haveEvents();
+        let invocationList = hasHandlers ? this.getInvocationList() : null;
+        this.#_callbacks.clear();
+        if (hasHandlers)
+            this.onHandlerCleared.invoke(invocationList ?? this.getInvocationList());
+        return this;
+    }
+    /**
+     * Retourne la liste des callbacks actuellement enregistrés, dans leur
+     * ordre d'enregistrement.
+     *
+     * Équivalent de
+     * [`Delegate.GetInvocationList()`](https://learn.microsoft.com/fr-fr/dotnet/api/system.delegate.getinvocationlist)
+     * en C#.
+     *
+     * @returns Un tableau contenant tous les callbacks enregistrés.
+     *
+     * @see {@link https://learn.microsoft.com/fr-fr/dotnet/api/system.delegate.getinvocationlist | Delegate.GetInvocationList() — C#}
+     */
+    getInvocationList() {
+        return pipe(this.#_callbacks.values(), Array.from, (callbacks) => callbacks.map(x => x.callback));
+    }
+    /**
+     * Génère une clé unique pour un nouveau callback.
+     *
+     * Utilise une chaîne aléatoire de longueur variable entre 5 et 20
+     * caractères. En cas de collision, rappelle récursivement jusqu'à
+     * obtenir une clé libre.
+     *
+     * @returns Une clé unique sous forme de chaîne de caractères.
+     * @private
+     */
+    #_generateKey() {
+        const g_key = Random.randomString(toUint(Random.intRange(Int[5], Int[20])));
+        if (this.#_callbacks.has(g_key))
+            return this.#_generateKey();
+        else
+            return g_key;
+    }
 }
 
-var JsCircularEvent_1;
-var hasRequiredJsCircularEvent;
-
-function requireJsCircularEvent () {
-	if (hasRequiredJsCircularEvent) return JsCircularEvent_1;
-	hasRequiredJsCircularEvent = 1;
-	const JsEvent = /*@__PURE__*/ requireJsEvent();
-
-	class JsCircularEvent extends JsEvent {
-	    constructor() {
-	        super();
-	    }
-
-	    call(param) {
-	        let results = param;
-	        const keys = Object.keys(this.events);
-
-	        if (keys.length !== 0) {
-	            for (let index = 0, len = keys.length; index < len; ++index) {
-	                const key = keys[index];
-
-	                if (this.events[key]) {
-	                    const { args, callback } = this.events[key];
-	                    results.defaultsParams = args;
-	                    if (callback){
-	                        results = {...results, ...this.#_call_callback(
-	                        callback,
-	                        results
-	                        ) ?? {}};
-	                    }
-	                }
-	            }
-	        }
-
-	        return results;
-	    }
-
-	  #_call_callback(callback, ...args) {
-	    return callback(...args);
-	  }
-	}
-
-	JsCircularEvent_1 = JsCircularEvent;
-	return JsCircularEvent_1;
+/**
+ * Implémentation concrète de {@link AEventHandler}.
+ *
+ * Gestionnaire d'événements typé inspiré du pattern
+ * [`event`](https://learn.microsoft.com/fr-fr/dotnet/csharp/programming-guide/events/)
+ * de C#. Chaque callback est appelé indépendamment — le résultat de l'un
+ * n'influence pas l'appel du suivant.
+ *
+ * Pour un comportement circulaire où chaque callback reçoit le résultat
+ * du précédent, utiliser {@link CircularEventHandler} à la place.
+ *
+ * @typeParam TArgs - Tuple représentant les types des arguments transmis
+ *                    aux callbacks lors de l'appel. Par défaut `any[]`.
+ * @typeParam T - Type des callbacks attachés à l'événement,
+ *               doit étendre `Func<TArgs>`. Par défaut `Func<TArgs>`.
+ *
+ * @example
+ * ```ts
+ * const onClick = new EventHandler<[MouseEvent]>();
+ *
+ * onClick.add('logger', (e) => console.log(e.clientX));
+ * onClick.add('tracker', (e) => analytics.track(e));
+ *
+ * onClick.invoke(new MouseEvent('click'));
+ * ```
+ *
+ * @see {@link https://learn.microsoft.com/fr-fr/dotnet/api/system.eventhandler-1 | EventHandler\<TEventArgs\> — C#}
+ */
+class EventHandler extends AEventHandler {
+    constructor() {
+        super();
+    }
+    /**
+     * Déclenche tous les callbacks enregistrés avec les arguments fournis.
+     *
+     * Chaque callback est appelé avec ses arguments par défaut suivis des
+     * arguments passés à `invoke`. Les callbacks sont appelés dans leur
+     * ordre d'enregistrement, indépendamment les uns des autres.
+     *
+     * Le résultat dépend du nombre de callbacks enregistrés :
+     * - `{ type: 'empty' }` si aucun callback n'est enregistré.
+     * - `{ type: 'single', value }` si un seul callback est enregistré.
+     * - `{ type: 'multiple', values }` si plusieurs callbacks sont enregistrés.
+     *
+     * @param params - Arguments transmis à chaque callback lors de l'appel.
+     * @returns Un {@link EventCallResult} décrivant le résultat de l'appel.
+     *
+     * @example
+     * ```ts
+     * const result = event.invoke('bonjour');
+     *
+     * switch (result.type) {
+     *   case 'empty':    break;
+     *   case 'single':   console.log(result.value); break;
+     *   case 'multiple': console.log(result.values); break;
+     * }
+     * ```
+     *
+     * @see {@link https://learn.microsoft.com/fr-fr/dotnet/api/system.delegate.invoke | Delegate.Invoke — C#}
+     */
+    invoke(...params) {
+        let results = {};
+        const keys = this.keys;
+        if (keys.length !== 0) {
+            for (let index = 0, len = keys.length; index < len; ++index) {
+                const key = keys[index];
+                const data = this._p_get(key);
+                if (isDefined(data)) {
+                    const { args, callback } = data;
+                    if (callback)
+                        results[key] = callback(...[...args, ...params]);
+                }
+            }
+        }
+        switch (Object.keys(results).length) {
+            case 0:
+                return { type: 'empty' };
+            case 1:
+                return {
+                    type: 'single',
+                    value: results[pipe(results, Object.keys, first)],
+                };
+            default:
+                return { type: 'multiple', values: results };
+        }
+    }
+    /**
+     * Déclenche tous les callbacks enregistrés et retourne leur résultat
+     * sous une forme simplifiée.
+     *
+     * @param args - Arguments transmis à chaque callback lors de l'appel.
+     * @returns `null` si aucun callback, la valeur directe si un seul,
+     *          un tableau de valeurs si plusieurs.
+     *
+     * @deprecated Utilisez {@link invoke} à la place. `invoke` retourne un
+     * {@link EventCallResult} discriminé qui permet de distinguer sans ambiguïté
+     * les trois cas, même si `ReturnType<T>` est lui-même un objet ou un tableau.
+     */
+    call(...args) {
+        const data = this.invoke(...args);
+        switch (data.type) {
+            case 'empty':
+                return null;
+            case 'single':
+                return data.value;
+            case 'multiple':
+                return [...Object.values(data.values)];
+            default:
+                throw new Error(`Le type ${data.type ?? 'null'} n'est pas pris en charge !`);
+        }
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerAdded}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerAdded() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerRemoved}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerRemoved() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerCleared}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerCleared() {
+        return new EventHandler();
+    }
+}
+/**
+ * Raccourci ergonomique vers {@link EventHandler} avec un seul générique.
+ *
+ * Permet d'instancier un gestionnaire d'événement en ne spécifiant que
+ * le type du callback, sans avoir à décomposer manuellement `TArgs` :
+ *
+ * ```ts
+ * // Avec EventDelegate — un seul générique
+ * const onClick = new EventDelegate<(e: MouseEvent) => void>();
+ *
+ * // Équivalent avec EventHandler — verbeux
+ * const onClick = new EventHandler<[MouseEvent], (e: MouseEvent) => void>();
+ * ```
+ *
+ * @typeParam T - Type du callback. `Parameters<T>` et `ReturnType<T>` sont
+ *               automatiquement extraits pour alimenter {@link EventHandler}.
+ *               Par défaut `Func`.
+ *
+ * @example
+ * ```ts
+ * type OnFrameCreatedCallback = (frame: FrameData) => void;
+ *
+ * const onFrameCreated = new EventDelegate<OnFrameCreatedCallback>();
+ * onFrameCreated.add('handler', (frame) => console.log(frame));
+ * onFrameCreated.invoke(frameData);
+ * ```
+ *
+ * @see {@link EventHandler} pour l'API complète avec contrôle fin des génériques
+ * @see {@link JsCircularEvent} pour la variante circulaire
+ */
+class EventDelegate extends EventHandler {
 }
 
-var hasRequiredEvent;
-
-function requireEvent () {
-	if (hasRequiredEvent) return event.exports;
-	hasRequiredEvent = 1;
-	const JsEvent = /*@__PURE__*/ requireJsEvent();
-	const JsCircularEvent = /*@__PURE__*/ requireJsCircularEvent();
-
-	event.exports = JsEvent;
-	event.exports.JsCircularEvent = JsCircularEvent;
-	return event.exports;
+/**
+ * Gestionnaire d'événements générique — version historique de {@link EventDelegate}.
+ *
+ * `JsEvent` accepte n'importe quelle signature de callback via `any[]` et délègue
+ * son {@link invoke} à un {@link EventDelegate} éphémère reconstruit à chaque appel.
+ * Cette reconstruction systématique est la principale raison de la dépréciation :
+ * elle est inutilement coûteuse et ne présente aucun avantage par rapport à
+ * l'utilisation directe de {@link EventDelegate} ou {@link EventHandler}.
+ *
+ * @typeParam TCallback - Type du callback. Doit étendre {@link Func}.
+ *                        Par défaut `Func`.
+ *
+ * @example
+ * ```ts
+ * // ❌ À éviter — classe dépréciée
+ * const event = new JsEvent<(msg: string) => void>();
+ * event.add('handler', (msg) => console.log(msg));
+ * event.invoke('bonjour');
+ *
+ * // ✅ Préférer
+ * const event = new EventDelegate<(msg: string) => void>();
+ * event.add('handler', (msg) => console.log(msg));
+ * event.invoke('bonjour');
+ * ```
+ *
+ * @see {@link EventDelegate} — remplaçant direct, un seul générique
+ * @see {@link EventHandler} — remplaçant avec contrôle fin des génériques
+ *
+ * @deprecated Utilisez {@link EventDelegate} ou {@link EventHandler} à la place.
+ */
+class JsEvent extends AEventHandler {
+    /**
+     * Crée une instance de {@link JsEvent}.
+     *
+     * @deprecated Instanciez {@link EventDelegate} ou {@link EventHandler} à la place.
+     */
+    constructor() {
+        super();
+    }
+    /**
+     * Déclenche tous les callbacks enregistrés avec les arguments fournis.
+     *
+     * Le résultat dépend du nombre de callbacks enregistrés :
+     * - `{ type: 'empty' }` si aucun callback n'est enregistré.
+     * - `{ type: 'single', value }` si un seul callback est enregistré.
+     * - `{ type: 'multiple', values }` si plusieurs callbacks sont enregistrés.
+     *
+     * @param args - Arguments transmis à chaque callback lors de l'appel.
+     *               Accepte n'importe quelle signature (`any[]`).
+     * @returns Un {@link EventCallResult} décrivant le résultat de l'appel.
+     *
+     * @example
+     * ```ts
+     * const event = new JsEvent<(n: number) => number>();
+     * event.add('double', (n) => n * 2);
+     *
+     * const result = event.invoke(5);
+     *
+     * if (result.type === 'single') {
+     *   console.log(result.value); // 10
+     * }
+     * ```
+     *
+     * @see {@link EventCallResult}
+     * @see {@link EventDelegate.invoke} pour l'implémentation sans reconstruction
+     */
+    invoke(...args) {
+        let event = new EventDelegate();
+        for (const [key, callback] of zip(this.keys, this.getInvocationList())) {
+            event.add(key, callback);
+        }
+        const result = event.invoke(...args);
+        event.clear();
+        return result;
+    }
+    /**
+     * Déclenche tous les callbacks enregistrés et retourne leur résultat
+     * sous une forme simplifiée.
+     *
+     * @typeParam TResult - Type de la valeur retournée par les callbacks.
+     *                      Par défaut `ReturnType<TCallback>`.
+     *
+     * @param args - Arguments transmis à chaque callback lors de l'appel.
+     * @returns `null` si aucun callback, la valeur directe si un seul,
+     *          un tableau de valeurs si plusieurs.
+     *
+     * @example
+     * ```ts
+     * const event = new JsEvent<() => string>();
+     * event.add('a', () => 'bonjour');
+     * event.add('b', () => 'monde');
+     *
+     * const result = event.call(); // ['bonjour', 'monde']
+     * ```
+     *
+     * @see {@link invoke} — variante typée retournant un {@link EventCallResult} discriminé
+     *
+     * @deprecated Utilisez {@link EventDelegate} ou {@link EventHandler} et leur méthode
+     * {@link EventHandler.invoke | invoke} qui retourne un {@link EventCallResult} discriminé,
+     * plus sûr à utiliser en TypeScript.
+     */
+    call(...args) {
+        const result = this.invoke(...args);
+        switch (result.type) {
+            case 'empty':
+                return null;
+            case 'single':
+                return result.value;
+            default:
+                return [...Object.values(result.values)];
+        }
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerAdded}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerAdded() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerRemoved}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerRemoved() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerCleared}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerCleared() {
+        return new EventHandler();
+    }
 }
 
-var eventExports = /*@__PURE__*/ requireEvent();
-var JsEvent = /*@__PURE__*/getDefaultExportFromCjs(eventExports);
+/**
+ * Gestionnaire d'événements circulaire — chaque callback reçoit et transforme
+ * le résultat du précédent.
+ *
+ * Contrairement à {@link EventHandler} où les callbacks sont indépendants,
+ * `CircularEventHandler` propage un record muté de callback en callback.
+ * Chaque résultat est mergé dans le record courant avant d'être transmis
+ * au callback suivant.
+ *
+ * Inspiré du pattern
+ * [`Middleware`](https://learn.microsoft.com/fr-fr/aspnet/core/fundamentals/middleware)
+ * de C# / ASP.NET Core, où chaque maillon de la chaîne peut enrichir
+ * la requête avant de la passer au suivant.
+ *
+ * @typeParam TRecord - Type du record transmis et muté entre les callbacks.
+ *                      Doit étendre `Record<string, unknown>`. Par défaut
+ *                      `Record<string, unknown>`.
+ * @typeParam T - Type des callbacks, doit retourner `Partial<TRecord>`.
+ *               Par défaut `Func<[TRecord], Partial<TRecord>>`.
+ *
+ * @example
+ * ```ts
+ * const pipeline = new CircularEventHandler<{ value: number }>();
+ *
+ * pipeline.add('double',  ({ value }) => ({ value: value * 2 }));
+ * pipeline.add('addTen',  ({ value }) => ({ value: value + 10 }));
+ *
+ * const result = pipeline.invoke({ value: 5 });
+ * // result.type  → 'record'
+ * // result.value → { value: 20 }  (5 * 2 = 10, puis 10 + 10 = 20)
+ * ```
+ *
+ * @see {@link EventHandler} pour un gestionnaire sans propagation de résultat
+ * @see {@link https://learn.microsoft.com/fr-fr/aspnet/core/fundamentals/middleware | Middleware — ASP.NET Core}
+ */
+class CircularEventHandler extends AEventHandler {
+    #_logger;
+    /**
+     *
+     * @param warnLogger Logger si un problème survient dans le {@link invoke}.
+     */
+    constructor(warnLogger = (...args) => {
+        console.warn(...args);
+    }) {
+        super();
+        this.#_logger = warnLogger || console.warn;
+    }
+    /**
+     * Déclenche la chaîne de callbacks en propageant un record muté de l'un
+     * à l'autre.
+     *
+     * Pour chaque callback enregistré, dans l'ordre d'enregistrement :
+     * 1. Les arguments par défaut du callback (s'ils sont un plain object)
+     *    sont mergés dans le record courant.
+     * 2. Le callback est appelé avec le record courant.
+     * 3. Si le résultat est un plain object, il est mergé dans le record courant
+     *    avant le prochain callback.
+     *
+     * Si `args_0` n'est pas un plain object, un avertissement est émis via
+     * `logger`, la valeur est wrappée dans `{ default: args_0 }` et la chaîne
+     * est exécutée normalement. Le résultat est alors de type `'other'`.
+     *
+     * @param args_0 - Le record initial transmis au premier callback.
+     * @returns Un {@link CircularEventCallResult} décrivant le résultat :
+     * - `{ type: 'empty' }` si aucun callback n'est enregistré.
+     * - `{ type: 'record', value }` si la chaîne s'est exécutée normalement.
+     * - `{ type: 'other', value, originalValue }` si `args_0` n'était pas
+     *   un plain object.
+     *
+     * @example
+     * ```ts
+     * const result = pipeline.invoke({ count: 0 });
+     *
+     * if (result.type === 'record') {
+     *   console.log(result.value.count);
+     * }
+     * ```
+     */
+    invoke(args_0) {
+        if (!this.haveEvents())
+            return { type: 'empty' };
+        if (!isPlainObject(args_0)) {
+            this.#_logger('Attention !', args_0, "n'est pas un objet ! Cela peut provoquer des effets inattendu !");
+            const result = this.invoke({ default: args_0 });
+            return {
+                type: 'other',
+                value: result.type === 'empty' ? null : result.value,
+                originalValue: args_0,
+            };
+        }
+        let results = { ...args_0 };
+        const keys = this.keys;
+        for (let index = 0, len = keys.length; index < len; ++index) {
+            const key = keys[index];
+            const data = this._p_get(key);
+            if (isDefined(data)) {
+                const { args, callback } = data;
+                if (callback) {
+                    const additionalArgs = args && args.length && isPlainObject(args[0]) ? args[0] : {};
+                    results = deepMerge(results, additionalArgs);
+                    const result = callback(results);
+                    if (isPlainObject(result))
+                        results = deepMerge(results, result);
+                }
+            }
+        }
+        return { type: 'record', value: results };
+    }
+    /**
+     * Déclenche la chaîne de callbacks et retourne le record final.
+     *
+     * Conserve la compatibilité avec l'ancienne API `JsCircularEvent.call()`.
+     * Préférer {@link invoke} qui retourne un {@link CircularEventCallResult}
+     * discriminé, plus sûr à utiliser en TypeScript.
+     *
+     * @param param - Le record initial transmis au premier callback.
+     * @returns Le record final après passage dans tous les callbacks,
+     *          ou `null` si aucun callback n'est enregistré.
+     *
+     * @deprecated Utilisez {@link invoke} à la place.
+     */
+    call(param) {
+        const result = this.invoke(param);
+        switch (result.type) {
+            case 'empty':
+                return null;
+            case 'record':
+                return result.value;
+            case 'other':
+                return result.value;
+        }
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerAdded}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerAdded() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerRemoved}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerRemoved() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerCleared}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerCleared() {
+        return new EventHandler();
+    }
+}
+/**
+ * Raccourci ergonomique vers {@link CircularEventHandler} conservant
+ * la même signature qu'à l'origine.
+ *
+ * Permet d'instancier un gestionnaire d'événement circulaire en ne
+ * spécifiant que le type du record propagé entre les callbacks :
+ *
+ * ```ts
+ * // Avec CircularEventDelegate
+ * const pipeline = new CircularEventDelegate<{ count: number }>();
+ *
+ * // Équivalent avec CircularEventHandler
+ * const pipeline = new CircularEventHandler<{ count: number }, (param: { count: number }) => Partial<{ count: number }>>();
+ * ```
+ *
+ * @typeParam TRecord - Type du record propagé entre les callbacks.
+ *                      Doit étendre `Record<string, unknown>`.
+ *                      Par défaut `Record<string, unknown>`.
+ *
+ * @example
+ * ```ts
+ * const pipeline = new CircularEventDelegate<{ count: number; label: string }>();
+ *
+ * pipeline.add('increment', (record) => ({ count: record.count + 1 }));
+ * pipeline.add('label',     (record) => ({ label: `count=${record.count}` }));
+ *
+ * const result = pipeline.invoke({ count: 0, label: '' });
+ * // result → { type: 'record', value: { count: 1, label: 'count=1' } }
+ * ```
+ *
+ * @see {@link CircularEventHandler} pour l'API complète
+ * @see {@link EventDelegate} pour la variante standard
+ */
+class CircularEventDelegate extends CircularEventHandler {
+}
+// /**
+//  * Alias de {@link CircularEventDelegate} conservé pour la compatibilité ascendante.
+//  *
+//  * @deprecated Utilisez {@link CircularEventDelegate} ou {@link CircularEventHandler} à la place.
+//  */
+// export const JsCircularEvent = CircularEventDelegate;
 
+/**
+ * Gestionnaire d'événements circulaire — version historique de {@link CircularEventDelegate}.
+ *
+ * `JsCircularEvent` propage un record muté de callback en callback, en déléguant
+ * chaque invocation à un {@link CircularEventDelegate} éphémère reconstruit à chaque appel.
+ * Cette reconstruction systématique est la principale raison de la dépréciation :
+ * elle est inutilement coûteuse et ne présente aucun avantage par rapport à
+ * l'utilisation directe de {@link CircularEventDelegate}.
+ *
+ * Si `args[0]` n'est pas un plain object, il est silencieusement remplacé par `{}`
+ * avant d'être transmis à la chaîne — contrairement à {@link CircularEventDelegate}
+ * qui émet un avertissement et encapsule la valeur dans `{ default: valeur }`.
+ *
+ * @typeParam TCallback - Type du callback. Doit étendre {@link Func}.
+ *                        Par défaut `Func<[Record<string, unknown>], Record<string, unknown>>`.
+ *
+ * @example
+ * ```ts
+ * // ❌ À éviter — classe dépréciée
+ * const event = new JsCircularEvent<(p: { count: number }) => { count: number }>();
+ * event.add('increment', ({ count }) => ({ count: count + 1 }));
+ * event.invoke({ count: 0 });
+ *
+ * // ✅ Préférer
+ * const event = new CircularEventDelegate<{ count: number }>();
+ * event.add('increment', ({ count }) => ({ count: count + 1 }));
+ * event.invoke({ count: 0 });
+ * ```
+ *
+ * @see {@link CircularEventDelegate} — remplaçant direct
+ * @see {@link CircularEventHandler} — remplaçant avec contrôle fin des génériques
+ *
+ * @deprecated Utilisez {@link CircularEventDelegate} ou {@link CircularEventHandler} à la place.
+ */
+class JsCircularEvent extends AEventHandler {
+    /**
+     * Déclenche la chaîne de callbacks en propageant un record muté de l'un à l'autre.
+     *
+     * Construit à chaque appel un {@link CircularEventDelegate} éphémère, y transfère
+     * tous les callbacks enregistrés dans leur ordre d'enregistrement, déclenche
+     * la propagation, puis efface le délégué temporaire.
+     *
+     * Si `args[0]` n'est pas un plain object, il est silencieusement remplacé par `{}`
+     * — la chaîne s'exécute alors sur un record vide.
+     *
+     * @param args - Arguments transmis à la chaîne. Seul `args[0]` est utilisé comme
+     *               record initial ; les arguments suivants sont ignorés.
+     * @returns Un {@link CircularEventCallResult} décrivant le résultat :
+     * - `{ type: 'empty' }` si aucun callback n'est enregistré.
+     * - `{ type: 'record', value }` si la chaîne s'est exécutée normalement.
+     *
+     * @example
+     * ```ts
+     * const event = new JsCircularEvent<(p: { value: number }) => { value: number }>();
+     * event.add('double', ({ value }) => ({ value: value * 2 }));
+     *
+     * const result = event.invoke({ value: 5 });
+     *
+     * if (result.type === 'record') {
+     *   console.log(result.value); // { value: 10 }
+     * }
+     * ```
+     *
+     * @see {@link CircularEventDelegate.invoke} pour l'implémentation sans reconstruction
+     */
+    invoke(...args) {
+        let param = args?.[0] ?? {};
+        if (!isPlainObject(param))
+            param = {};
+        const event = new CircularEventDelegate();
+        for (const [key, callback] of zip(this.keys, this.getInvocationList())) {
+            event.add(key, callback);
+        }
+        const result = event.invoke(param);
+        event.clear();
+        return result;
+    }
+    /**
+     * Déclenche la chaîne de callbacks et retourne le record final.
+     *
+     * @param param - Le record initial transmis au premier callback.
+     *                Si ce n'est pas un plain object, la chaîne s'exécute sur `{}`.
+     * @param args - Arguments supplémentaires — ignorés, conservés pour la
+     *               compatibilité avec l'ancienne signature.
+     * @returns Le record final après passage dans tous les callbacks,
+     *          ou `null` si aucun callback n'est enregistré.
+     *
+     * @throws {Error} Si {@link invoke} retourne un résultat de type `'other'` —
+     *                 état normalement inatteignable puisque {@link invoke} garantit
+     *                 que le paramètre transmis est toujours un plain object.
+     *
+     * @see {@link invoke} — variante retournant un {@link CircularEventCallResult} discriminé
+     *
+     * @deprecated Utilisez {@link CircularEventDelegate} ou {@link CircularEventHandler}
+     * et leur méthode {@link CircularEventDelegate.invoke | invoke} à la place.
+     */
+    call(param, ...args) {
+        const result = this.invoke(param, ...args);
+        switch (result.type) {
+            case 'empty':
+                return null;
+            case 'record':
+                return result.value;
+            default:
+                throw new Error(`État inattendu : invoke() a retourné le type '${result.type}'. ` +
+                    `Cela ne devrait pas se produire car invoke() garantit un plain object en entrée.`);
+        }
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerAdded}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerAdded() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerRemoved}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerRemoved() {
+        return new EventHandler();
+    }
+    /**
+     * Initialise l'instance de {@link onHandlerCleared}.
+     * @returns Une nouvelle instance de {@link EventHandler}.
+     * @protected
+     */
+    _p_initOnHandlerCleared() {
+        return new EventHandler();
+    }
+}
+
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /**
  * Représente une règle CSS composée d'un sélecteur et de propriétés.
  * Permet d'ajouter ou de retirer dynamiquement des propriétés.
@@ -2490,7 +3310,7 @@ class RotomecaCssRule {
      * Événement déclenché lors d'une modification de la règle.
      */
     get onUpdate() {
-        return (this.#_onUpdate ??= new JsEvent());
+        return (this.#_onUpdate ??= new EventDelegate());
     }
     /**
      * @param selectorText Sélecteur CSS de la règle.
@@ -2561,10 +3381,13 @@ class RotomecaCssRule {
      */
     #_notifyParent() {
         if (this.#_onUpdate && this.#_onUpdate.count() > 0)
-            this.#_onUpdate.call();
+            this.#_onUpdate.invoke();
     }
 }
 
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 /**
  * Représente une propriété CSS (nom, valeur, important).
  * Permet de notifier les changements de valeur.
@@ -2594,7 +3417,7 @@ class RotomecaCssProperty {
      * Événement déclenché lors d'une modification de la propriété.
      */
     get event() {
-        return (this.#_listeners ??= new JsEvent());
+        return (this.#_listeners ??= new EventDelegate());
     }
     /**
      * @param name Nom de la propriété CSS.
@@ -3574,35 +4397,6 @@ class SchedulerArray {
  * @internal
  */
 const listenersCacheKey = Symbol('listenersCache');
-/**
- * Décorateur d'accesseur automatique pour gérer des instances de `JsEvent`.
- *
- * Ce décorateur transforme un accesseur (auto-accessor) en une propriété gérée,
- * assurant une instanciation unique (Singleton par propriété) et une gestion du cache.
- * Il empêche également l'écrasement accidentel de l'événement via le setter.
- *
- * @template TCallback Signature de la fonction callback de l'événement.
- * @template This Type de l'instance de la classe parente.
- *
- * @param initializator - (Optionnel) Fonction exécutée une seule fois à la création de l'événement pour le configurer.
- * @param options - (Optionnel) Configuration du comportement du listener (lazy loading, type d'événement).
- *
- * @returns Le décorateur d'accesseur de classe conforme à la norme ES Decorators (Stage 3).
- *
- * @throws {Error} Si une tentative d'assignation (setter) est effectuée sur la propriété décorée.
- *
- * @example
- * ```ts
- * class MyComponent {
- * @Listener((evt, instance) => evt.attach(instance.handleAction), { lazy: true })
- * accessor onAction: JsEvent<(val: string) => void>;
- *
- *  private handleAction(val: string) {
- *    console.log(val);
- *  }
- * }
- * ```
- */
 function Listener(initializator, options) {
     const { circular = false, lazy = true } = options ?? {};
     return function (_target, context) {
@@ -3640,7 +4434,7 @@ function _get(options) {
     const cache = (self[listenersCacheKey] ??= new Map());
     if (!cache.has(listenerCacheKey)) {
         const event = circular
-            ? new eventExports.JsCircularEvent()
+            ? new JsCircularEvent()
             : new JsEvent();
         if (initializator && initializator.name !== NoInitListener.name) {
             try {
@@ -3669,7 +4463,7 @@ function _get(options) {
  * class GraphNode {
  * // On souhaite activer le mode 'circular', sans logique d'initialisation spécifique.
  * @Listener(NoInitListener, { circular: true })
- * accessor links: JsEvent<LinkCallback>;
+ * accessor links: JsCircularEvent<LinkCallback>;
  * }
  * ```
  */
@@ -3725,10 +4519,8 @@ function OnIconChangeInitializer$1(event, self) {
 }
 
 var css_248z$L = "@font-face{font-family:Material Symbols Outlined;font-style:normal;font-weight:200;src:url(fonts/material-symbol-v2.woff2) format(\"woff2\")}.material-symbols-outlined{word-wrap:normal;-moz-font-feature-settings:\"liga\";-moz-osx-font-smoothing:grayscale;direction:ltr;display:inline-block;font-family:Material Symbols Outlined;font-size:24px;font-style:normal;font-weight:400;letter-spacing:normal;line-height:1;text-transform:none;white-space:nowrap}";
-var symbols = css_248z$L;
 
 var css_248z$K = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{font-size:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem));font-variation-settings:\"FILL\" var(--bnum-icon-fill,0),\"wght\" var(--bnum-icon-weight,300),\"GRAD\" var(--bnum-icon-grad,0),\"opsz\" var(--bnum-icon-opsz,24);font-weight:var(--bnum-icon-font-weight,var(--bnum-font-weight-normal,normal));height:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem));line-height:var(--bnum-icon-line-height,1);width:var(--bnum-icon-font-size,var(--bnum-font-size-xxl,1.5rem))}:host(:state(loading)){opacity:0}";
-var style$G = css_248z$K;
 
 /**
  * Classe CSS utilisée pour les icônes Material Symbols.
@@ -3738,18 +4530,18 @@ const ICON_CLASS = 'material-symbols-outlined';
  * Source de la police, extraite du même CSS que celui utilisé pour le rendu
  * (source unique) plutôt que dupliquée en dur ici.
  */
-const FONT_SRC = symbols.match(/url\(([^)]+)\)/)?.[1] ??
+const FONT_SRC = css_248z$L.match(/url\(([^)]+)\)/)?.[1] ??
     './skins/mel_elastic/fonts/material-symbol-v2.woff2';
 /**
  * Feuille de style CSS pour les icônes Material Symbols.
  */
-const SYMBOLS = BnumElement.ConstructCSSStyleSheet(symbols
+const SYMBOLS = BnumElement.ConstructCSSStyleSheet(css_248z$L
     .replaceAll(`.${ICON_CLASS}`, ':host')
     .replaceAll('fonts/material-symbol-v2.woff2', FONT_SRC));
 /**
  * Feuille de style propre au composant (`bnum-icon.less`).
  */
-const STYLE = BnumElement.ConstructCSSStyleSheet(style$G);
+const STYLE = BnumElement.ConstructCSSStyleSheet(css_248z$K);
 /** Nom de famille de la police Material Symbols. */
 const FONT_FAMILY = 'Material Symbols Outlined';
 /** Spécification utilisée pour interroger `document.fonts`. */
@@ -4103,8 +4895,7 @@ let HTMLBnumIcon = (() => {
 const REG_LIGHT_PICTURE_NAME = /(-light)\.(([\w\d]+)|\1?.+)$/;
 const REG_XSS_SAFE = /^[-.\w\s%()]+$/;
 
-var css_248z$J = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-font-size:var(--bnum-font-size-xl);border-radius:var(--bnum-button-border-radius,0);cursor:var(--bnum-button-cursor,pointer);display:var(--bnum-button-display,inline-block);font-weight:var(--bnum-button-font-weight,600);height:var(--bnum-button-height,-moz-fit-content);height:var(--bnum-button-height,fit-content);line-height:1.5rem;padding:var(--bnum-button-padding,.5rem 1rem);transition:background-color .2s ease,color .2s ease;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(rounded)){border-radius:var(--bnum-button-rounded-border-radius,5px)}:host(:state(without-icon)){padding-bottom:var(--bnum-button-without-icon-padding-bottom,7.5px);padding-top:var(--bnum-button-without-icon-padding-top,7.5px)}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:var(--bnum-button-disabled-opacity,.6);pointer-events:var(--bnum-button-disabled-pointer-events,none)}:host(:state(loading)){cursor:progress}:host(:state(icon)){--bnum-button-icon-gap:var(--custom-bnum-button-icon-margin,var(--bnum-space-s,10px))}:host(:state(icon))>.wrapper{align-items:center;display:flex;flex-direction:row;gap:var(--bnum-button-icon-gap);justify-content:var(--bnum-button-justify-content,center)}:host(:state(icon-pos-left)) .wrapper{flex-direction:row-reverse}:host(:focus-visible){outline:solid 2px var(--bnum-color-focus,#0969da);outline-offset:2px}:host>.wrapper{align-items:var(--bnum-button-wrapper-align-items,center);display:var(--bnum-button-wrapper-display,flex)}:host bnum-icon.icon{display:var(--bnum-button-icon-display,flex)}:host bnum-icon.icon.hidden{display:none}:host bnum-icon.loader{display:var(--bnum-button-loader-display,flex)}:host(:is(:state(loading):state(without-icon-loading))) slot{display:none}@keyframes spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host .loader,:host .spin,:host(:state(loading)) .icon{animation:spin var(--bnum-button-spin-duration,.75s) var(--bnum-button-spin-timing,linear) var(--bnum-button-spin-iteration,infinite)}:host(:state(hide-text-on-small)) .slot,:host(:state(hide-text-on-touch)) .slot{display:var(--size-display-state,inline-block)}:host(:state(hide-text-on-small)) .icon,:host(:state(hide-text-on-touch)) .icon{margin-left:var(--size-margin-left-state,var(--custom-button-icon-margin-left))!important;margin-right:var(--size-margin-right-state,var(--custom-button-icon-margin-right))!important}:host .hidden,:host [hidden]{display:none!important}:host(:state(primary)){background-color:var(--bnum-button-primary-background-color,var(--bnum-color-primary));border:var(--bnum-button-primary-border,solid thin var(--bnum-button-primary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-primary-text-color,var(--bnum-text-on-primary))}:host(:state(primary):hover){background-color:var(--bnum-button-primary-hover-background-color,var(--bnum-color-primary-hover));border:var(--bnum-button-primary-hover-border,solid thin var(--bnum-button-primary-hover-border-color,var(--bnum-color-primary-hover)));color:var(--bnum-button-primary-hover-text-color,var(--bnum-text-on-primary-hover))}:host(:state(primary):active){background-color:var(--bnum-button-primary-active-background-color,var(--bnum-color-primary-active));border:var(--bnum-button-primary-active-border,solid thin var(--bnum-button-primary-active-border-color,var(--bnum-color-primary-active)));color:var(--bnum-button-primary-active-text-color,var(--bnum-text-on-primary-active))}:host(:state(secondary)){background-color:var(--bnum-button-secondary-background-color,var(--bnum-color-secondary));border:var(--bnum-button-secondary-border,solid thin var(--bnum-button-secondary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-text-color,var(--bnum-text-on-secondary))}:host(:state(secondary):hover){background-color:var(--bnum-button-secondary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-secondary-hover-border,solid thin var(--bnum-button-secondary-hover-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-hover-text-color,var(--bnum-text-on-secondary-hover))}:host(:state(secondary):active){background-color:var(--bnum-button-secondary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-secondary-active-border,solid thin var(--bnum-button-secondary-active-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-active-text-color,var(--bnum-text-on-secondary-active))}:host(:state(tertiary)){background-color:var(--bnum-button-tertiary-background-color,var(--bnum-color-tertiary));border:var(--bnum-button-tertiary-border,solid thin var(--bnum-button-tertiary-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-text-color,var(--bnum-text-on-tertiary))}:host(:state(tertiary):hover){background-color:var(--bnum-button-tertiary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-tertiary-hover-border,solid thin var(--bnum-button-tertiary-hover-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-hover-text-color,var(--bnum-text-on-tertiary-hover))}:host(:state(tertiary):active){background-color:var(--bnum-button-tertiary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-tertiary-active-border,solid thin var(--bnum-button-tertiary-active-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-active-text-color,var(--bnum-text-on-tertiary-active))}:host(:state(tertiary-no-outline)){background-color:var(--bnum-button-tertiary-no-outline-background-color,var(--bnum-color-tertiary));border:var(--bnum-button-tertiary-no-outline-border,solid thin var(--bnum-button-tertiary-no-outline-border-color,transparent));color:var(--bnum-button-tertiary-no-outline-text-color,var(--bnum-text-on-tertiary))}:host(:state(tertiary-no-outline):hover){background-color:var(--bnum-button-tertiary-no-outline-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-tertiary-no-outline-hover-border,solid thin var(--bnum-button-tertiary-no-outline-hover-border-color,transparent));color:var(--bnum-button-tertiary-no-outline-hover-text-color,var(--bnum-text-on-tertiary-hover))}:host(:state(tertiary-no-outline):active){background-color:var(--bnum-button-tertiary-no-outline-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-tertiary-no-outline-active-border,solid thin var(--bnum-button-tertiary-no-outline-active-border-color,transparent));color:var(--bnum-button-tertiary-no-outline-active-text-color,var(--bnum-text-on-tertiary-active))}:host(:state(danger)){background-color:var(--bnum-button-danger-background-color,var(--bnum-color-danger));border:var(--bnum-button-danger-border,solid thin var(--bnum-button-danger-border-color,var(--bnum-color-danger)));color:var(--bnum-button-danger-text-color,var(--bnum-text-on-danger))}:host(:state(danger):hover){background-color:var(--bnum-button-danger-hover-background-color,var(--bnum-color-danger-hover));border:var(--bnum-button-danger-hover-border,solid thin var(--bnum-button-danger-hover-border-color,var(--bnum-color-danger-hover)));color:var(--bnum-button-danger-hover-text-color,var(--bnum-text-on-danger-hover))}:host(:state(danger):active){background-color:var(--bnum-button-danger-active-background-color,var(--bnum-color-danger-active));border:var(--bnum-button-danger-active-border,solid thin var(--bnum-button-danger-active-border-color,var(--bnum-color-danger-active)));color:var(--bnum-button-danger-active-text-color,var(--bnum-text-on-danger-active))}:host(:state(tertiary)),:host(:state(tertiary-no-outline)){--bnum-button-justify-content:start;--bnum-button-font-weight:600;transition:none}:host(:state(size-sm)){--bnum-icon-font-size:var(--bnum-font-size-l);font-size:var(--bnum-button-sm-font-size,.875rem);line-height:1.5rem;padding:var(--bnum-button-sm-padding,.25rem .75rem)}:host(:state(size-sm):state(without-icon)){padding-bottom:var(--bnum-button-sm-padding-block,.25rem);padding-top:var(--bnum-button-sm-padding-block,.25rem)}";
-var style$F = css_248z$J;
+var css_248z$J = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-font-size:var(--bnum-font-size-xl);border-radius:var(--bnum-button-border-radius,0);cursor:var(--bnum-button-cursor,pointer);display:var(--bnum-button-display,inline-block);font-weight:var(--bnum-button-font-weight,600);height:var(--bnum-button-height,-moz-fit-content);height:var(--bnum-button-height,fit-content);line-height:1.5rem;padding:var(--bnum-button-padding,.5rem 1rem);transition:background-color .2s,color .2s;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(rounded)){border-radius:var(--bnum-button-rounded-border-radius,5px)}:host(:state(without-icon)){padding-bottom:var(--bnum-button-without-icon-padding-bottom,7.5px);padding-top:var(--bnum-button-without-icon-padding-top,7.5px)}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:var(--bnum-button-disabled-opacity,.6);pointer-events:var(--bnum-button-disabled-pointer-events,none)}:host(:state(loading)){cursor:progress}:host(:state(icon)){--bnum-button-icon-gap:var(--custom-bnum-button-icon-margin,var(--bnum-space-s,10px))}:host(:state(icon))>.wrapper{align-items:center;display:flex;flex-direction:row;gap:var(--bnum-button-icon-gap);justify-content:var(--bnum-button-justify-content,center)}:host(:state(icon-pos-left)) .wrapper{flex-direction:row-reverse}:host(:focus-visible){outline:solid 2px var(--bnum-color-focus,#0969da);outline-offset:2px}:host>.wrapper{align-items:var(--bnum-button-wrapper-align-items,center);display:var(--bnum-button-wrapper-display,flex)}:host bnum-icon.icon{display:var(--bnum-button-icon-display,flex)}:host bnum-icon.icon.hidden{display:none}:host bnum-icon.loader{display:var(--bnum-button-loader-display,flex)}:host(:is(:state(loading):state(without-icon-loading))) slot{display:none}@keyframes spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host :is(.loader,.spin),:host(:state(loading)) .icon{animation:spin var(--bnum-button-spin-duration,.75s) var(--bnum-button-spin-timing,linear) var(--bnum-button-spin-iteration,infinite)}:host(:state(hide-text-on-small)) .slot,:host(:state(hide-text-on-touch)) .slot{display:var(--size-display-state,inline-block)}:host(:state(hide-text-on-small)) .icon,:host(:state(hide-text-on-touch)) .icon{margin-left:var(--size-margin-left-state,var(--custom-button-icon-margin-left))!important;margin-right:var(--size-margin-right-state,var(--custom-button-icon-margin-right))!important}:host :is(.hidden,[hidden]){display:none!important}:host(:state(primary)){background-color:var(--bnum-button-primary-background-color,var(--bnum-color-primary));border:var(--bnum-button-primary-border,solid thin var(--bnum-button-primary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-primary-text-color,var(--bnum-text-on-primary))}:host(:state(primary):hover){background-color:var(--bnum-button-primary-hover-background-color,var(--bnum-color-primary-hover));border:var(--bnum-button-primary-hover-border,solid thin var(--bnum-button-primary-hover-border-color,var(--bnum-color-primary-hover)));color:var(--bnum-button-primary-hover-text-color,var(--bnum-text-on-primary-hover))}:host(:state(primary):active){background-color:var(--bnum-button-primary-active-background-color,var(--bnum-color-primary-active));border:var(--bnum-button-primary-active-border,solid thin var(--bnum-button-primary-active-border-color,var(--bnum-color-primary-active)));color:var(--bnum-button-primary-active-text-color,var(--bnum-text-on-primary-active))}:host(:state(secondary)){background-color:var(--bnum-button-secondary-background-color,var(--bnum-color-secondary));border:var(--bnum-button-secondary-border,solid thin var(--bnum-button-secondary-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-text-color,var(--bnum-text-on-secondary))}:host(:state(secondary):hover){background-color:var(--bnum-button-secondary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-secondary-hover-border,solid thin var(--bnum-button-secondary-hover-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-hover-text-color,var(--bnum-text-on-secondary-hover))}:host(:state(secondary):active){background-color:var(--bnum-button-secondary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-secondary-active-border,solid thin var(--bnum-button-secondary-active-border-color,var(--bnum-color-primary)));color:var(--bnum-button-secondary-active-text-color,var(--bnum-text-on-secondary-active))}:host(:state(tertiary)){background-color:var(--bnum-button-tertiary-background-color,var(--bnum-color-tertiary));border:var(--bnum-button-tertiary-border,solid thin var(--bnum-button-tertiary-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-text-color,var(--bnum-text-on-tertiary))}:host(:state(tertiary):hover){background-color:var(--bnum-button-tertiary-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-tertiary-hover-border,solid thin var(--bnum-button-tertiary-hover-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-hover-text-color,var(--bnum-text-on-tertiary-hover))}:host(:state(tertiary):active){background-color:var(--bnum-button-tertiary-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-tertiary-active-border,solid thin var(--bnum-button-tertiary-active-border-color,var(--bnum-color-border)));color:var(--bnum-button-tertiary-active-text-color,var(--bnum-text-on-tertiary-active))}:host(:state(tertiary-no-outline)){background-color:var(--bnum-button-tertiary-no-outline-background-color,var(--bnum-color-tertiary));border:var(--bnum-button-tertiary-no-outline-border,solid thin var(--bnum-button-tertiary-no-outline-border-color,#0000));color:var(--bnum-button-tertiary-no-outline-text-color,var(--bnum-text-on-tertiary))}:host(:state(tertiary-no-outline):hover){background-color:var(--bnum-button-tertiary-no-outline-hover-background-color,var(--bnum-color-secondary-hover));border:var(--bnum-button-tertiary-no-outline-hover-border,solid thin var(--bnum-button-tertiary-no-outline-hover-border-color,#0000));color:var(--bnum-button-tertiary-no-outline-hover-text-color,var(--bnum-text-on-tertiary-hover))}:host(:state(tertiary-no-outline):active){background-color:var(--bnum-button-tertiary-no-outline-active-background-color,var(--bnum-color-secondary-active));border:var(--bnum-button-tertiary-no-outline-active-border,solid thin var(--bnum-button-tertiary-no-outline-active-border-color,#0000));color:var(--bnum-button-tertiary-no-outline-active-text-color,var(--bnum-text-on-tertiary-active))}:host(:state(danger)){background-color:var(--bnum-button-danger-background-color,var(--bnum-color-danger));border:var(--bnum-button-danger-border,solid thin var(--bnum-button-danger-border-color,var(--bnum-color-danger)));color:var(--bnum-button-danger-text-color,var(--bnum-text-on-danger))}:host(:state(danger):hover){background-color:var(--bnum-button-danger-hover-background-color,var(--bnum-color-danger-hover));border:var(--bnum-button-danger-hover-border,solid thin var(--bnum-button-danger-hover-border-color,var(--bnum-color-danger-hover)));color:var(--bnum-button-danger-hover-text-color,var(--bnum-text-on-danger-hover))}:host(:state(danger):active){background-color:var(--bnum-button-danger-active-background-color,var(--bnum-color-danger-active));border:var(--bnum-button-danger-active-border,solid thin var(--bnum-button-danger-active-border-color,var(--bnum-color-danger-active)));color:var(--bnum-button-danger-active-text-color,var(--bnum-text-on-danger-active))}:host(:state(tertiary)),:host(:state(tertiary-no-outline)){--bnum-button-justify-content:start;--bnum-button-font-weight:600;transition:none}:host(:state(size-sm)){--bnum-icon-font-size:var(--bnum-font-size-l);font-size:var(--bnum-button-sm-font-size,.875rem);line-height:1.5rem;padding:var(--bnum-button-sm-padding,.25rem .75rem)}:host(:state(size-sm):state(without-icon)){padding-bottom:var(--bnum-button-sm-padding-block,.25rem);padding-top:var(--bnum-button-sm-padding-block,.25rem)}";
 
 function OnIconChangeInitializer(event, instance) {
     event.push((newValue, oldValue) => {
@@ -4355,7 +5146,7 @@ let HTMLBnumButton = (() => {
     let _classDecorators = [Define({
             tag: TAG_BUTTON,
             template: TEMPLATE$v,
-            styles: style$F,
+            styles: css_248z$J,
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -4880,7 +5671,6 @@ function OnLinkedClickEventInitializer(event, instance) {
 }
 
 var css_248z$I = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{cursor:pointer;font-variation-settings:\"wght\" 400;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:hover){--bnum-icon-fill:1}:host(:active){--bnum-icon-fill:1;--bnum-icon-weight:700;--bnum-icon-grad:200;--bnum-icon-opsz:20}:host(:disabled),:host([disabled]){cursor:not-allowed;opacity:var(--bnum-button-disabled-opacity,.6);pointer-events:var(--bnum-button-disabled-pointer-events,none)}";
-var style$E = css_248z$I;
 
 //#region Global Constants
 const ID_ICON$4 = 'icon';
@@ -4903,7 +5693,7 @@ const TEMPLATE$u = (h(HTMLBnumIcon, { id: ID_ICON$4, children: h("slot", {}) }))
  * @slot (default) - Contenu de l'icône (nom de l'icône à afficher)
  */
 let HTMLBnumButtonIcon = (() => {
-    let _classDecorators = [Define({ styles: style$E, tag: TAG_ICON_BUTTON, template: TEMPLATE$u }), Observe('click')];
+    let _classDecorators = [Define({ styles: css_248z$I, tag: TAG_ICON_BUTTON, template: TEMPLATE$u }), Observe('click')];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -4977,6 +5767,8 @@ let HTMLBnumButtonIcon = (() => {
          */
         _p_buildDOM() {
             HTMLBnumButton.ToButton(this);
+            if (this.title === EMPTY_STRING)
+                Log.warn(this._.TAG, 'Icon button should have a title for accessibility purposes');
             if (this.hasAttribute('click')) {
                 const click = this.getAttribute('click');
                 this.#_updateAttributeClick(click ?? EMPTY_STRING);
@@ -5046,7 +5838,6 @@ let HTMLBnumButtonIcon = (() => {
 })();
 
 var css_248z$H = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host(:state(variation-info)){--_alert-color:var(--bnum-alert-info-color,var(--bnum-color-info,#0063cb))}:host(:state(variation-success)){--_alert-color:var(--bnum-alert-success-color,var(--bnum-color-success,#18753c))}:host(:state(variation-warning)){--_alert-color:var(--bnum-alert-warning-color,#d64d00)}:host(:state(variation-error)){--_alert-color:var(--bnum-alert-error-color,var(--bnum-color-danger,#ce0500))}:host(:state(variation-custom)){--_alert-color:var(--bnum-alert-custom-color,var(--bnum-color-primary,#000091))}:host{--_alert-color:var(--bnum-alert-info-color,var(--bnum-color-info,#0063cb));display:block}.alert{align-items:stretch;background:var(--bnum-alert-background,var(--bnum-color-background,#fff));border:1px solid var(--_alert-color);display:flex}.alert__icon{align-items:center;background:var(--_alert-color);box-sizing:border-box;color:var(--bnum-alert-icon-color,#fff);display:flex;flex:none;justify-content:center;width:var(--bnum-alert-icon-size,2.5rem)}.alert__icon bnum-icon{--bnum-icon-font-size:1.5rem}.alert__content{flex:1;padding:var(--bnum-space-m,15px)}.alert__title{display:none;font-size:var(--bnum-font-size-text-m,1rem);font-weight:700;margin:0 0 var(--bnum-space-xs,5px)}:host(:has([slot=title])) .alert__title{display:block}.alert__description{font-size:var(--bnum-font-size-text-s,.875rem)}.alert__close{align-self:flex-start;display:none;flex:none;margin:var(--bnum-space-xs,5px)}:host([closable]) .alert__close{display:block}:host(:state(size-sm)) .alert__icon{width:var(--bnum-alert-sm-icon-size,2rem)}:host(:state(size-sm)) .alert__icon bnum-icon{--bnum-icon-font-size:1.25rem}:host(:state(size-sm)) .alert__content{padding:var(--bnum-alert-sm-padding,var(--bnum-space-s,8px) var(--bnum-space-m,12px))}:host(:state(size-sm)) .alert__description{font-size:var(--bnum-font-size-text-s,.875rem);line-height:1.5}";
-var style$D = css_248z$H;
 
 const ATTR_VARIATION$2 = 'data-variation';
 const ATTR_TYPE$2 = 'type';
@@ -5147,7 +5938,7 @@ const TEMPLATE$t = (h("div", { class: CLASS_ALERT, part: CLASS_ALERT, children: 
  * @cssvar {2.5rem} --bnum-alert-icon-size - Largeur de la bande d'icône.
  */
 let HTMLBnumAlert = (() => {
-    let _classDecorators = [Define({ tag: TAG_ALERT, styles: style$D, template: TEMPLATE$t }), UpdateAll(), Observe([ATTR_VARIATION$2, ATTR_TYPE$2, ATTR_SIZE$1, ATTR_ROLE$2, ATTR_ICON$6])];
+    let _classDecorators = [Define({ tag: TAG_ALERT, styles: css_248z$H, template: TEMPLATE$t }), UpdateAll(), Observe([ATTR_VARIATION$2, ATTR_TYPE$2, ATTR_SIZE$1, ATTR_ROLE$2, ATTR_ICON$6])];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -5452,7 +6243,6 @@ let HTMLBnumAlertCustom = (() => {
 })();
 
 var css_248z$G = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{border-radius:var(--bnum-badge-border-radius,100px);display:var(--bnum-badge-display,inline-block);padding:var(--bnum-badge-padding,var(--bnum-space-xs,5px))}:host(:state(is-circle)){aspect-ratio:1;border-radius:var(--bnum-badge-circle-border-radius,100%)}:host(:state(is-circle)) span{align-items:center;display:flex;height:100%;justify-content:center}:host(:state(variation-primary)){background-color:var(--bnum-badge-primary-color,var(--bnum-color-primary,#000091));color:var(--bnum-badge-primary-text-color,var(--bnum-text-on-primary,#f5f5fe))}:host(:state(variation-secondary)){background-color:var(--bnum-badge-secondary-color,var(--bnum-color-secondary,#3a3a3a));color:var(--bnum-badge-secondary-text-color,var(--bnum-text-on-secondary,#fff))}:host(:state(variation-secondary)){border:var(--bnum-badge-type,solid) var(--bnum-badge-size,thin) var(--bnum-badge-secondary-text-color,var(--bnum-text-on-secondary,#fff))}:host(:state(variation-danger)){background-color:var(--bnum-badge-danger-color,var(--bnum-color-danger,#ce0500));color:var(--bnum-badge-danger-text-color,var(--bnum-text-on-danger,#f5f5fe))}:host(:state(variation-info)){background-color:var(--bnum-badge-info-color,var(--bnum-color-info-background,#e8edff));color:var(--bnum-badge-info-text-color,var(--bnum-text-on-info-background,#000091))}:host(:state(variation-neutral)){background-color:var(--bnum-badge-neutral-color,var(--bnum-color-input,#eee));color:var(--bnum-badge-neutral-text-color,var(--bnum-text-primary,#161616))}:host(:state(variation-success)){background-color:color-mix(in srgb,var(--bnum-badge-success-text-color,var(--bnum-color-success,#18753c)) 15%,var(--bnum-color-background,#fff));color:var(--bnum-badge-success-text-color,var(--bnum-color-success,#18753c))}:host(:state(variation-error)){background-color:color-mix(in srgb,var(--bnum-badge-error-text-color,var(--bnum-color-danger,#ce0500)) 12%,var(--bnum-color-background,#fff));color:var(--bnum-badge-error-text-color,var(--bnum-color-danger,#ce0500))}:host(:state(variation-error)),:host(:state(variation-info)),:host(:state(variation-neutral)),:host(:state(variation-success)){font-size:12px;font-weight:700;line-height:1.5;text-transform:uppercase;white-space:nowrap}";
-var style$C = css_248z$G;
 
 //#endregion Types
 //#region Global constants
@@ -5537,7 +6327,7 @@ const STATE_VARIATION_PREFIX = 'variation-';
  */
 let HTMLBnumBadge = (() => {
     let _classDecorators = [Define({
-            styles: style$C,
+            styles: css_248z$G,
             tag: TAG_BADGE,
         }), UpdateAll()];
     let _classDescriptor;
@@ -5693,7 +6483,6 @@ let HTMLBnumBadge = (() => {
 })();
 
 var css_248z$F = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:inline-block}.Cerbere{align-items:flex-start;display:flex;flex-direction:column;gap:var(--bnum-cerbere-button-gap,12px)}.Button{align-items:center;background-color:var(--bnum-cerbere-button-background-color,var(--bnum-color-primary,#000091));box-sizing:border-box;color:var(--bnum-cerbere-button-color,var(--bnum-text-on-primary,#f5f5fe));display:flex;font-family:Inter,var(--bnum-font-family-primary,Arial,sans-serif);gap:12px;justify-content:center;min-height:56px;min-width:204px;padding:4px 12px;text-decoration:none}.Button:hover{background-color:var(--bnum-cerbere-button-hover-background-color,#1212ff)}.Button:active{background-color:var(--bnum-cerbere-button-active-background-color,#2e2eff)}.Button .Link:focus-visible,.Button:focus-visible{outline:2px solid var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));outline-offset:2px}.Logo{flex:none;height:48px;width:40px}.Label{align-items:center;display:flex;flex-direction:column;text-align:center}.Prefix{font-size:17px;font-weight:400;line-height:17px}.Name{font-size:18px;font-weight:700;line-height:18px}.Link{align-items:center;border-bottom:.875px solid var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));color:var(--bnum-cerbere-button-link-color,var(--bnum-color-primary,#000091));display:inline-flex;font-family:\"Open Sans\",var(--bnum-font-family-primary,Arial,sans-serif);font-size:14px;gap:8px;line-height:24px;padding-bottom:0;text-decoration:none}.LinkIcon{font-size:16px;height:16px;width:16px}";
-var style$B = css_248z$F;
 
 const ID_BUTTON = 'cerbere-button';
 const ID_LINK = 'cerbere-link';
@@ -5745,7 +6534,7 @@ const TEMPLATE$s = (h("div", { class: "Cerbere", part: "container", children: [h
  * @cssvar {12px} --bnum-cerbere-button-gap - Espacement entre le bouton et le lien.
  */
 let HTMLBnumCerbereButton = (() => {
-    let _classDecorators = [Define({ tag: TAG_CERBERE_BUTTON, styles: style$B, template: TEMPLATE$s })];
+    let _classDecorators = [Define({ tag: TAG_CERBERE_BUTTON, styles: css_248z$F, template: TEMPLATE$s })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -5860,8 +6649,7 @@ let HTMLBnumFragment = (() => {
     return _classThis;
 })();
 
-var css_248z$E = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_color:var(--bnum-checkbox-color,var(--bnum-color-primary,#000091));--_size:var(--bnum-checkbox-size,1.5rem);align-items:flex-start;display:inline-flex;gap:var(--bnum-space-s,.5rem)}input{-moz-appearance:none;appearance:none;-webkit-appearance:none;background:var(--bnum-color-background,#fff) center /100% no-repeat;border:1px solid var(--_color);border-radius:.25rem;box-sizing:border-box;cursor:pointer;flex:none;height:var(--_size);margin:0;width:var(--_size)}input:checked{background-color:var(--_color);background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M5 12.5 9.5 17 19 7.5'/%3E%3C/svg%3E\")}input:indeterminate{background-color:var(--_color);background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-width='3' d='M6 12h12'/%3E%3C/svg%3E\")}input:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}input:disabled{border-color:var(--bnum-checkbox-disabled-color,#929292);cursor:not-allowed}input:disabled:checked,input:disabled:indeterminate{background-color:var(--bnum-checkbox-disabled-color,#929292)}.label{cursor:pointer;line-height:var(--_size);margin-block:-.25rem;padding-block:.25rem}:host(:state(disabled)) .label{color:var(--bnum-checkbox-disabled-color,#929292);cursor:not-allowed}";
-var style$A = css_248z$E;
+var css_248z$E = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_color:var(--bnum-checkbox-color,var(--bnum-color-primary,#000091));--_size:var(--bnum-checkbox-size,1.5rem);align-items:flex-start;display:inline-flex;gap:var(--bnum-space-s,.5rem)}input{-moz-appearance:none;appearance:none;-webkit-appearance:none;background:var(--bnum-color-background,#fff) center/100% no-repeat;border:1px solid var(--_color);border-radius:.25rem;box-sizing:border-box;cursor:pointer;flex:none;height:var(--_size);margin:0;width:var(--_size)}input:checked{background-color:var(--_color);background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M5 12.5 9.5 17 19 7.5'/%3E%3C/svg%3E\")}input:indeterminate{background-color:var(--_color);background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M6 12h12'/%3E%3C/svg%3E\")}input:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}input:disabled{border-color:var(--bnum-checkbox-disabled-color,#929292);cursor:not-allowed}input:disabled:checked,input:disabled:indeterminate{background-color:var(--bnum-checkbox-disabled-color,#929292)}.label{cursor:pointer;line-height:var(--_size);margin-block:-.25rem;padding-block:.25rem}:host(:state(disabled)) .label{color:var(--bnum-checkbox-disabled-color,#929292);cursor:not-allowed}";
 
 //#endregion Types
 //#region Global Constants
@@ -5925,7 +6713,7 @@ const TEMPLATE$r = (h(HTMLBnumFragment, { children: [h("input", { id: ID_INPUT$2
  * @cssvar {#929292} --bnum-checkbox-disabled-color - Couleur de la case désactivée.
  */
 let HTMLBnumCheckbox = (() => {
-    let _classDecorators = [Define({ tag: TAG_CHECKBOX, template: TEMPLATE$r, styles: style$A })];
+    let _classDecorators = [Define({ tag: TAG_CHECKBOX, template: TEMPLATE$r, styles: css_248z$E })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -6777,7 +7565,7 @@ let HTMLBnumDate = (() => {
             // Trouve la locale, avec fallback sur 'fr'
             const locale = this.localeElement;
             const textContent = this.#_format(locale).match({
-                Ok: formated => this.formatEvent.call({ date: formated })?.date || formated,
+                Ok: formated => String(this.formatEvent.call({ date: formated })?.date || formated),
                 Err: e => {
                     Log.error('HTMLBnumDate/renderDate', `Erreur de formatage Intl. Format: "${this.#_outputFormat}`, '\\', BnumDateUtils.getOptionsFromToken(this.#_outputFormat), '"', e);
                     this._p_addState(STATE_INVALID);
@@ -6814,7 +7602,6 @@ let HTMLBnumDate = (() => {
 })();
 
 var css_248z$D = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.container{align-items:center;display:flex;gap:var(--bnum-divider-gap,var(--bnum-space-m,15px))}.line{border-top:var(--bnum-divider-line-size,1px) solid var(--bnum-divider-line-color,var(--bnum-color-border,#ddd));flex:1;height:0}.label{color:var(--bnum-divider-text-color,var(--bnum-color-primary,#000091));font-size:var(--bnum-divider-font-size,var(--bnum-font-size-text-s,.875rem));white-space:nowrap}:host(:empty) .label,:host(:empty) .line:last-child{display:none}";
-var style$z = css_248z$D;
 
 //#region Global Constants
 const ROLE_SEPARATOR = 'separator';
@@ -6845,7 +7632,7 @@ const TEMPLATE$q = (h("div", { class: CLASS_CONTAINER$1, children: [h("span", { 
  * @cssvar {var(--bnum-font-size-text-s)} --bnum-divider-font-size - Taille du libellé.
  */
 let HTMLBnumDivider = (() => {
-    let _classDecorators = [Define({ tag: TAG_DIVIDER, styles: style$z, template: TEMPLATE$q })];
+    let _classDecorators = [Define({ tag: TAG_DIVIDER, styles: css_248z$D, template: TEMPLATE$q })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -6888,7 +7675,6 @@ let HTMLBnumDivider = (() => {
 })();
 
 var css_248z$C = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{align-items:center;color:var(--bnum-file-icon-color,var(--bnum-color-primary));display:inline-flex;flex:none;line-height:1}bnum-icon{display:block;font-size:var(--bnum-file-icon-size,1rem);height:var(--bnum-file-icon-size,1rem);line-height:1;overflow:hidden;width:var(--bnum-file-icon-size,1rem)}";
-var style$y = css_248z$C;
 
 //#region Global constants
 const DATA_TYPE = 'type';
@@ -6946,7 +7732,7 @@ const TEMPLATE$p = h(HTMLBnumIcon, { id: ID_ICON$2 });
 let HTMLBnumFileIcon = (() => {
     let _classDecorators = [Define({
             tag: TAG_FILE_ICON,
-            styles: style$y,
+            styles: css_248z$C,
             template: TEMPLATE$p,
         }), UpdateAll()];
     let _classDescriptor;
@@ -7055,8 +7841,7 @@ function RenderFrame() {
     };
 }
 
-var css_248z$B = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host .addon__inner{display:flex;position:relative}:host #input__button,:host #input__icon,:host .state{display:none}:host input{flex:1}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:.6;pointer-events:none}:host(:state(button)) .addons,:host(:state(have-button)) .addons{display:flex;gap:0}:host(:state(button)) .addons .addon__inner,:host(:state(have-button)) .addons .addon__inner{flex:1}:host(:state(button)) input,:host(:state(have-button)) input{border-top-right-radius:0}:host(:state(button)) #input__button,:host(:state(button)) input,:host(:state(have-button)) #input__button,:host(:state(have-button)) input{--bnum-input-line-color:var(--bnum-color-primary,#000091)}:host(:state(button)) #input__button,:host(:state(have-button)) #input__button{border-bottom-left-radius:0;border-bottom-right-radius:0;border-top-left-radius:0;display:block;height:auto}:host(:state(button):state(obi)) #input__button,:host(:state(have-button):state(obi)) #input__button{--bnum-button-icon-gap:0;display:flex}:host(:state(have-icon)) .container,:host(:state(icon)) .container{position:relative}:host(:state(have-icon)) #input__icon,:host(:state(icon)) #input__icon{display:block;position:absolute;right:var(--bnum-input-icon-right,10px);top:var(--bnum-input-icon-top,10px)}:host(:state(current-state):state(success)) #input__button,:host(:state(current-state):state(success)) input,:host(:state(state):state(success)) #input__button,:host(:state(state):state(success)) input{--bnum-input-line-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(error)) #input__button,:host(:state(current-state):state(error)) input,:host(:state(state):state(error)) #input__button,:host(:state(state):state(error)) input{--bnum-input-line-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}";
-var style$x = css_248z$B;
+var css_248z$B = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host .addon__inner{display:flex;position:relative}:host .state,:host :is(#input__button,#input__icon){display:none}:host input{flex:1}:host(:disabled),:host(:state(disabled)){cursor:not-allowed;opacity:.6;pointer-events:none}:host(:state(button)) .addons,:host(:state(have-button)) .addons{display:flex;gap:0}:host(:state(button)) .addons .addon__inner,:host(:state(have-button)) .addons .addon__inner{flex:1}:host(:state(button)) input,:host(:state(have-button)) input{border-top-right-radius:0}:host(:state(button)) #input__button,:host(:state(button)) input,:host(:state(have-button)) #input__button,:host(:state(have-button)) input{--bnum-input-line-color:var(--bnum-color-primary,#000091)}:host(:state(button)) #input__button,:host(:state(have-button)) #input__button{border-bottom-left-radius:0;border-bottom-right-radius:0;border-top-left-radius:0;display:block;height:auto}:host(:state(button):state(obi)) #input__button,:host(:state(have-button):state(obi)) #input__button{--bnum-button-icon-gap:0;display:flex}:host(:state(have-icon)) .container,:host(:state(icon)) .container{position:relative}:host(:state(have-icon)) #input__icon,:host(:state(icon)) #input__icon{display:block;position:absolute;right:var(--bnum-input-icon-right,10px);top:var(--bnum-input-icon-top,10px)}:host(:state(current-state):state(success)) #input__button,:host(:state(current-state):state(success)) input,:host(:state(state):state(success)) #input__button,:host(:state(state):state(success)) input{--bnum-input-line-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(error)) #input__button,:host(:state(current-state):state(error)) input,:host(:state(state):state(error)) #input__button,:host(:state(state):state(error)) input{--bnum-input-line-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}";
 
 const ID_INPUT$1 = 'bnum-input';
 const ID_HINT_TEXT$1 = 'hint-text';
@@ -7138,13 +7923,11 @@ function OnButtonClickedInitializer(event, instance) {
 }
 
 var css_248z$A = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}.label-container{--internal-gap:var(--bnum-input-gap,0.5rem);display:flex;flex-direction:column;gap:var(--internal-gap,.5rem);margin-bottom:var(--bnum-input-container-margin-bottom,var(--internal-gap,.5rem))}.label-container--label{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-label-size,var(--bnum-font-size-m));line-height:var(--bnum-font-label-line-height,var(--bnum-font-height-text-m))}.label-container--hint{color:var(--bnum-input-hint-text-color,var(--bnum-text-hint,#666));font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-hint-size,var(--bnum-font-size-xs));line-height:var(--bnum-font-hint-line-height,var(--bnum-font-height-text-xs))}.input-like{background-color:var(--bnum-input-background-color,var(--bnum-color-input,#eee));border:none;border-radius:.25rem .25rem 0 0;box-shadow:var(--bnum-input-box-shadow,inset 0 -2px 0 0 var(--bnum-input-line-color,var(--bnum-color-input-border,#3a3a3a)));color:var(--bnum-input-color,var(--bnum-text-on-input,#666));display:block;font-size:1rem;line-height:1.5rem;padding:.5rem 1rem}";
-var base = css_248z$A;
 
-var css_248z$z = ":host(:state(current-state)),:host(:state(state)){border-left:2px solid var(--internal-border-color);display:block;padding-left:10px}:host(:state(current-state)) .state,:host(:state(state)) .state{align-items:center;color:var(--internal-color);display:flex;font-size:.75rem;margin-top:1rem}:host(:state(current-state)) .state bnum-icon,:host(:state(state)) .state bnum-icon{--bnum-icon-font-size:1rem;margin-right:5px}:host(:state(current-state)) .hint-label,:host(:state(state)) .hint-label{color:var(--internal-color)}:host(:state(current-state)) .error,:host(:state(current-state)) .success,:host(:state(state)) .error,:host(:state(state)) .success{display:none;margin-bottom:-4px}:host(:state(current-state):state(success)),:host(:state(state):state(success)){--internal-border-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) .hint-label,:host(:state(current-state):state(success)) .state,:host(:state(state):state(success)) .hint-label,:host(:state(state):state(success)) .state{--internal-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) .success,:host(:state(state):state(success)) .success{display:block}:host(:state(current-state):state(error)),:host(:state(state):state(error)){--internal-border-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) .hint-label,:host(:state(current-state):state(error)) .state,:host(:state(state):state(error)) .hint-label,:host(:state(state):state(error)) .state{--internal-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) .error,:host(:state(state):state(error)) .error{display:block}";
-var styleStates = css_248z$z;
+var css_248z$z = ":host(:state(current-state)),:host(:state(state)){border-left:2px solid var(--internal-border-color);display:block;padding-left:10px}:host(:state(current-state)) .state,:host(:state(state)) .state{align-items:center;color:var(--internal-color);display:flex;font-size:.75rem;margin-top:1rem}:host(:state(current-state)) .state bnum-icon,:host(:state(state)) .state bnum-icon{--bnum-icon-font-size:1rem;margin-right:5px}:host(:state(current-state)) .hint-label,:host(:state(state)) .hint-label{color:var(--internal-color)}:host(:state(current-state)) :is(.error,.success),:host(:state(state)) :is(.error,.success){display:none;margin-bottom:-4px}:host(:state(current-state):state(success)),:host(:state(state):state(success)){--internal-border-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) :is(.hint-label,.state),:host(:state(state):state(success)) :is(.hint-label,.state){--internal-color:var(--bnum-input-state-success-color,var(--bnum-semantic-success,#36b37e))}:host(:state(current-state):state(success)) .success,:host(:state(state):state(success)) .success{display:block}:host(:state(current-state):state(error)),:host(:state(state):state(error)){--internal-border-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) :is(.hint-label,.state),:host(:state(state):state(error)) :is(.hint-label,.state){--internal-color:var(--bnum-input-state-error-color,var(--bnum-semantic-danger,#de350b))}:host(:state(current-state):state(error)) .error,:host(:state(state):state(error)) .error{display:block}";
 
-const INPUT_BASE_STYLE = BnumElementInternal.ConstructCSSStyleSheet(base);
-const INPUT_STYLE_STATES = BnumElementInternal.ConstructCSSStyleSheet(styleStates);
+const INPUT_BASE_STYLE = BnumElementInternal.ConstructCSSStyleSheet(css_248z$A);
+const INPUT_STYLE_STATES = BnumElementInternal.ConstructCSSStyleSheet(css_248z$z);
 const OBSERVED_ATTRIBUTES$1 = [
     ATTRIBUTE_DATA_VALUE,
     ATTRIBUTE_PLACEHOLDER,
@@ -7243,7 +8026,7 @@ let HTMLBnumInput = (() => {
             tag: TAG_INPUT,
             // eslint-disable-next-line no-restricted-syntax
             template: Render(),
-            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, style$x],
+            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, css_248z$B],
         }), Observe(OBSERVED_ATTRIBUTES$1)];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -7966,9 +8749,8 @@ let HTMLBnumInput = (() => {
 })();
 
 var css_248z$y = ":host(:state(icon)) #input__icon{--bnum-input-icon-right:var(--bnum-input-number-icon-right,40px)}";
-var style$w = css_248z$y;
 
-const SHEET$5 = HTMLBnumInput.ConstructCSSStyleSheet(style$w);
+const SHEET$5 = HTMLBnumInput.ConstructCSSStyleSheet(css_248z$y);
 const TYPE$2 = 'number';
 /**
  * Input nombre.
@@ -8215,7 +8997,6 @@ let HTMLBnumInputDate = (() => {
 })();
 
 var css_248z$x = ":host .footer{align-items:center;display:flex;font-size:var(--bnum-input-password-font-size,var(--bnum-font-size-text-s,.75rem));gap:var(--bnum-space-s,10px);justify-content:space-between;margin-top:var(--bnum-input-password-footer-gap,var(--bnum-space-s,10px))}:host .forgot{color:var(--bnum-input-password-link-color,var(--bnum-color-primary,#000091));text-decoration:underline}:host .show{align-items:center;cursor:pointer;display:inline-flex;gap:var(--bnum-space-xs,5px);margin-left:auto}:host([data-forgot-password=false]) .forgot{display:none}";
-var style$v = css_248z$x;
 
 const ID_FOOTER = 'password-footer';
 const ID_FORGOT_LINK = 'password-forgot-link';
@@ -8235,7 +9016,7 @@ const EVENT_FORGOT_CLICK = 'bnum-input-password:forgot.click';
 const EVENT_VISIBILITY_CHANGE = 'bnum-input-password:visibility.change';
 
 /** Feuille de style spécifique au composant `bnum-input-password`. */
-const SHEET$4 = HTMLBnumInput.ConstructCSSStyleSheet(style$v);
+const SHEET$4 = HTMLBnumInput.ConstructCSSStyleSheet(css_248z$x);
 //#region Template
 const FOOTER = (h("div", { id: ID_FOOTER, class: "footer", part: ID_FOOTER, children: [h("a", { id: ID_FORGOT_LINK, class: "forgot", part: "forgot", href: DEFAULT_FORGOT_URL, children: h("slot", { name: SLOT_FORGOT, children: TEXT_FORGOT }) }), h("label", { id: ID_SHOW_LABEL, class: "show", part: "show", for: ID_SHOW_TOGGLE, children: [h("input", { id: ID_SHOW_TOGGLE, type: "checkbox" }), h("slot", { name: SLOT_SHOW, children: TEXT_SHOW })] })] }));
 //#endregion Template
@@ -8377,7 +9158,6 @@ let HTMLBnumInputPassword = (() => {
 })();
 
 var css_248z$w = ":host .container{position:relative}:host #input-search-actions-container{display:flex;position:absolute;right:50px;top:5px}:host #input-search-actions-container #input-clear-button{display:none}:host(:state(value)) #input-search-actions-container #input-clear-button{display:inline-block}:host(.corrected) #input-search-actions-container{right:56px;top:7px}";
-var style$u = css_248z$w;
 
 const ID_ACTIONS_CONTAINER = 'input-search-actions-container';
 const ID_CLEAR_BUTTON = 'input-clear-button';
@@ -8442,7 +9222,7 @@ function Listen(eventName, { selector = null } = {}) {
 }
 
 /** Feuille de style CSS compilée spécifique au composant `bnum-input-search`. */
-const SHEET$3 = HTMLBnumInput.ConstructCSSStyleSheet(style$u);
+const SHEET$3 = HTMLBnumInput.ConstructCSSStyleSheet(css_248z$w);
 //#region Template
 /**
  * Fragment HTML du conteneur d'actions injecté dans le slot du composant parent.
@@ -8527,7 +9307,7 @@ let HTMLBnumInputSearch = (() => {
                     searchButton: `#${ID_INPUT_BUTTON}`,
                 })];
             _private__lightUi_decorators = [UI({ searchButton: `#${ID_INPUT_BUTTON}` }, { shadowRoot: false })];
-            _onclear_decorators = [Listener()];
+            _onclear_decorators = [Listener(NoInitListener, { circular: true })];
             __p_preload_decorators = [SetAttr(ATTRIBUTE_BUTTON_ICON, 'search'), InitAttr(ATTRIBUTE_PLACEHOLDER, BnumConfig.Get('local_keys')?.search_field || 'Rechercher')];
             __p_inputValueChangedCallback_decorators = [Autobind, Risky()];
             __triggerEventSearch_decorators = [Autobind, Fire(EVENT_SEARCH)];
@@ -9091,7 +9871,6 @@ let HTMLBnumInputTime = (() => {
 })();
 
 var css_248z$v = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block;position:relative}::slotted(input){background-color:var(--bnum-input-background-color,var(--bnum-color-input,#eee));border:none;border-radius:.25rem .25rem 0 0;box-shadow:var(--bnum-input-box-shadow,inset 0 -2px 0 0 var(--bnum-input-line-color,var(--bnum-color-input-border,#3a3a3a)));box-sizing:border-box;color:var(--bnum-input-color,var(--bnum-text-on-input,#666));font-size:1rem;line-height:1.5rem;padding:.5rem 1rem;width:100%}::slotted(input[slot=pair]){height:1px;opacity:0;pointer-events:none;position:absolute;width:1px}::slotted(input:disabled){cursor:not-allowed;opacity:.6}";
-var style$t = css_248z$v;
 
 const SLOT_FIELD = 'field';
 const SLOT_PAIR = 'pair';
@@ -9117,7 +9896,7 @@ const OBSERVED_ATTRIBUTES = [
     ...BOOLEAN_ATTRIBUTES,
     ATTRIBUTE_DATA_VALUE,
 ];
-const SHEET$2 = BnumElement.ConstructCSSStyleSheet(style$t);
+const SHEET$2 = BnumElement.ConstructCSSStyleSheet(css_248z$v);
 const VIEW = (h(HTMLBnumFragment, { children: [h("label", { id: ID_HINT_TEXT$1, class: "label-container", children: [h("span", { id: ID_HINT_TEXT_LABEL, class: "label-container--label", children: h("slot", {}) }), h("span", { id: ID_HINT_TEXT_HINT, class: "label-container--hint hint-label", children: h("slot", { name: SLOT_HINT }) })] }), h("slot", { name: SLOT_FIELD }), h("slot", { name: SLOT_PAIR })] }));
 /**
  * Input de nom d'utilisateur.
@@ -9299,7 +10078,6 @@ let HTMLBnumInputUsername = (() => {
 })();
 
 var css_248z$u = ":host{--_image-url:var(--_image-light);display:inline-block}img{--_image-display:block;content:var(--_image-url);display:var(--_image-display,block);height:100%;width:100%}";
-var styles = css_248z$u;
 
 //#endregion Types
 //#region Global Constants
@@ -9351,7 +10129,7 @@ const EVENTS$3 = {
  * <bnum-img src="image-light.png" alt="Description"></bnum-img>
  */
 let HTMLBnumPicture = (() => {
-    let _classDecorators = [Define({ styles, tag: TAG_PICTURE }), UpdateAll(), Observe(ATTRIBUTE_SRC, ATTRIBUTE_ALT)];
+    let _classDecorators = [Define({ styles: css_248z$u, tag: TAG_PICTURE }), UpdateAll(), Observe(ATTRIBUTE_SRC, ATTRIBUTE_ALT)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -9550,7 +10328,6 @@ let HTMLBnumPicture = (() => {
 })();
 
 var css_248z$t = ":host(:state(not-empty)){display:contents}";
-var style$s = css_248z$t;
 
 /**
  * Composant de substitution transparent qui se comporte comme un `<span>` vide
@@ -9579,7 +10356,7 @@ var style$s = css_248z$t;
 let HTMLBnumPlaceholder = (() => {
     let _classDecorators = [Define({
             tag: 'bnum-placeholder',
-            styles: style$s,
+            styles: css_248z$t,
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -9864,7 +10641,6 @@ let HTMLBnumPrimaryButton = (() => {
 
 const PropertyMode = {
     default: 'rw',
-    readonly: 'readonly',
     init: 'init',
 };
 /**
@@ -9980,7 +10756,7 @@ function NonStd(reason, fatal = false) {
             accessor: 'L\'accesseur',
         }[context.kind] || 'L\'élément';
         const name = String(context.name);
-        const message = `${typeLabel} '${name}' est non standard${reason ? ` : ${reason}` : ''}.`;
+        const message = `${typeLabel} '${name}' est non standard${` : ${reason}` }.`;
         // addInitializer fonctionne partout !
         // - Pour une classe : s'exécute à la définition de la classe.
         // - Pour un membre (méthode/champ) : s'exécute à la création de l'instance.
@@ -9995,8 +10771,7 @@ function NonStd(reason, fatal = false) {
     };
 }
 
-var css_248z$s = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-color:var(--bnum-radio-color,var(--bnum-color-primary,#000091));--_internal-font-size:var(--bnum-radio-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-radio-outer-size:var(--_internal-font-size);--_internal-radio-inner-size:calc(var(--_internal-radio-outer-size)*0.6);--_internal-border-size:var(--bnum-radio-border-size,1px);--_internal-border-radius:var(--bnum-radio-border-radius,var(--bnum-radius-circle,50%));position:relative}.radio{height:0;opacity:0;position:absolute;width:0}.radio__label{display:flex;flex-direction:column;margin-left:calc(var(--_internal-radio-outer-size) + 10px)}.radio__label--legend{font-size:var(--_internal-font-size)}.radio__label:before{border:solid var(--_internal-border-size) var(--_internal-color);box-sizing:border-box;height:var(--_internal-radio-outer-size);left:0;top:0;width:var(--_internal-radio-outer-size)}.radio__label:after,.radio__label:before{border-radius:var(--_internal-border-radius);content:\"\";position:absolute}.radio__label:after{--_internal-pos:calc(var(--_internal-radio-outer-size)/2);background:var(--_internal-color);display:none;height:var(--_internal-radio-inner-size);left:var(--_internal-pos);top:var(--_internal-pos);transform:translate(-50%,-50%);width:var(--_internal-radio-inner-size)}.radio:checked~.radio__label:after{display:block}.radio:focus-visible~.radio__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host(:focus-visible){outline:none}:host(:disabled),:host([disabled]){opacity:.6;pointer-events:none}";
-var radioStyle = css_248z$s;
+var css_248z$s = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-color:var(--bnum-radio-color,var(--bnum-color-primary,#000091));--_internal-font-size:var(--bnum-radio-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-radio-outer-size:var(--_internal-font-size);--_internal-radio-inner-size:calc(var(--_internal-radio-outer-size)*0.6);--_internal-border-size:var(--bnum-radio-border-size,1px);--_internal-border-radius:var(--bnum-radio-border-radius,var(--bnum-radius-circle,50%));position:relative}.radio{height:0;opacity:0;position:absolute;width:0}.radio__label{display:flex;flex-direction:column;margin-left:calc(10px + var(--_internal-radio-outer-size))}.radio__label--legend{font-size:var(--_internal-font-size)}.radio__label:before{border:solid var(--_internal-border-size) var(--_internal-color);box-sizing:border-box;height:var(--_internal-radio-outer-size);left:0;top:0;width:var(--_internal-radio-outer-size)}.radio__label:after,.radio__label:before{border-radius:var(--_internal-border-radius);content:\"\";position:absolute}.radio__label:after{--_internal-pos:calc(var(--_internal-radio-outer-size)/2);background:var(--_internal-color);display:none;height:var(--_internal-radio-inner-size);left:var(--_internal-pos);top:var(--_internal-pos);transform:translate(-50%,-50%);width:var(--_internal-radio-inner-size)}.radio:checked~.radio__label:after{display:block}.radio:focus-visible~.radio__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host(:focus-visible){outline:none}:host(:disabled),:host([disabled]){opacity:.6;pointer-events:none}";
 
 //#region Utilities
 /**
@@ -10153,7 +10928,7 @@ let HTMLBnumRadio = (() => {
     let _classDecorators = [Define({
             template: TEMPLATE$n,
             tag: TAG_RADIO,
-            styles: [INPUT_BASE_STYLE, radioStyle],
+            styles: [INPUT_BASE_STYLE, css_248z$s],
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -10774,7 +11549,6 @@ function Schedule() {
 }
 
 var css_248z$r = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host([no-legend]) .bnum-select__container__label{clip:rect(1px,1px,1px,1px)!important;border:0!important;clip-path:inset(50%)!important;height:1px!important;overflow:hidden!important;padding:0!important;position:absolute!important;white-space:nowrap!important;width:1px!important}select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}.icon-arrow-down{position:absolute;right:5px;top:50%;transform:translateY(-50%);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}.select-container{position:relative}";
-var style$r = css_248z$r;
 
 //#endregon Types
 //#region Global Constants
@@ -10852,7 +11626,7 @@ let HTMLBnumSelect = (() => {
     let _classDecorators = [Define({
             tag: TAG_SELECT,
             template: TEMPLATE$m,
-            styles: [INPUT_BASE_STYLE, style$r],
+            styles: [INPUT_BASE_STYLE, css_248z$r],
         }), UpdateAll()];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -11296,8 +12070,7 @@ let HTMLBnumSelect = (() => {
     return _classThis;
 })();
 
-var css_248z$q = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}@keyframes shimmer{0%{background-position:200% 0}to{background-position:-200% 0}}:host{display:block;width:var(--bnum-skeleton-width,100%)}.block{animation:shimmer var(--bnum-skeleton-duration,1.5s) linear infinite;animation-play-state:var(--bnum-skeleton-animation-state,running);background-color:var(--bnum-color-skeleton,#eee);background-image:linear-gradient(90deg,var(--bnum-color-skeleton,#eee) 25%,var(--bnum-color-skeleton-highlight,#f6f6f6) 50%,var(--bnum-color-skeleton,#eee) 75%);background-size:200% 100%;border-radius:var(--bnum-skeleton-radius,4px);display:block;height:var(--bnum-skeleton-height,4rem)}:host([data-shape=text]) .block{height:var(--bnum-skeleton-line-height,1rem)}:host([data-shape=text]) .block+.block{margin-top:var(--bnum-skeleton-line-gap,.5rem)}:host([data-shape=text]) .block:last-child:not(:first-child){width:70%}:host([data-shape=circle]){aspect-ratio:1;width:var(--bnum-skeleton-width,3rem)}:host([data-shape=circle]) .block{border-radius:50%;height:100%}@media (prefers-reduced-motion:reduce){.block{animation:none;background-image:none}}";
-var style$q = css_248z$q;
+var css_248z$q = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}@keyframes shimmer{0%{background-position:200% 0}to{background-position:-200% 0}}:host{display:block;width:var(--bnum-skeleton-width,100%)}.block{animation:shimmer var(--bnum-skeleton-duration,1.5s) linear infinite;animation-play-state:var(--bnum-skeleton-animation-state,running);background-color:var(--bnum-color-skeleton,#eee);background-image:linear-gradient(90deg,var(--bnum-color-skeleton,#eee) 25%,var(--bnum-color-skeleton-highlight,#f6f6f6) 50%,var(--bnum-color-skeleton,#eee) 75%);background-size:200% 100%;border-radius:var(--bnum-skeleton-radius,4px);display:block;height:var(--bnum-skeleton-height,4rem)}:host([data-shape=text]) .block{height:var(--bnum-skeleton-line-height,1rem)}:host([data-shape=text]) .block+.block{margin-top:var(--bnum-skeleton-line-gap,.5rem)}:host([data-shape=text]) .block:last-child:not(:first-child){width:70%}:host([data-shape=circle]){aspect-ratio:1;width:var(--bnum-skeleton-width,3rem)}:host([data-shape=circle]) .block{border-radius:50%;height:100%}@media(prefers-reduced-motion:reduce){.block{animation:none;background-image:none}}";
 
 //#endregion Types
 //#region Global Constants
@@ -11340,7 +12113,7 @@ const MAX_LINES = 20;
  * @cssvar {#f6f6f6} --bnum-color-skeleton-highlight - Couleur du reflet animé.
  */
 let HTMLBnumSkeleton = (() => {
-    let _classDecorators = [Define({ tag: TAG_SKELETON, styles: style$q })];
+    let _classDecorators = [Define({ tag: TAG_SKELETON, styles: css_248z$q })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -11435,8 +12208,7 @@ let HTMLBnumSkeleton = (() => {
     return _classThis;
 })();
 
-var css_248z$p = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_idle:var(--bnum-checkbox-idle,var(--bnum-color-background,#fff));--_active:var(--bnum-checkbox-active,var(--bnum-color-primary,#000091));--_border-color:var(--bnum-checkbox-border-color,var(--_active,#000091));--__base-border:var(--bnum-border-width-s,1px) var(--bnum-border-style-default,solid) var(--_border-color,#000091);--_border:var(--bnum-checkbox-border,var(--__base-border,1px solid #000091));--_icon-active-color:var(--bnum-checkbox-icon-active-color,var(--bnum-color-primary,#000091));--_text-idle:var(--bnum-checkbox-text-idle,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-active:var(--bnum-checkbox-text-active,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-desc:var(--bnum-checkbox-text-desc,var(--bnum-color-primary,#000091));--_error:var(--bnum-checkbox-error,var(--bnum-color-danger,#ce0500))}:host .checkbox__label{align-content:center;align-items:center;color:var(--_text-idle);display:inline-flex;flex-direction:row;height:1.5rem;position:relative;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .checkbox__label:before{background:var(--_idle);border:var(--_border);border-radius:500px;box-sizing:border-box;content:\"\";cursor:pointer;display:inline-block;height:1.5rem;transition:background .2s ease,border-color .2s ease;width:2.5rem}:host .checkbox__label:after{background-color:var(--_idle);border:var(--_border);border-radius:100%;box-sizing:border-box;content:\"\";cursor:pointer;display:block;height:1.5rem;left:0;position:absolute;transition:transform .2s ease,background-color .2s ease;width:1.5rem}:host .checkbox__label__desc{color:var(--_text-desc)!important;display:none;left:0;position:absolute;top:24px}:host .checkbox__state{display:none}:host .checkbox__label--hint{display:block;margin-top:1rem;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(no-hint)) .checkbox__label--hint{display:none;margin:0}#native-input{height:0;opacity:0;position:absolute;width:0}#native-input:focus-visible~.checkbox__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}#native-input:checked~.checkbox__label{color:var(--_text-active)}#native-input:checked~.checkbox__label:before{background:var(--_active)}#native-input:checked~.checkbox__label:after{color:var(--_active);content:\"\\e5ca\";font-family:var(--bnum-icon-font-family);font-size:21px;line-height:22px;transform:translateX(1rem)}:host(:state(state)) .checkbox__state{display:block}:host(:state(state):state(error)){--_border-color:var(--_error);--_text-idle:var(--_error);--_text-active:var(--_error)}:host(:state(state):state(error)) #active-text,:host(:state(state):state(error)) #inactive-text{color:var(--_error)!important}:host(:state(helper)) #inactive-text{display:block}:host(:state(helper)) #active-text{display:none}:host(:state(helper)) #native-input:checked #inactive-text,:host([checked]:state(helper)) #inactive-text{display:none}:host(:state(helper)) #native-input:checked #active-text,:host([checked]:state(helper)) #active-text{display:block}:host([disabled]){opacity:.5;pointer-events:none}";
-var style$p = css_248z$p;
+var css_248z$p = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_idle:var(--bnum-checkbox-idle,var(--bnum-color-background,#fff));--_active:var(--bnum-checkbox-active,var(--bnum-color-primary,#000091));--_border-color:var(--bnum-checkbox-border-color,var(--_active,#000091));--__base-border:var(--bnum-border-width-s,1px) var(--bnum-border-style-default,solid) var(--_border-color,#000091);--_border:var(--bnum-checkbox-border,var(--__base-border,1px solid #000091));--_icon-active-color:var(--bnum-checkbox-icon-active-color,var(--bnum-color-primary,#000091));--_text-idle:var(--bnum-checkbox-text-idle,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-active:var(--bnum-checkbox-text-active,var(--bnum-body-text-color,var(--bnum-text-primary,#3a3a3a)));--_text-desc:var(--bnum-checkbox-text-desc,var(--bnum-color-primary,#000091));--_error:var(--bnum-checkbox-error,var(--bnum-color-danger,#ce0500))}:host .checkbox__label{align-content:center;align-items:center;color:var(--_text-idle);display:inline-flex;flex-direction:row;height:1.5rem;position:relative;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .checkbox__label:before{background:var(--_idle);border:var(--_border);border-radius:500px;box-sizing:border-box;content:\"\";cursor:pointer;display:inline-block;height:1.5rem;transition:background .2s,border-color .2s;width:2.5rem}:host .checkbox__label:after{background-color:var(--_idle);border:var(--_border);border-radius:100%;box-sizing:border-box;content:\"\";cursor:pointer;display:block;height:1.5rem;left:0;position:absolute;transition:transform .2s,background-color .2s;width:1.5rem}:host .checkbox__label__desc{color:var(--_text-desc)!important;display:none;left:0;position:absolute;top:24px}:host .checkbox__state{display:none}:host .checkbox__label--hint{display:block;margin-top:1rem;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host(:state(no-hint)) .checkbox__label--hint{display:none;margin:0}#native-input{height:0;opacity:0;position:absolute;width:0}#native-input:focus-visible~.checkbox__label:before{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}#native-input:checked~.checkbox__label{color:var(--_text-active)}#native-input:checked~.checkbox__label:before{background:var(--_active)}#native-input:checked~.checkbox__label:after{color:var(--_active);content:\"\\e5ca\";font-family:var(--bnum-icon-font-family);font-size:21px;line-height:22px;transform:translateX(1rem)}:host(:state(state)) .checkbox__state{display:block}:host(:state(state):state(error)){--_border-color:var(--_error);--_text-idle:var(--_error);--_text-active:var(--_error)}:host(:state(state):state(error)) :is(#active-text,#inactive-text){color:var(--_error)!important}:host(:state(helper)) #inactive-text{display:block}:host(:state(helper)) #active-text{display:none}:host(:state(helper)) #native-input:checked #inactive-text,:host([checked]:state(helper)) #inactive-text{display:none}:host(:state(helper)) #native-input:checked #active-text,:host([checked]:state(helper)) #active-text{display:block}:host([disabled]){opacity:.5;pointer-events:none}";
 
 //#region Utilities
 /**
@@ -11468,7 +12240,6 @@ function OnCheckedChangeInitializer(event, instance) {
  * @internal
  */
 const BnumSwitchIcon = {
-    SUCCESS: 'check_circle',
     ERROR: 'cancel',
 };
 /**
@@ -11663,7 +12434,7 @@ let HTMLBnumSwitch = (() => {
     let _classDecorators = [Define({
             tag: 'bnum-switch',
             template: TEMPLATE$l,
-            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, style$p],
+            styles: [INPUT_BASE_STYLE, INPUT_STYLE_STATES, css_248z$p],
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -12730,7 +13501,6 @@ let HTMLBnumToggleButton = (() => {
 })();
 
 var css_248z$o = ":host #action{display:none}:host(:state(action)) #action,:host(:state(forced)) #action{display:block}:host(:state(action)) #avatar,:host(:state(forced)) #avatar{display:none}";
-var style$o = css_248z$o;
 
 const TEMPLATE$k = (h(HTMLBnumFragment, { children: [h("span", { id: "avatar", children: h("slot", { name: "avatar" }) }), h("span", { id: "action", children: h("slot", { name: "action" }) })] }));
 /**
@@ -12785,7 +13555,7 @@ const STATES = {
  *
  */
 let HTMLBnumAvatarAction = (() => {
-    let _classDecorators = [Define({ template: TEMPLATE$k, styles: style$o, tag: 'bnum-avatar-action' })];
+    let _classDecorators = [Define({ template: TEMPLATE$k, styles: css_248z$o, tag: 'bnum-avatar-action' })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -12878,7 +13648,7 @@ let HTMLBnumAvatarAction = (() => {
         _p_detach() {
             if (this.onDestroy.haveEvents()) {
                 this.onDestroy.call(this);
-                this.onDestroy.events = {};
+                this.onDestroy.clear();
             }
         }
         /**
@@ -12990,7 +13760,6 @@ let HTMLBnumAvatarAction = (() => {
 })();
 
 var css_248z$n = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.group{align-items:center;display:flex;flex-wrap:wrap;gap:var(--bnum-button-group-gap,var(--bnum-space-m,15px));justify-content:flex-start}:host([data-align=right]) .group{justify-content:flex-end}:host([data-align=between]) .group{justify-content:space-between}";
-var style$n = css_248z$n;
 
 //#endregion Types
 //#region Global Constants
@@ -13028,7 +13797,7 @@ const TEMPLATE$j = (h("div", { class: "group", part: "group", children: h("slot"
  * @cssvar {1rem} --bnum-button-group-gap - Espacement entre les boutons.
  */
 let HTMLBnumButtonGroup = (() => {
-    let _classDecorators = [Define({ tag: TAG_BUTTON_GROUP, template: TEMPLATE$j, styles: style$n })];
+    let _classDecorators = [Define({ tag: TAG_BUTTON_GROUP, template: TEMPLATE$j, styles: css_248z$n })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -13080,8 +13849,7 @@ let HTMLBnumButtonGroup = (() => {
     return _classThis;
 })();
 
-var css_248z$m = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{background-color:var(--bnum-card-item-background-color,var(--bnum-color-surface,#f6f6f7));cursor:var(--bnum-card-item-cursor,pointer);display:var(--bnum-card-item-display,block);padding:var(--bnum-card-item-padding,5px 15px);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;width:calc(var(--bnum-card-item-width-percent, 100%) - var(--bnum-card-item-width-modifier, 0))}:host(:hover){background-color:var(--bnum-card-item-background-color-hover,var(--bnum-color-surface-hover,#eaeaea))}:host(:active){background-color:var(--bnum-card-item-background-color-active,var(--bnum-color-surface-active,#dfdfdf))}:host(:disabled),:host(:state(disabled)),:host([disabled]){cursor:not-allowed;opacity:.6;pointer-events:none}";
-var style$m = css_248z$m;
+var css_248z$m = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{background-color:var(--bnum-card-item-background-color,var(--bnum-color-surface,#f6f6f7));cursor:var(--bnum-card-item-cursor,pointer);display:var(--bnum-card-item-display,block);padding:var(--bnum-card-item-padding,5px 15px);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;width:calc(var(--bnum-card-item-width-percent,100%) - var(--bnum-card-item-width-modifier,0))}:host(:hover){background-color:var(--bnum-card-item-background-color-hover,var(--bnum-color-surface-hover,#eaeaea))}:host(:active){background-color:var(--bnum-card-item-background-color-active,var(--bnum-color-surface-active,#dfdfdf))}:host(:disabled),:host(:state(disabled)),:host([disabled]){cursor:not-allowed;opacity:.6;pointer-events:none}";
 
 /**
  * Rendu du template de l'item de carte.
@@ -13154,7 +13922,7 @@ const ROLE = 'listitem';
  * @cssvar {block} --bnum-card-item-display - Type d'affichage
  */
 let HTMLBnumCardItem = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_ITEM, styles: style$m, template: render(DEFAULT) }), UpdateAll(), Observe('disabled')];
+    let _classDecorators = [Define({ tag: TAG_CARD_ITEM, styles: css_248z$m, template: render(DEFAULT) }), UpdateAll(), Observe('disabled')];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -13245,7 +14013,6 @@ let HTMLBnumCardItem = (() => {
 })();
 
 var css_248z$l = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}.bold{font-weight:var(--bnum-card-item-agenda-date-bold,var(--bnum-font-weight-bold,bold))}.bold-500{font-weight:var(--bnum-card-item-agenda-date-bold-medium,var(--bnum-font-weight-medium,500))}:host{display:flex;flex-direction:column;gap:var(--bnum-card-item-agenda-gap,5px);position:relative}:host .bnum-card-item-agenda-horizontal{display:flex;flex-direction:row;gap:var(--bnum-card-item-agenda-gap,5px);justify-content:space-between}:host .bnum-card-item-agenda-vertical{display:flex;flex:1;flex-direction:column;gap:var(--bnum-card-item-agenda-gap,5px);min-width:0}:host .bnum-card-item-agenda-block{display:flex;flex:1;flex-direction:row;gap:var(--bnum-card-item-agenda-gap,5px);min-width:0}:host .bnum-card-item-agenda-hour{border-bottom:var(--bnum-card-item-agenda-date-border-bottom,none);border-left:var(--bnum-card-item-agenda-date-border-left,none);border-right:var(--bnum-card-item-agenda-date-border-right,var(--bnum-border-surface,solid 4px #000091));border-top:var(--bnum-card-item-agenda-date-border-top,none);display:flex;flex-direction:column;flex-shrink:0;gap:var(--bnum-card-item-agenda-gap,5px);padding:var(--bnum-card-item-agenda-padding-top-hour,0) var(--bnum-card-item-agenda-padding-right-hour,var(--bnum-space-s,10px)) var(--bnum-card-item-agenda-padding-bottom-hour,0) var(--bnum-card-item-agenda-padding-left-hour,0)}:host .bnum-card-item-agenda-location{font-size:var(--bnum-card-item-agenda-location-font-size,var(--bnum-font-size-xs,.75rem))}:host .bnum-card-item-agenda-location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host .bnum-card-item-agenda-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host [hidden]{display:none}:host(:state(private)) .bnum-card-item-agenda-private-icon{position:absolute;right:var(--bnum-card-item-agenda-private-icon-right,10px);top:var(--bnum-card-item-agenda-private-icon-top,10px)}:host(:state(all-day)) .bnum-card-item-agenda-hour .bnum-card-item-agenda-all-day{margin-bottom:auto;margin-top:auto}:host(:state(mode-telework)){font-style:var(--bnum-card-item-agenda-telework-font-style,italic)}:host(:state(mode-telework)):before{bottom:var(--bnum-card-item-agenda-telework-icon-bottom,10px);content:var(--bnum-card-item-agenda-telework-icon-content,\"\\e88a\");font-family:var(--bnum-card-item-agenda-telework-icon-font-family,var(--bnum-icon-font-family,\"Material Symbols Outlined\"));font-size:var(--bnum-card-item-agenda-telework-icon-font-size,var(--bnum-font-size-xxl,1.5rem));font-style:normal;position:absolute;right:var(--bnum-card-item-agenda-telework-icon-right,10px)}:host(:state(mode-telework):state(action)) .bnum-card-item-agenda-action{margin-right:var(--bnum-card-item-agenda-telework-action-margin-right,20px)}:host(:state(other-mode-hovered)){background-color:var(--bnum-card-item-background-color)}";
-var style$l = css_248z$l;
 
 //CLASS
 const CLASS_DAY = 'bnum-card-item-agenda-day';
@@ -13279,7 +14046,7 @@ const STATE_NO_LOCATION = 'no-location';
 const STATE_ACTION_DEFINED = 'action';
 
 //#region Global Constants
-const SHEET$1 = HTMLBnumCardItem.ConstructCSSStyleSheet(style$l);
+const SHEET$1 = HTMLBnumCardItem.ConstructCSSStyleSheet(css_248z$l);
 /** Format par défaut pour la date (ex: 2024-01-01) */
 const FORMAT_DATE_DEFAULT = 'yyyy-MM-dd';
 /** Format par défaut pour la date et l'heure (ex: 2024-01-01 08:00:00) */
@@ -13724,10 +14491,10 @@ let HTMLBnumCardItemAgenda = (() => {
                     : this.#_ui.slotLocation.textContent || EMPTY_STRING,
                 action: undefined,
             });
-            if (eventResult.action) {
+            if (eventResult?.action) {
                 this.updateAction(eventResult.action, { forceCall: true });
             }
-            if (eventResult.action ||
+            if (eventResult?.action ||
                 this.#_ui.overrideAction.hidden === false ||
                 (this.#_ui.slotAction && this.#_ui.slotAction.children.length > 0)) {
                 this._p_addState(STATE_ACTION_DEFINED);
@@ -14048,7 +14815,6 @@ let HTMLBnumCardItemAgenda = (() => {
 })();
 
 var css_248z$k = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{align-items:center;display:flex;justify-content:space-between}:host .main-content{max-width:var(--main-content-max-width,100%)}:host .sender{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-size-m);font-weight:var(--bnum-card-item-mail-font-weight-bold,var(--bnum-font-weight-bold,bold));margin-bottom:var(--bnum-card-item-mail-margin-bottom,var(--bnum-space-s,10px));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host .subject{font-family:var(--bnum-font-family-primary);font-size:var(--bnum-font-size-s);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:host(:state(read)) .sender{font-weight:var(--bnum-card-item-mail-sender-read-font-weight,initial)}:host(:state(read)) .subject{font-style:var(--bnum-card-item-mail-subject-read-font-style,italic)}";
-var style$k = css_248z$k;
 
 function _baseInitializer(event, instance, eventName) {
     event.add(EVENT_DEFAULT, ((sender) => {
@@ -14101,7 +14867,7 @@ const STATE_READ = 'read';
 
 //#endregion Types
 //#region Global Constants
-const SHEET = HTMLBnumCardItem.ConstructCSSStyleSheet(style$k);
+const SHEET = HTMLBnumCardItem.ConstructCSSStyleSheet(css_248z$k);
 const EVENTS$2 = {
     CHANGED: {
         SENDER: EVENT_SENDER_CHANGED,
@@ -14578,7 +15344,6 @@ let HTMLBnumCardItemMail = (() => {
 })();
 
 var css_248z$j = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{padding:var(--bnum-card-list-padding,0)}:host ::slotted([role=listitem]){border-bottom:var(--bnum-border-in-surface,solid 1px #ddd)}:host ::slotted(.last),:host ::slotted([role=listitem]:last-child){border-bottom:none}:host ::slotted([hidden]),:host [hidden]{display:none}";
-var style$j = css_248z$j;
 
 //#region Global Constants
 const SYMBOL_RESET$1 = Symbol('reset');
@@ -14635,7 +15400,7 @@ const SYMBOL_RESET$1 = Symbol('reset');
  *
  */
 let HTMLBnumCardList = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_LIST, styles: style$j })];
+    let _classDecorators = [Define({ tag: TAG_CARD_LIST, styles: css_248z$j })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -14723,7 +15488,6 @@ let HTMLBnumCardList = (() => {
 })();
 
 var css_248z$i = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host a{align-items:var(--bnum-card-title-align-items,normal);display:var(--bnum-card-title-display,flex);gap:var(--bnum-card-title-gap,var(--bnum-space-s,10px))}:host(:state(url)) a{color:var(--a-color,var(--bnum-text-primary,#000));-webkit-text-decoration:var(--a-text-decoration,none);text-decoration:var(--a-text-decoration,none)}:host(:state(url)) a:hover{color:var(--a-hover-color,var(--bnum-text-primary,#000));-webkit-text-decoration:var(--a-hover-text-decoration,underline);text-decoration:var(--a-hover-text-decoration,underline)}h2{font-size:var(--bnum-card-title-font-size,var(--bnum-font-size-h6,1.25rem));margin:var(--bnum-card-title-margin,0)}";
-var style$i = css_248z$i;
 
 //#region Global Constants
 const ATTRIBUTE_URL = 'url';
@@ -14779,7 +15543,7 @@ const TEMPLATE$h = (h("h2", { children: h("a", { class: CLASS_LINK, children: [h
  * @cssvar {var(--bnum-space-s, 10px)} --bnum-card-title-gap - Définit l'espacement entre l'icône et le texte du titre.
  */
 let HTMLBnumCardTitle = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_TITLE, styles: style$i, template: TEMPLATE$h }), UpdateAll(), Observe(ATTRIBUTE_URL)];
+    let _classDecorators = [Define({ tag: TAG_CARD_TITLE, styles: css_248z$i, template: TEMPLATE$h }), UpdateAll(), Observe(ATTRIBUTE_URL)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -14999,8 +15763,7 @@ let HTMLBnumCardTitle = (() => {
     return HTMLBnumCardTitle = _classThis;
 })();
 
-var css_248z$h = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.trigger{align-items:center;background:transparent;border:0;box-sizing:border-box;color:var(--bnum-disclosure-color,var(--bnum-color-primary,#000091));cursor:pointer;display:flex;font:inherit;font-weight:700;gap:var(--bnum-space-s,.5rem);min-height:2.75rem;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem);text-align:left;width:100%}.trigger:hover{background-color:var(--bnum-color-list-alt,#f6f6f6)}.trigger:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}.label{flex:1}.chevron{flex:none;transition:transform var(--bnum-disclosure-transition,.2s) ease}.trigger[aria-expanded=true] .chevron{transform:rotate(180deg)}.panel{padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}.icon[hidden],.panel[hidden]{display:none}@media (prefers-reduced-motion:reduce){.chevron{transition:none}}";
-var style$h = css_248z$h;
+var css_248z$h = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.trigger{align-items:center;background:#0000;border:0;box-sizing:border-box;color:var(--bnum-disclosure-color,var(--bnum-color-primary,#000091));cursor:pointer;display:flex;font:inherit;font-weight:700;gap:var(--bnum-space-s,.5rem);min-height:2.75rem;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem);text-align:left;width:100%}.trigger:hover{background-color:var(--bnum-color-list-alt,#f6f6f6)}.trigger:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}.label{flex:1}.chevron{flex:none;transition:transform var(--bnum-disclosure-transition,.2s) ease}.trigger[aria-expanded=true] .chevron{transform:rotate(180deg)}.panel{padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}.icon[hidden],.panel[hidden]{display:none}@media(prefers-reduced-motion:reduce){.chevron{transition:none}}";
 
 //#endregion Types
 //#region Global Constants
@@ -15041,7 +15804,7 @@ const TEMPLATE$g = (h("div", { class: "disclosure", part: "disclosure", children
  * @cssvar {0.2s} --bnum-disclosure-transition - Durée de la rotation du chevron.
  */
 let HTMLBnumDisclosure = (() => {
-    let _classDecorators = [Define({ tag: TAG_DISCLOSURE, template: TEMPLATE$g, styles: style$h })];
+    let _classDecorators = [Define({ tag: TAG_DISCLOSURE, template: TEMPLATE$g, styles: css_248z$h })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -15208,8 +15971,7 @@ let HTMLBnumFolderList = (() => {
     return HTMLBnumFolderList = _classThis;
 })();
 
-var css_248z$g = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_local-indent:calc(var(--bnum-folder-indentation-base, 0.5em)*var(--internal-bnum-folder-level, 0));display:var(--bnum-folder-display,block);padding-left:var(--bnum-folder-indentation,var(--_local-indent));width:var(--bnum-folder-width,100%)}:host .bal-container{display:flex;justify-content:space-between;padding:var(--bnum-folder-title-padding,10px 15px);transition:background-color .2s ease}:host .bal-container__left,:host .bal-container__title{align-content:center;align-items:center;display:flex;gap:var(--bnum-folder-gap,var(--bnum-space-s,10px))}:host .bal-container__title{width:calc(100% - 55px)}:host .bal-container__title__name{text-wrap:nowrap;max-width:none;overflow:hidden;text-overflow:ellipsis}:host .bal-container__title__icon{--bnum-icon-weight:var(--bnum-folder-icon-weight,300);--bnum-icon-opsz:var(--bnum-folder-icon-opsz,24);color:var(--bnum-folder-icon-color,inherit);flex-shrink:0}:host bnum-badge{font-size:12px;font-weight:700;height:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2);transition:all .2s ease;width:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2)}:host bnum-badge:state(no-value){display:none}:host([level=\"0\"]){border-bottom:var(--bnum-border-in-column)}:host([level=\"0\"]) .bal-container{font-weight:var(--bnum-font-weight-bold,bold);padding:var(--bnum-folder-bal-title-padding,15px 15px)}:host([level=\"0\"]) .bal-container__title__icon{display:none}:host([level=\"0\"]) .bal-container__left{justify-content:flex-end}:host(:state(no-subfolders)) .bal-container__toggle{display:none}:host(:state(double-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem)}:host(:state(triple-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem);height:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2);width:calc(18px - var(--bnum-badge-padding, var(--bnum-space-xs, 5px))*2)}:host([is-collapsed=true]) .bal-sub-folders{display:none}:host([is-virtual=false]){cursor:pointer}:host([is-virtual=false]) .bal-container__title__name{pointer-events:all}:host([is-virtual=false]) .bal-container:hover{background-color:var(--bnum-color-list-hover)}:host(:focus),:host(:focus-visible){outline:none}:host(:focus-visible) .bal-container{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host([is-selected=true]) .bal-container{background-color:var(--bnum-color-list-active);cursor:default}:host([is-selected=true]) .bal-container:hover{background-color:var(--bnum-color-list-active)}:host(.dragover) .bal-container{background-color:var(--bnum-color-list-drag)}";
-var style$g = css_248z$g;
+var css_248z$g = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_local-indent:calc(var(--bnum-folder-indentation-base, 0.5em)*var(--internal-bnum-folder-level, 0));display:var(--bnum-folder-display,block);padding-left:var(--bnum-folder-indentation,var(--_local-indent));width:var(--bnum-folder-width,100%)}:host .bal-container{display:flex;justify-content:space-between;padding:var(--bnum-folder-title-padding,10px 15px);transition:background-color .2s}:host :is(.bal-container__left,.bal-container__title){align-content:center;align-items:center;display:flex;gap:var(--bnum-folder-gap,var(--bnum-space-s,10px))}:host .bal-container__title{width:calc(100% - 55px)}:host .bal-container__title__name{text-wrap:nowrap;max-width:none;overflow:hidden;text-overflow:ellipsis}:host .bal-container__title__icon{--bnum-icon-weight:var(--bnum-folder-icon-weight,300);--bnum-icon-opsz:var(--bnum-folder-icon-opsz,24);color:var(--bnum-folder-icon-color,inherit);flex-shrink:0}:host bnum-badge{font-size:12px;font-weight:700;height:calc(18px - var(--bnum-badge-padding,var(--bnum-space-xs,5px))*2);transition:all .2s;width:calc(18px - var(--bnum-badge-padding,var(--bnum-space-xs,5px))*2)}:host bnum-badge:state(no-value){display:none}:host([level=\"0\"]){border-bottom:var(--bnum-border-in-column)}:host([level=\"0\"]) .bal-container{font-weight:var(--bnum-font-weight-bold,bold);padding:var(--bnum-folder-bal-title-padding,15px 15px)}:host([level=\"0\"]) .bal-container__title__icon{display:none}:host([level=\"0\"]) .bal-container__left{justify-content:flex-end}:host(:state(no-subfolders)) .bal-container__toggle{display:none}:host(:state(double-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem)}:host(:state(triple-digit-unread)) bnum-badge{font-size:var(--bnum-font-badge-s,.675rem);height:calc(18px - var(--bnum-badge-padding,var(--bnum-space-xs,5px))*2);width:calc(18px - var(--bnum-badge-padding,var(--bnum-space-xs,5px))*2)}:host([is-collapsed=true]) .bal-sub-folders{display:none}:host([is-virtual=false]){cursor:pointer}:host([is-virtual=false]) .bal-container__title__name{pointer-events:all}:host([is-virtual=false]) .bal-container:hover{background-color:var(--bnum-color-list-hover)}:host(:focus),:host(:focus-visible){outline:none}:host(:focus-visible) .bal-container{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}:host([is-selected=true]) .bal-container{background-color:var(--bnum-color-list-active);cursor:default}:host([is-selected=true]) .bal-container:hover{background-color:var(--bnum-color-list-active)}:host(.dragover) .bal-container{background-color:var(--bnum-color-list-drag)}";
 
 //type: consts
 // Attributes
@@ -15374,7 +16136,7 @@ const TEMPLATE$f = (h(HTMLBnumFragment, { children: [h("div", { class: "bal-cont
  * @cssvar {#adadf9} --bnum-color-list-drag - Couleur de fond lors du dragover (Blue List Active).
  */
 let HTMLBnumFolder = (() => {
-    let _classDecorators = [Define({ styles: style$g, template: TEMPLATE$f, tag: TAG_FOLDER }), Observe(ATTR_LABEL$4, ATTR_UNREAD, ATTR_ICON$3, ATTR_IS_COLLAPSED, ATTR_LEVEL, ATTR_IS_SELECTED)];
+    let _classDecorators = [Define({ styles: css_248z$g, template: TEMPLATE$f, tag: TAG_FOLDER }), Observe(ATTR_LABEL$4, ATTR_UNREAD, ATTR_ICON$3, ATTR_IS_COLLAPSED, ATTR_LEVEL, ATTR_IS_SELECTED)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -16042,7 +16804,6 @@ function openIndexForKey(key) {
 }
 
 var css_248z$f = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:inline-block;position:relative}.menu{background:var(--bnum-color-background);border:1px solid var(--bnum-color-border);border-radius:var(--bnum-radius-m);box-shadow:var(--bnum-shadow-m);margin-top:var(--bnum-space-xs);min-width:var(--bnum-menu-button-min-width,18rem);padding:var(--bnum-space-xs) 0;position:absolute;right:0;z-index:var(--bnum-menu-button-zindex,var(--bnum-zindex-tooltip))}.menu[hidden]{display:none}";
-var style$f = css_248z$f;
 
 //#endregion Types
 //#region Global constants
@@ -16100,7 +16861,7 @@ const TEMPLATE$e = (h(HTMLBnumFragment, { children: [h(HTMLBnumButton, { id: ID_
 let HTMLBnumMenuButton = (() => {
     let _classDecorators = [Define({
             tag: TAG_MENU_BUTTON,
-            styles: style$f,
+            styles: css_248z$f,
             template: TEMPLATE$e,
         })];
     let _classDescriptor;
@@ -16275,8 +17036,7 @@ let HTMLBnumMenuButton = (() => {
     return _classThis;
 })();
 
-var css_248z$e = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{align-items:center;color:var(--bnum-menu-item-color,var(--bnum-color-primary));cursor:pointer;display:flex;gap:var(--bnum-space-s);padding:var(--bnum-space-s) var(--bnum-space-m)}:host(:not(:first-of-type)){border-top:1px solid var(--bnum-color-border)}:host(:hover){background:var(--bnum-color-in-surface-hover)}:host(:focus-visible){outline-color:var(--bnum-color-focus);outline-offset:2px;outline-offset:-2px;outline-style:solid;outline-width:2px}:host([data-variation=danger]){color:var(--bnum-menu-item-danger-color,var(--bnum-color-danger))}:host([aria-disabled=true]){color:var(--bnum-menu-item-disabled-color,var(--bnum-text-hint));cursor:not-allowed}:host([aria-disabled=true]:hover){background:transparent}[hidden]{display:none!important}.text{display:flex;flex-direction:column}.description{font-size:var(--bnum-font-size-xs)}";
-var style$e = css_248z$e;
+var css_248z$e = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{align-items:center;color:var(--bnum-menu-item-color,var(--bnum-color-primary));cursor:pointer;display:flex;gap:var(--bnum-space-s);padding:var(--bnum-space-s) var(--bnum-space-m)}:host(:not(:first-of-type)){border-top:1px solid var(--bnum-color-border)}:host(:hover){background:var(--bnum-color-in-surface-hover)}:host(:focus-visible){outline-color:var(--bnum-color-focus);outline-offset:2px;outline-offset:-2px;outline-style:solid;outline-width:2px}:host([data-variation=danger]){color:var(--bnum-menu-item-danger-color,var(--bnum-color-danger))}:host([aria-disabled=true]){color:var(--bnum-menu-item-disabled-color,var(--bnum-text-hint));cursor:not-allowed}:host([aria-disabled=true]:hover){background:#0000}[hidden]{display:none!important}.text{display:flex;flex-direction:column}.description{font-size:var(--bnum-font-size-xs)}";
 
 //#region Global constants
 const DATA_ICON = 'icon';
@@ -16343,7 +17103,7 @@ const TEMPLATE$d = (h(HTMLBnumFragment, { children: [h(HTMLBnumIcon, { id: ID_IC
 let HTMLBnumMenuItem = (() => {
     let _classDecorators = [Define({
             tag: TAG_MENU_ITEM,
-            styles: style$e,
+            styles: css_248z$e,
             template: TEMPLATE$d,
         }), UpdateAll()];
     let _classDescriptor;
@@ -16445,7 +17205,6 @@ let HTMLBnumMenuItem = (() => {
 })();
 
 var css_248z$d = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--internal-gap:var(--bnum-radio-group-gap,var(--bnum-space-m,15px))}.group__label__group{display:flex;flex-direction:column;gap:var(--internal-gap)}:host(:state(inline)) .group__label__group{flex-direction:row}::slotted(bnum-radio){user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}";
-var style$d = css_248z$d;
 
 //#endregion Types
 //#region Global constants
@@ -16507,7 +17266,7 @@ let HTMLBnumRadioGroup = (() => {
     let _classDecorators = [Define({
             tag: TAG_RADIO_GROUP,
             template: TEMPLATE$c,
-            styles: [INPUT_BASE_STYLE, style$d],
+            styles: [INPUT_BASE_STYLE, css_248z$d],
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -17058,8 +17817,7 @@ let HTMLBnumRadioGroup = (() => {
     return _classThis;
 })();
 
-var css_248z$c = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_tile-padding:var(--bnum-space-m,1rem);border:1px solid var(--bnum-radio-tile-border-color,var(--bnum-color-border,#ddd));box-sizing:border-box;cursor:pointer;display:block;padding:var(--_tile-padding);transition:background-color .2s ease}:host(:hover){background-color:var(--bnum-color-list-alt,#f6f6f6)}:host(:state(checked)),:host([checked]){background-color:var(--bnum-radio-tile-checked-background,var(--bnum-color-list,#f5f5fe));border-color:var(--bnum-radio-tile-checked-border-color,var(--bnum-color-primary,#000091))}.radio__label{cursor:pointer}.radio__label:after,.radio__label:before{margin:var(--_tile-padding) 0 0 var(--_tile-padding)}.tile__title{font-weight:700}.tile__badge{position:absolute;right:var(--_tile-padding);top:var(--_tile-padding)}.tile__badge[hidden]{display:none}";
-var style$c = css_248z$c;
+var css_248z$c = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_tile-padding:var(--bnum-space-m,1rem);border:1px solid var(--bnum-radio-tile-border-color,var(--bnum-color-border,#ddd));box-sizing:border-box;cursor:pointer;display:block;padding:var(--_tile-padding);transition:background-color .2s}:host(:hover){background-color:var(--bnum-color-list-alt,#f6f6f6)}:host(:state(checked)),:host([checked]){background-color:var(--bnum-radio-tile-checked-background,var(--bnum-color-list,#f5f5fe));border-color:var(--bnum-radio-tile-checked-border-color,var(--bnum-color-primary,#000091))}.radio__label{cursor:pointer}.radio__label:after,.radio__label:before{margin:var(--_tile-padding) 0 0 var(--_tile-padding)}.tile__title{font-weight:700}.tile__badge{position:absolute;right:var(--_tile-padding);top:var(--_tile-padding)}.tile__badge[hidden]{display:none}";
 
 //#region Global Constants
 const ATTR_BADGE$1 = 'data-badge';
@@ -17104,7 +17862,7 @@ let HTMLBnumRadioTile = (() => {
     let _classDecorators = [Define({
             tag: TAG_RADIO_TILE,
             template: TEMPLATE$b,
-            styles: [INPUT_BASE_STYLE, radioStyle, style$c],
+            styles: [INPUT_BASE_STYLE, css_248z$s, css_248z$c],
         })];
     let _classDescriptor;
     let _classExtraInitializers = [];
@@ -17170,8 +17928,7 @@ var States;
     States["ICON"] = "icon";
 })(States || (States = {}));
 
-var css_248z$b = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal_font_size:var(--bnum-segmented-item-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-background-color:var(--bnum-segmented-item-background-color,var(--bnum-color-secondary-alt,transparent));--_internal-background-color-hover:var(--bnum-segmented-item-background-color-hover,var(--bnum-color-secondary-hover,#f6f6f6));--_internal-background-color-active:var(--bnum-segmented-item-background-color-active,var(--bnum-color-secondary-active,#ededed));--_internal-background-color-selected:var(--bnum-segmented-item-background-color-selected,var(--bnum-segmented-item-background-color,var(--bnum-color-secondary,transparent)));--_internal-color-selected:var(--bnum-segmented-item-color-selected,var(--bnum-color-primary,#000091));--_internal-gap:var(--bnum-segmented-item-gap,var(--bnum-space-s,10px));--_internal-padding:var(--bnum-segmented-item-padding,var(--bnum-space-s,10px) var(--bnum-space-m,15px));--_internal-border-radius:var(--bnum-segmented-item-border-radius,var(--bnum-radius-m,5px));--_internal-border-color-active:var(--bnum-segmented-item-border-color-active,var(--bnum-color-primary,#000091));--_internal-border-shadow-active:inset 0 0 0 1px var(--_internal-border-color-active);--_internal-border-color:none;--_internal-border-shadow:none;--bnum-icon-font-size:var(--_internal_font_size);cursor:pointer;display:inline-block;font-size:var(--_internal_font_size);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .segmented-item__container{align-items:center;background-color:var(--_internal-background-color);border-radius:var(--_internal-border-radius);box-shadow:var(--_internal-border-shadow);display:inline-flex;gap:var(--_internal-gap);justify-content:center;padding:var(--_internal-padding)}:host .segmented-item__container__icon{display:none}:host(:hover){--_internal-background-color:var(--_internal-background-color-hover)}:host(:active){--_internal-background-color:var(--_internal-background-color-active)}:host(:state(selected)){--_internal-background-color:var(--_internal-background-color-selected);color:var(--_internal-color-selected);cursor:default}:host(:state(selected)) .segmented-item__container{box-shadow:var(--_internal-border-shadow-active)}:host(:state(icon)) .segmented-item__container__icon{display:inline-block}:host(:state(disabled)){cursor:not-allowed;opacity:.5;pointer-events:none}";
-var style$b = css_248z$b;
+var css_248z$b = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal_font_size:var(--bnum-segmented-item-font-size,var(--bnum-body-font-size,var(--bnum-font-size-m,1rem)));--_internal-background-color:var(--bnum-segmented-item-background-color,var(--bnum-color-secondary-alt,#0000));--_internal-background-color-hover:var(--bnum-segmented-item-background-color-hover,var(--bnum-color-secondary-hover,#f6f6f6));--_internal-background-color-active:var(--bnum-segmented-item-background-color-active,var(--bnum-color-secondary-active,#ededed));--_internal-background-color-selected:var(--bnum-segmented-item-background-color-selected,var(--bnum-segmented-item-background-color,var(--bnum-color-secondary,#0000)));--_internal-color-selected:var(--bnum-segmented-item-color-selected,var(--bnum-color-primary,#000091));--_internal-gap:var(--bnum-segmented-item-gap,var(--bnum-space-s,10px));--_internal-padding:var(--bnum-segmented-item-padding,var(--bnum-space-s,10px) var(--bnum-space-m,15px));--_internal-border-radius:var(--bnum-segmented-item-border-radius,var(--bnum-radius-m,5px));--_internal-border-color-active:var(--bnum-segmented-item-border-color-active,var(--bnum-color-primary,#000091));--_internal-border-shadow-active:inset 0 0 0 1px var(--_internal-border-color-active);--_internal-border-color:none;--_internal-border-shadow:none;--bnum-icon-font-size:var(--_internal_font_size);cursor:pointer;display:inline-block;font-size:var(--_internal_font_size);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}:host .segmented-item__container{align-items:center;background-color:var(--_internal-background-color);border-radius:var(--_internal-border-radius);box-shadow:var(--_internal-border-shadow);display:inline-flex;gap:var(--_internal-gap);justify-content:center;padding:var(--_internal-padding)}:host .segmented-item__container__icon{display:none}:host(:hover){--_internal-background-color:var(--_internal-background-color-hover)}:host(:active){--_internal-background-color:var(--_internal-background-color-active)}:host(:state(selected)){--_internal-background-color:var(--_internal-background-color-selected);color:var(--_internal-color-selected);cursor:default}:host(:state(selected)) .segmented-item__container{box-shadow:var(--_internal-border-shadow-active)}:host(:state(icon)) .segmented-item__container__icon{display:inline-block}:host(:state(disabled)){cursor:not-allowed;opacity:.5;pointer-events:none}";
 
 //#region Global constants
 // --- FLAT CONSTANTS ---
@@ -17233,7 +17990,7 @@ const TEMPLATE$a = (h("div", { class: "segmented-item__container", id: ID_CONTAI
 let HTMLBnumSegmentedItem = (() => {
     let _classDecorators = [Define({
             tag: TAG_SEGMENTED_ITEM$1,
-            styles: style$b,
+            styles: css_248z$b,
             template: TEMPLATE$a,
         }), UpdateAll()];
     let _classDescriptor;
@@ -17654,7 +18411,6 @@ function OnSelectListenerInitializer(listener, instance) {
 }
 
 var css_248z$a = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_internal-display:var(--bnum-segmented-control-display,inline-block);--_internal-border-color:var(--bnum-segmented-control-border-color,var(--bnum-color-border,#ddd));--_internal-border:var(--bnum-segmented-control-border,inset 0 0 0 1px var(--_internal-border-color,var(--bnum-segmented-control-border-color,var(--bnum-color-border,#ddd))));--_internal-border-radius:var(--bnum-segmented-control-border-radius,5px);--_internal-hover-padding:var(--bnum-segmented-control-hover-padding,var(--bnum-space-xs,5px) var(--bnum-space-s,10px));--_internal-margin-right-correction:calc(var(--bnum-space-m, 15px) - var(--bnum-space-s, 10px));--_internal-margin-left-correction:var(--_internal-margin-right-correction);box-sizing:border-box;display:var(--_internal-display)}:host .bnum-segmented-control__legend{display:block;margin-bottom:.75rem}:host .bnum-segmented-control__items{border-radius:var(--_internal-border-radius);box-shadow:var(--_internal-border);display:inline-block}:host(:state(no-legend)) .bnum-segmented-control__legend{display:none}::slotted(bnum-segmented-item:not([selected]):hover){--bnum-segmented-item-padding:var(--_internal-hover-padding);margin-inline-end:var(--_internal-margin-right-correction);margin-inline-start:var(--_internal-margin-left-correction)}";
-var style$a = css_248z$a;
 
 //#region Global constants
 const SELECTOR_SELECTED = '[selected]';
@@ -17747,7 +18503,7 @@ const TEMPLATE$9 = (h("div", { id: "container", children: [h("label", { class: "
 let HTMLBnumSegmentedControl = (() => {
     let _classDecorators = [Define({
             tag: TAG_SEGMENTED_CONTROL,
-            styles: style$a,
+            styles: css_248z$a,
             template: TEMPLATE$9,
         })];
     let _classDescriptor;
@@ -18120,7 +18876,6 @@ let HTMLBnumSegmentedControl = (() => {
 })();
 
 var css_248z$9 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{border-bottom:1px solid var(--bnum-color-border,#ddd);display:block;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}:host(:hover){background-color:var(--bnum-select-list-item-hover-background,var(--bnum-color-list-alt,#f6f6f6))}:host([checked]){background-color:var(--bnum-select-list-item-checked-background,var(--bnum-color-selected,#e3e3fd))}bnum-checkbox{display:flex;width:100%}.row{align-items:center;display:inline-flex;gap:var(--bnum-space-s,.5rem);vertical-align:top}.name{word-break:break-word}.badge[hidden],.icon[hidden]{display:none}";
-var style$9 = css_248z$9;
 
 //#endregion Types
 //#region Global Constants
@@ -18157,7 +18912,7 @@ const TEMPLATE$8 = (h(HTMLBnumFragment, { children: h(HTMLBnumCheckbox, { id: "c
  * @cssvar {var(--bnum-color-list-alt)} --bnum-select-list-item-hover-background - Fond de la ligne au survol.
  */
 let HTMLBnumSelectListItem = (() => {
-    let _classDecorators = [Define({ tag: TAG_SELECT_LIST_ITEM, template: TEMPLATE$8, styles: style$9 })];
+    let _classDecorators = [Define({ tag: TAG_SELECT_LIST_ITEM, template: TEMPLATE$8, styles: css_248z$9 })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -18310,7 +19065,6 @@ let HTMLBnumSelectListItem = (() => {
 })();
 
 var css_248z$8 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.title{color:var(--bnum-text-title-primary,#161616);font-size:var(--bnum-stepper-title-font-size,1.375rem);font-weight:700;line-height:1.75rem;margin:0}.state{color:var(--bnum-text-hint,#666);display:block;font-size:var(--bnum-font-size-s,.875rem);font-weight:400;line-height:1.5rem;margin-bottom:var(--bnum-space-xs,.25rem)}.steps{display:flex;gap:4px;margin-top:var(--bnum-space-m,1rem)}.step{background-color:var(--bnum-stepper-todo-color,var(--bnum-color-selected,#e3e3fd));flex:1;height:var(--bnum-stepper-bar-height,4px)}.step.step--current,.step.step--done{background-color:var(--bnum-stepper-color,var(--bnum-color-primary,#000091))}.next{color:var(--bnum-text-hint,#666);font-size:var(--bnum-font-size-s,.875rem);line-height:1.5rem;margin:var(--bnum-space-m,1rem) 0 0}.next[hidden]{display:none}.next__label{font-weight:700}";
-var style$8 = css_248z$8;
 
 //#endregion Types
 //#region Global Constants
@@ -18363,7 +19117,7 @@ const TEMPLATE$7 = (h("div", { class: "stepper", part: "stepper", children: [h("
  * @cssvar {1.375rem} --bnum-stepper-title-font-size - Taille du titre de l'étape.
  */
 let HTMLBnumStepper = (() => {
-    let _classDecorators = [Define({ tag: TAG_STEPPER, template: TEMPLATE$7, styles: style$8 })];
+    let _classDecorators = [Define({ tag: TAG_STEPPER, template: TEMPLATE$7, styles: css_248z$8 })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -18504,8 +19258,7 @@ let HTMLBnumStepper = (() => {
     return _classThis;
 })();
 
-var css_248z$7 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block;outline:none}.row{align-items:center;box-sizing:border-box;cursor:pointer;display:flex;gap:var(--bnum-space-xs,.25rem);min-height:2.75rem;padding:0 var(--bnum-space-s,.5rem) 0 calc(var(--bnum-space-s, .5rem) + var(--bnum-tree-item-level, 0)*var(--bnum-tree-item-indent, 1.25rem))}.row:hover{background-color:var(--bnum-color-list-alt,#f6f6f6)}:host(:focus-visible) .row{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-offset:-2px;outline-style:solid;outline-width:2px}:host([is-selected=true])>.row{background-color:var(--bnum-color-selected,#e3e3fd);font-weight:700}.toggle{display:inline-flex;flex:none;justify-content:center;width:1.5rem}.toggle.toggle--hidden{visibility:hidden}.icon{color:var(--bnum-color-primary,#000091);flex:none}.icon[hidden]{display:none}.label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spinner{animation:spin .75s linear infinite;flex:none}.spinner[hidden]{display:none}.children{display:block}:host([is-collapsed=true])>.children{display:none}@keyframes spin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}";
-var style$7 = css_248z$7;
+var css_248z$7 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block;outline:none}.row{align-items:center;box-sizing:border-box;cursor:pointer;display:flex;gap:var(--bnum-space-xs,.25rem);min-height:2.75rem;padding:0 var(--bnum-space-s,.5rem) 0 calc(var(--bnum-space-s,.5rem) + var(--bnum-tree-item-level,0)*var(--bnum-tree-item-indent,1.25rem))}.row:hover{background-color:var(--bnum-color-list-alt,#f6f6f6)}:host(:focus-visible) .row{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-offset:-2px;outline-style:solid;outline-width:2px}:host([is-selected=true])>.row{background-color:var(--bnum-color-selected,#e3e3fd);font-weight:700}.toggle{display:inline-flex;flex:none;justify-content:center;width:1.5rem}.toggle.toggle--hidden{visibility:hidden}.icon{color:var(--bnum-color-primary,#000091);flex:none}.icon[hidden],.spinner[hidden]{display:none}.label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spinner{animation:spin .75s linear infinite;flex:none}.children{display:block}:host([is-collapsed=true])>.children{display:none}@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}";
 
 //#endregion Types
 //#region Global Constants
@@ -18590,7 +19343,7 @@ function GetTreeItemPath(item) {
  * @cssvar {1.25rem} --bnum-tree-item-indent - Décalage par niveau d'imbrication.
  */
 let HTMLBnumTreeItem = (() => {
-    let _classDecorators = [Define({ tag: TAG_TREE_ITEM, template: TEMPLATE$6, styles: style$7 })];
+    let _classDecorators = [Define({ tag: TAG_TREE_ITEM, template: TEMPLATE$6, styles: css_248z$7 })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -18915,7 +19668,6 @@ function removeButtonRole(element) {
 }
 
 var css_248z$6 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{background-color:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));border-bottom:var(--bnum-card-border-bottom,var(--bnum-border-on-surface-bottom,solid 4px #000091));border-left:var(--bnum-card-border-left,var(--bnum-border-on-surface-left,none));border-right:var(--bnum-card-border-right,var(--bnum-border-on-surface-right,none));border-top:var(--bnum-card-border-top,var(--bnum-border-on-surface-top,none));display:var(--bnum-card-display,block);height:var(--bnum-card-height,auto);overflow-y:auto;padding:var(--bnum-card-padding,var(--bnum-space-m,15px));position:relative;width:var(--bnum-card-width,auto)}:host .card-loading{display:none}:host(:state(clickable)){cursor:var(--bnum-card-clickable-cursor,pointer)}:host(:hover:state(clickable)){background-color:var(--bnum-card-background-color-hover,var(--bnum-color-surface-hover,#dfdfdf))}:host(:active:state(clickable)){background-color:var(--bnum-card-background-color-active,var(--bnum-color-surface-active,#cfcfcf))}:host(:state(loading)){--bnum-card-background-color-hover:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));--bnum-card-background-color-active:var(--bnum-card-background-color,var(--bnum-color-surface,#f6f6f6));opacity:.8;pointer-events:none}:host(:state(loading)) .card-loading{align-items:center;display:flex;inset:0;justify-content:center;position:absolute;z-index:10}:host(:state(loading)) .card-loading .loader{animation:var(--bnum-card-loader-animation-rotate360,var(--bnum-animation-rotate360,rotate360 1s linear infinite))}:host(:state(loading)) .card-body slot{visibility:hidden}";
-var style$6 = css_248z$6;
 
 //type: class
 /**
@@ -19036,7 +19788,7 @@ const TEMPLATE$5 = (h(HTMLBnumFragment, { children: [h("div", { class: CSS_CLASS
 let HTMLBnumCardElement = (() => {
     let _classDecorators = [Define({
             tag: TAG_CARD,
-            styles: style$6,
+            styles: css_248z$6,
             template: TEMPLATE$5,
         }), Observe(STATE_CLICKABLE, STATE_LOADING)];
     let _classDescriptor;
@@ -19460,7 +20212,6 @@ let HTMLBnumCardElement = (() => {
 })();
 
 var css_248z$5 = ":host{display:var(--bnum-card-agenda-display,block)}[hidden]{display:none}";
-var style$5 = css_248z$5;
 
 /**
  * ID du titre de la carte.
@@ -19547,7 +20298,7 @@ const TEMPLATE$4 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { i
  * @cssvar {block} --bnum-card-agenda - Définit le display du composant. Par défaut à "block".
  */
 let HTMLBnumCardAgenda = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_AGENDA, styles: style$5, template: TEMPLATE$4 }), Observe(ATTRIBUTE_LOADING$1)];
+    let _classDecorators = [Define({ tag: TAG_CARD_AGENDA, styles: css_248z$5, template: TEMPLATE$4 }), Observe(ATTRIBUTE_LOADING$1)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -19841,7 +20592,6 @@ let HTMLBnumCardAgenda = (() => {
 })();
 
 var css_248z$4 = ":host{--main-content-max-width:80%;display:var(--bnum-card-email-display,block)}[hidden]{display:none}";
-var style$4 = css_248z$4;
 
 /**
  * ID du titre de la carte.
@@ -19917,7 +20667,7 @@ const TEMPLATE$3 = (h(HTMLBnumCardElement, { children: [h(HTMLBnumCardTitle, { i
  * @cssvar {block} --bnum-card-email-display - Définit le display du composant. Par défaut à "block".
  */
 let HTMLBnumCardEmail = (() => {
-    let _classDecorators = [Define({ tag: TAG_CARD_EMAIL, styles: style$4, template: TEMPLATE$3 }), Observe(ATTRIBUTE_LOADING)];
+    let _classDecorators = [Define({ tag: TAG_CARD_EMAIL, styles: css_248z$4, template: TEMPLATE$3 }), Observe(ATTRIBUTE_LOADING)];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -20144,8 +20894,7 @@ let HTMLBnumCardEmail = (() => {
     return _classThis;
 })();
 
-var css_248z$3 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-weight:300;background-color:var(--bnum-header-background-color,var(--bnum-color-surface,#f6f6f6));border-bottom:var(--bnum-header-border-bottom,var(--bnum-border-in-surface,solid 1px #ddd));box-sizing:border-box;display:var(--bnum-header-display,block);height:var(--bnum-header-height,60px)}:host .header-modifier{height:100%}:host .bnum-header-container{box-sizing:border-box;display:flex;height:100%;padding:0 1rem;width:100%}:host .header-left,:host .header-right{align-items:center;display:flex;flex:1}:host .header-left{gap:var(--bnum-header-left-gap,var(--bnum-space-s,10px));justify-content:flex-start}:host .header-left ::slotted(div),:host .header-left ::slotted(h1),:host .header-left ::slotted(h2),:host .header-left ::slotted(p),:host .header-left ::slotted(span),:host .header-left h1{--_internal-font-size:var(--bnum-font-size-xl,1.25rem);--bnum-font-size-h1:var(--bnum-header-title-font-size,var(--_internal-font-size));align-items:center;display:flex;font-weight:var(--bnum-header-title-font-weight,bold);line-height:1.2;margin:var(--bnum-header-title-margin,0)!important}:host .header-right{gap:var(--bnum-header-right-gap,var(--bnum-space-l,20px));justify-content:flex-end}:host ::slotted(bnum-img),:host ::slotted(img),:host bnum-img,:host img{display:block;height:var(--bnum-header-logo-height,45px);-o-object-fit:contain;object-fit:contain;width:auto}:host(:state(with-background)){--bnum-title-text-color:var(--bnum-header-with-background-color,#fff);background-color:unset!important;background-image:var(--bnum-header-background-image);background-position:50%!important;background-size:cover!important;color:var(--bnum-header-with-background-color,#fff)}:host(:state(with-background)) .header-modifier{background:linear-gradient(90deg,#161616,transparent) 0 /50% 100% no-repeat,linear-gradient(270deg,#161616,transparent) 100% /50% 100% no-repeat}:host(:state(with-background)) ::slotted(.main-action-button),:host(:state(with-background)) ::slotted(bnum-secondary-button){background-color:#1616164d;border-color:var(--bnum-header-main-action-border-color,#fff);color:var(--bnum-header-main-action-color,#fff)}:host(:state(with-background)) ::slotted(.main-action-button):hover,:host(:state(with-background)) ::slotted(bnum-secondary-button):hover{background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button):active,:host(:state(with-background)) ::slotted(bnum-secondary-button):active{background-color:#474747ee}:host(:state(with-background)) ::slotted(.main-action-button:hover),:host(:state(with-background)) ::slotted(bnum-secondary-button:hover){background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button:active),:host(:state(with-background)) ::slotted(bnum-secondary-button:active){background-color:#474747ee}::slotted(bnum-icon-button),bnum-icon-button{--bnum-icon-line-height:1.5}";
-var style$3 = css_248z$3;
+var css_248z$3 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--bnum-icon-weight:300;background-color:var(--bnum-header-background-color,var(--bnum-color-surface,#f6f6f6));border-bottom:var(--bnum-header-border-bottom,var(--bnum-border-in-surface,solid 1px #ddd));box-sizing:border-box;display:var(--bnum-header-display,block);height:var(--bnum-header-height,60px)}:host .header-modifier{height:100%}:host .bnum-header-container{box-sizing:border-box;display:flex;height:100%;padding:0 1rem;width:100%}:host :is(.header-left,.header-right){align-items:center;display:flex;flex:1}:host .header-left{gap:var(--bnum-header-left-gap,var(--bnum-space-s,10px));justify-content:flex-start}:host .header-left ::slotted(div),:host .header-left ::slotted(h1),:host .header-left ::slotted(h2),:host .header-left ::slotted(p),:host .header-left ::slotted(span),:host .header-left h1{--_internal-font-size:var(--bnum-font-size-xl,1.25rem);--bnum-font-size-h1:var(--bnum-header-title-font-size,var(--_internal-font-size));align-items:center;display:flex;font-weight:var(--bnum-header-title-font-weight,bold);line-height:1.2;margin:var(--bnum-header-title-margin,0)!important}:host .header-right{gap:var(--bnum-header-right-gap,var(--bnum-space-l,20px));justify-content:flex-end}:host ::slotted(bnum-img),:host ::slotted(img),:host :is(bnum-img,img){display:block;height:var(--bnum-header-logo-height,45px);-o-object-fit:contain;object-fit:contain;width:auto}:host(:state(with-background)){--bnum-title-text-color:var(--bnum-header-with-background-color,#fff);background-color:unset!important;background-image:var(--bnum-header-background-image);background-position:50%!important;background-size:cover!important;color:var(--bnum-header-with-background-color,#fff)}:host(:state(with-background)) .header-modifier{background:linear-gradient(90deg,#161616,#0000) 0/50% 100% no-repeat,linear-gradient(270deg,#161616,#0000) 100%/50% 100% no-repeat}:host(:state(with-background)) ::slotted(.main-action-button),:host(:state(with-background)) ::slotted(bnum-secondary-button){background-color:#1616164d;border-color:var(--bnum-header-main-action-border-color,#fff);color:var(--bnum-header-main-action-color,#fff)}:host(:state(with-background)) ::slotted(.main-action-button):hover,:host(:state(with-background)) ::slotted(bnum-secondary-button):hover{background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button):active,:host(:state(with-background)) ::slotted(bnum-secondary-button):active{background-color:#474747ee}:host(:state(with-background)) ::slotted(.main-action-button:hover),:host(:state(with-background)) ::slotted(bnum-secondary-button:hover){background-color:#343434d2}:host(:state(with-background)) ::slotted(.main-action-button:active),:host(:state(with-background)) ::slotted(bnum-secondary-button:active){background-color:#474747ee}::slotted(bnum-icon-button),bnum-icon-button{--bnum-icon-line-height:1.5}";
 
 const DATA_BACKGROUND = 'background';
 const CLASS_HEADER_CONTAINER = 'bnum-header-container';
@@ -20238,7 +20987,7 @@ const TEMPLATE$2 = (h("div", { class: CLASS_HEADER_MODIFIER, part: CLASS_HEADER_
  * @cssvar {1.25rem} --bnum-header-title-font-size - Taille de la police du titre
  */
 let HTMLBnumHeader = (() => {
-    let _classDecorators = [Define({ tag: TAG_HEADER, styles: style$3, template: TEMPLATE$2 })];
+    let _classDecorators = [Define({ tag: TAG_HEADER, styles: css_248z$3, template: TEMPLATE$2 })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -20472,8 +21221,7 @@ let HTMLBnumHeader = (() => {
     return _classThis;
 })();
 
-var css_248z$2 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_width:var(--bnum-modal-width-md,560px)}:host([data-size=lg]){--_width:var(--bnum-modal-width-lg,880px)}.dialog{background:var(--bnum-color-background,#fff);border:0;box-sizing:border-box;color:var(--bnum-text-primary,#161616);max-height:calc(100vh - 2rem);overflow:hidden;padding:0;width:min(var(--_width),calc(100vw - 2rem))}.dialog[open]{display:flex;flex-direction:column}.dialog::backdrop{background:var(--bnum-modal-overlay,hsla(0,0%,9%,.64))}.header{display:flex;flex:none;justify-content:flex-end;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem) 0}.title{color:var(--bnum-text-title-primary,#161616);flex:none;font-size:var(--bnum-modal-title-font-size,1.375rem);font-weight:700;line-height:1.75rem;margin:0;padding:0 var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem)}.title:focus{outline:none}.body{flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem)}.footer{flex:none;padding:var(--bnum-space-m,1rem) var(--bnum-space-xl,2rem) var(--bnum-space-xl,2rem)}.footer[hidden]{display:none}";
-var style$2 = css_248z$2;
+var css_248z$2 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{--_width:var(--bnum-modal-width-md,560px)}:host([data-size=lg]){--_width:var(--bnum-modal-width-lg,880px)}.dialog{background:var(--bnum-color-background,#fff);border:0;box-sizing:border-box;color:var(--bnum-text-primary,#161616);max-height:calc(100vh - 2rem);overflow:hidden;padding:0;width:min(var(--_width),100vw - 2rem)}.dialog[open]{display:flex;flex-direction:column}.dialog::backdrop{background:var(--bnum-modal-overlay,#161616a3)}.header{display:flex;flex:none;justify-content:flex-end;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem) 0}.title{color:var(--bnum-text-title-primary,#161616);flex:none;font-size:var(--bnum-modal-title-font-size,1.375rem);font-weight:700;line-height:1.75rem;margin:0;padding:0 var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem)}.title:focus{outline:none}.body{flex:1 1 auto;min-height:0;overflow:auto;padding:0 var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem)}.footer{flex:none;padding:var(--bnum-space-m,1rem) var(--bnum-space-xl,2rem) var(--bnum-space-xl,2rem)}.footer[hidden]{display:none}";
 
 //#endregion Types
 //#region Global Constants
@@ -20529,7 +21277,7 @@ const TEMPLATE$1 = (h("dialog", { id: "dialog", class: "dialog", part: "dialog",
  */
 let HTMLBnumModal = (() => {
     var _HTMLBnumModal_DeepActiveElement;
-    let _classDecorators = [Define({ tag: TAG_MODAL, template: TEMPLATE$1, styles: style$2 })];
+    let _classDecorators = [Define({ tag: TAG_MODAL, template: TEMPLATE$1, styles: css_248z$2 })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -20688,8 +21436,7 @@ let HTMLBnumModal = (() => {
     return HTMLBnumModal = _classThis;
 })();
 
-var css_248z$1 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.list{border:1px solid var(--bnum-select-list-border-color,var(--bnum-color-border,#ddd))}.header{align-items:center;background-color:var(--bnum-color-surface,#f6f6f6);border-bottom:1px solid var(--bnum-color-border,#ddd);display:flex;flex-wrap:wrap;font-weight:700;gap:var(--bnum-space-s,.5rem);justify-content:space-between;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}.header[hidden],.select-all[hidden]{display:none}::slotted(bnum-select-list-item:last-child){border-bottom:0}.empty{color:var(--bnum-text-hint,#666);padding:var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem);text-align:center}.empty[hidden]{display:none}";
-var style$1 = css_248z$1;
+var css_248z$1 = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}:host{display:block}.list{border:1px solid var(--bnum-select-list-border-color,var(--bnum-color-border,#ddd))}.header{align-items:center;background-color:var(--bnum-color-surface,#f6f6f6);border-bottom:1px solid var(--bnum-color-border,#ddd);display:flex;flex-wrap:wrap;font-weight:700;gap:var(--bnum-space-s,.5rem);justify-content:space-between;padding:var(--bnum-space-s,.5rem) var(--bnum-space-m,1rem)}.empty[hidden],.header[hidden],.select-all[hidden]{display:none}::slotted(bnum-select-list-item:last-child){border-bottom:0}.empty{color:var(--bnum-text-hint,#666);padding:var(--bnum-space-xl,2rem) var(--bnum-space-m,1rem);text-align:center}";
 
 //#endregion Types
 //#region Global Constants
@@ -20743,7 +21490,7 @@ const TEMPLATE = (h("div", { class: "list", part: "list", children: [h("div", { 
  * @cssvar {var(--bnum-color-border)} --bnum-select-list-border-color - Bordure de la liste.
  */
 let HTMLBnumSelectList = (() => {
-    let _classDecorators = [Define({ tag: TAG_SELECT_LIST, template: TEMPLATE, styles: style$1 })];
+    let _classDecorators = [Define({ tag: TAG_SELECT_LIST, template: TEMPLATE, styles: css_248z$1 })];
     let _classDescriptor;
     let _classExtraInitializers = [];
     let _classThis;
@@ -20988,7 +21735,6 @@ let HTMLBnumSelectList = (() => {
 })();
 
 var css_248z = "@keyframes rotate360{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}bnum-tree{display:block}bnum-tree:focus{position:relative}bnum-tree:focus-visible{outline-color:var(--bnum-color-focus);outline-offset:2px;outline-style:solid;outline-width:2px}";
-var style = css_248z;
 
 //#region Global Constants
 const ATTR_SELECTED = 'is-selected';
@@ -21359,7 +22105,7 @@ let HTMLBnumTree = (() => {
         }
         //#endregion Private Methods
         static TryIncludeStyle() {
-            const css = BnumElementInternal.ConstructCSSStyleSheet(style);
+            const css = BnumElementInternal.ConstructCSSStyleSheet(css_248z);
             document.adoptedStyleSheets = [...document.adoptedStyleSheets, css];
             return ATresult.Ok();
         }

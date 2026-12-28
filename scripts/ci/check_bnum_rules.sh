@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Vérifie les règles non négociables du projet (CLAUDE.md) sur les fichiers
-# modifiés uniquement, pour ne pas bloquer sur la dette historique.
+# Vérifie les règles non négociables du projet (CLAUDE.md) sur les LIGNES
+# modifiées uniquement, pour ne pas bloquer sur la dette historique : toucher
+# une ligne d'un gros fichier ne fait pas remonter les violations anciennes.
 #
 # Chaque violation indique : la règle, le fichier:ligne, l'auteur de la ligne
 # (git blame), le message et le code fautif. Elle est émise en annotation
 # GitHub, puis récapitulée dans un tableau (log + résumé du job).
 #
 # Code retour : 1 s'il y a au moins une erreur (les avertissements ne bloquent pas).
-# Env         : BASE_SHA — commit de base (voir list_changed_files.sh).
+# Env         : BASE_SHA — voir resolve_base.sh.
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,6 +18,10 @@ trap 'rm -f "$tmp"' EXIT
 "$here/list_changed_files.sh" '.*' "$tmp" > /dev/null
 errors=0
 warnings=0
+legacy=0 # violations anciennes (lignes non modifiées), ignorées
+
+# Commit de base : voir resolve_base.sh.
+base="$("$here/resolve_base.sh")"
 recap=() # lignes « niveau|règle|fichier:ligne|auteur|message »
 
 # Échappe une valeur d'annotation GitHub (%, retours à la ligne).
@@ -62,7 +67,20 @@ is_changed() {
 	tr '\0' '\n' < "$tmp" | grep -qxF "$1"
 }
 
-# Applique une regex ERE au contenu des fichiers modifiés.
+# Numéros des lignes ajoutées/modifiées de $1 depuis le commit de base, un par ligne.
+# Un fichier neuf donne toutes ses lignes (hunk « +1,N »).
+touched_lines() {
+	local start count
+	git diff -U0 --no-color --no-ext-diff "$base" HEAD -- "$1" 2> /dev/null \
+		| sed -n -E 's/^@@ -[0-9]+(,[0-9]+)? \+([0-9]+)(,([0-9]+))? @@.*/\2 \4/p' \
+		| while read -r start count; do
+			count="${count:-1}"
+			[ "$count" -eq 0 ] || seq "$start" $((start + count - 1))
+		done
+}
+
+# Applique une regex ERE au contenu des fichiers modifiés, en ne retenant que
+# les lignes modifiées par la PR.
 # $1 = règle, $2 = regex du chemin, $3 = regex du contenu, $4 = message,
 # $5 (optionnel) = fichier listant les plugins exemptés de la règle.
 check_pattern() {
@@ -71,8 +89,15 @@ check_pattern() {
 		[[ "$file" =~ $path_regex ]] || continue
 		[ -n "$exemptions" ] && is_exempt "$file" "$exemptions" && continue
 		[[ "$file" == */vendor/* || "$file" == */external/* || "$file" == *.min.js ]] && continue
+		local -A touched=()
+		while IFS= read -r line; do touched["$line"]=1; done < <(touched_lines "$file")
 		while IFS=: read -r line _; do
-			[ -n "$line" ] && emit error "$rule" "$file" "$line" "$message"
+			[ -n "$line" ] || continue
+			if [ -n "${touched[$line]:-}" ]; then
+				emit error "$rule" "$file" "$line" "$message"
+			else
+				legacy=$((legacy + 1))
+			fi
 		done < <(grep -nE "$content_regex" "$file" 2> /dev/null || true)
 	done < "$tmp"
 }
@@ -149,7 +174,7 @@ if [ "${#recap[@]}" -gt 0 ]; then
 fi
 
 if [ "$errors" -gt 0 ]; then
-	echo "❌ ${errors} erreur(s) et ${warnings} avertissement(s) sur les règles du projet."
+	echo "❌ ${errors} erreur(s) et ${warnings} avertissement(s) sur les règles du projet (${legacy} violation(s) ancienne(s) ignorée(s))."
 	exit 1
 fi
-echo "✅ Règles du projet respectées sur les fichiers modifiés (${warnings} avertissement(s))."
+echo "✅ Règles du projet respectées sur les lignes modifiées (${warnings} avertissement(s), ${legacy} violation(s) ancienne(s) ignorée(s))."

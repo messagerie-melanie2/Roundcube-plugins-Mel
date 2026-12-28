@@ -23,7 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Base de comparaison : branche cible de la PR, sinon commit précédent du push.
+  # Base brute (branche cible de la PR, sinon commit précédent du push) : les
+  # scripts la corrigent via scripts/ci/resolve_base.sh (merge-base).
   BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
 
 jobs:
@@ -67,7 +68,7 @@ jobs:
           eslint_status=$?
           set -e
 
-          options=(--base "$BASE_SHA" --fail-on-blocking)
+          options=(--base "$(scripts/ci/resolve_base.sh)" --fail-on-blocking)
           if [ "$IGNORE_LABEL" = "true" ]; then
             echo "::notice title=ESLint ignoré::Label ci:ignore-eslint présent : les erreurs ESLint ne bloquent pas cette PR."
             options=(--ignore-all)
@@ -190,7 +191,7 @@ jobs:
           phpstan_status=$?
           set -e
 
-          options=(--base "$BASE_SHA" --fail-on-blocking)
+          options=(--base "$(scripts/ci/resolve_base.sh)" --fail-on-blocking)
           if [ "$IGNORE_LABEL" = "true" ]; then
             echo "::notice title=PHPStan ignoré::Label ci:ignore-phpstan présent : les erreurs PHPStan ne bloquent pas cette PR."
             options=(--ignore-all)

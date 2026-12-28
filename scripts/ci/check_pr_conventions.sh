@@ -17,7 +17,7 @@ set -uo pipefail
 export LC_ALL=C.UTF-8 # nécessaire à `grep -P` pour traiter les gitmojis en UTF-8
 
 title="${PR_TITLE:-}"
-base="${BASE_SHA:?BASE_SHA manquant}"
+base="$("$(dirname "${BASH_SOURCE[0]}")/resolve_base.sh")"
 comment_file="${COMMENT_FILE:-}"
 max_lines=400
 size_label='ci:taille-validee' # label posé par un mainteneur : la taille est normale

@@ -1,4 +1,7 @@
 <?php
+
+use MelLogs\LogLevel;
+
 require_once __DIR__.'/../bnum/bnum_plugin.php';
 require_once __DIR__.'/program/mel_custom_picture.php';
 require_once __DIR__.'/program/attachments_renderer.php';
@@ -150,6 +153,7 @@ class mel_elastic extends bnum_plugin
             $this->include_module('elastic_ui.js', '../../skins/mel_elastic', 'foot');
             $this->include_module('mel_elastic_ui.js', '../../skins/mel_elastic', 'foot');
             $this->preload_design_system();
+            $this->set_env('ds_console_logging_level', $this->get_design_system_log_level());
             $this->include_component('bnum-design-system.js', '../../skins/mel_elastic', 'mel_elastic');
             $this->include_script('../../skins/mel_elastic/jquery.datetimepicker.full.min.js');
             $this->rc->output->set_env('mel_themes', $this->mep_themes());
@@ -206,6 +210,22 @@ class mel_elastic extends bnum_plugin
             'href' => $this->design_system_url(),
             'fetchpriority' => 'high',
         ]));
+    }
+
+    /**
+     * Niveau de log console du design system, aligné sur le niveau mel_logs de l'utilisateur.
+     *
+     * Valeurs du `LogEnum` du design system : 0 = TRACE, 1 = DEBUG, 4 = ERROR.
+     *
+     * @return int Niveau de log console à appliquer côté JS
+     */
+    private function get_design_system_log_level(): int
+    {
+        if (mel_logs::is(LogLevel::Trace)) {
+            return 0;
+        }
+
+        return mel_logs::is(LogLevel::Debug) ? 1 : 4;
     }
 
     /**

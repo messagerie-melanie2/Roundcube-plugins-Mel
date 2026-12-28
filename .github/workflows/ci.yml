@@ -166,10 +166,15 @@ jobs:
         with:
           php-version: '8.5'
           coverage: none
-          tools: phpstan:^2.1
+          # Dernière version : setup-php n'accepte pas de plage (^2.1). Une fois le run
+          # vert, épingler la version affichée par « phpstan --version » (ex. phpstan:2.1.x).
+          tools: phpstan
 
       - name: Lister les fichiers PHP modifiés
         run: scripts/ci/list_changed_files.sh '^plugins/.*\.php$' "$RUNNER_TEMP/phpstan_files.txt"
+
+      - name: Vérifier l'installation de PHPStan
+        run: phpstan --version
 
       - name: PHPStan
         env:
@@ -235,7 +240,9 @@ jobs:
         with:
           php-version: '8.5'
           coverage: none
-          tools: phpstan:^2.1
+          # Dernière version : setup-php n'accepte pas de plage (^2.1). Une fois le run
+          # vert, épingler la version affichée par « phpstan --version » (ex. phpstan:2.1.x).
+          tools: phpstan
 
       - name: Générer la baseline
         run: |

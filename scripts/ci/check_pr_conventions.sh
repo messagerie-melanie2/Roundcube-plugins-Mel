@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Vérifie les conventions de git-and-reviews.md sur une PR :
-#   - titre  : « (recette - )?ticket Mantis (7 chiffres) - gitmoji description » → erreur
+#   - titre  : « (recette - )?référence - gitmoji description » → erreur, où la référence
+#              est un ticket Mantis (7 chiffres) OU un numéro d'issue GitHub (#123)
 #   - commits: « type(scope): gitmoji description »                            → avertissement
 #   - taille : diff > 400 lignes (hors lockfile/vendor/external/min.js)         → avertissement
 #
@@ -28,7 +29,7 @@ marker='<!-- bnum-pr-conventions -->'
 # `[^ ]*` et non `\S*` : certains emojis (♻️ ✏️ ⚡️) portent un sélecteur de
 # variation U+FE0F que `\S` ne reconnaît pas avec grep -P.
 gitmoji='(:[a-z0-9_+-]+:|[^\x00-\x7F])[^ ]*\s+\S'
-title_regex="^(recette - )?[0-9]{7} - ${gitmoji}"
+title_regex="^(recette - )?([0-9]{7}|#[0-9]+) - ${gitmoji}"
 commit_regex="^(feat|fix|refactor|test|docs|chore|perf|style|build|ci|revert|wip)(\\([^)]+\\))?!?: ${gitmoji}"
 
 title_error=""
@@ -60,7 +61,7 @@ md_code() {
 # --- Titre de la PR ----------------------------------------------------
 if ! grep -qP "$title_regex" <<< "$title"; then
 	title_error="yes"
-	echo "::error title=Titre de PR::$(escape "Titre « ${title} » non conforme. Format attendu : « (recette - )?0009700 - 🐛 description » (ticket Mantis à 7 chiffres, puis gitmoji).")"
+	echo "::error title=Titre de PR::$(escape "Titre « ${title} » non conforme. Format attendu : « (recette - )?0009700 - 🐛 description » ou « (recette - )?#712 - 🐛 description » (ticket Mantis à 7 chiffres OU numéro d'issue #N, puis gitmoji).")"
 fi
 
 # --- Commits (hors merges) --------------------------------------------
@@ -105,7 +106,7 @@ write_report() {
 		if [ -n "$title_error" ]; then
 			echo "❌ **Titre non conforme** (bloquant) : $(md_code "$title")"
 			echo
-			echo "Format attendu : \`(recette - )?0009700 - 🐛 description\` — ticket Mantis à 7 chiffres, puis gitmoji."
+			echo "Format attendu : \`(recette - )?0009700 - 🐛 description\` ou \`(recette - )?#712 - 🐛 description\` — ticket Mantis à 7 chiffres OU numéro d'issue \`#N\`, puis gitmoji."
 			echo
 		fi
 

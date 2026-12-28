@@ -1,63 +1,46 @@
-<!-- Subject : Vous êtes invité sur l'espace de travail {{wsp.name}} -->
+<!-- Subject : Vous êtes invité(e) à collaborer sur l'espace de travail {{wsp.name}} -->
 <!-- Liste des templates pour ce mail : logobnum, user.name, user.email, user.url, wsp.name, wsp.shares.rounded, wsp.creator, wsp.last_action.text, wsp.last_action.date, wsp.url, bnum.base_url-->
 
-<style>
-    .mel-button {
-        transition: all 0.1s ease-in;
-        color: white;
-        background-color: #363a5b;
-        border-color: #363a5b;
-        display: inline-block;
-        width: -moz-fit-content;
-        width: fit-content;
-        border-radius: 50px;
-        padding: 5px 10px;
-        cursor: pointer;
-    }
-
-    .mel-button:hover {
-        background-color: #484d7a;
-        border-color: #484d7a;
-    }
-</style>
-
-<center><img src="{{logobnum}}" title="Logo du bureau numérique" alt="Logo du bureau numérique" style="width: 100%;max-width: 300px;" /></center>
-<br/>
-<br/>
-<h2>Vous êtes invité à collaborer sur un espace de travail <a href="{{bnum.base_url}}" title="Adresse du bureau numérique">[du bnum]</a> !</h2>
+<style>body{max-width:1000px;margin:2em auto;padding:0 1em;font:16px/1.6 system-ui,sans-serif}pre,code{background:#f0f2f4}pre{padding:12px;overflow:auto}code{padding:.15em .3em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px 12px}blockquote{border-left:4px solid #ccc;margin:0;padding:0 1em;color:#666}img{max-width:100%}mark{padding:0 .15em}.cols{display:grid;gap:1.5em;margin:1em 0;align-items:start}.cols.rule>.col+.col{border-left:1px solid #ccc;padding-left:1.5em}.col{display:flow-root;min-width:0}.col>:first-child{margin-top:0}.clr{clear:both}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}p{margin:.55em 0}ul,ol{margin:.3em 0;padding-left:1.5em}li{margin:.1em 0}li>p{margin:.15em 0}li>ul,li>ol{margin:.1em 0}table{border-collapse:collapse;margin:.8em 0;font-variant-numeric:tabular-nums}th{background:#0b4f8a;color:#fff;text-align:left;padding:.4em .75em;border:1px solid #0b4f8a}td{padding:.4em .75em;border:1px solid rgba(128,140,155,.4)}tbody tr:nth-child(even){background:rgba(11,79,138,.07)}th.n,td.n{text-align:right}tr.tot td{font-weight:700;background:rgba(11,79,138,.16);border-top:2px solid #0b4f8a}.imrow{display:flex;gap:1em;align-items:center;margin:.4em 0}.imrow>.im{display:contents}.imrow img{float:none!important;display:block!important;margin:0!important;flex:0 0 auto}.cols{display:grid;gap:1em;margin:1em 0;align-items:start}.cols>.col{display:flow-root;min-width:0;background:rgba(11,79,138,.05);border:1px solid rgba(128,140,155,.4);border-top:4px solid #0b4f8a;border-radius:6px;padding:.5em .9em;break-inside:avoid}.cols.rule>.col{background:none;border:0;border-radius:0;padding:0}.cols.rule>.col+.col{border-left:1px solid rgba(128,140,155,.4);padding-left:1.5em}.col>:first-child{margin-top:0}.col>:last-child{margin-bottom:0}.call{display:flex;gap:.7em;align-items:flex-start;padding:.55em .9em;border-radius:6px;margin:.7em 0;border-left:6px solid;break-inside:avoid}.call>.i{font-size:1.25em;line-height:1.3;font-weight:700}.call>div{flex:1;min-width:0}.call>div>:first-child{margin-top:0}.call>div>:last-child{margin-bottom:0}.call.ok{background:rgba(31,157,85,.14);border-color:#1f9d55}.call.ok>.i{color:#1f9d55}.call.attention{background:rgba(224,138,0,.15);border-color:#e08a00}.call.attention>.i{color:#d27d00}.call.bloquant{background:rgba(208,48,48,.13);border-color:#d03030}.call.bloquant>.i{color:#d03030}.call.info{background:rgba(11,79,138,.12);border-color:#0b4f8a}.call.info>.i{color:#0b4f8a}@media (max-width:700px){.cols{grid-template-columns:1fr!important}}@media print{table,.call{break-inside:avoid}}</style>
+<center><img src="{{logobnum}}" title="Logo du bureau numérique" alt="Logo du bureau numérique" style="width: 100%;max-width: 300px;"></center>
 <br>
-<div style="width:100%;text-align:center;margin-bottom:10px;">
-   <p>Pour vous connecter au Bnum et avant de pouvoir rejoindre l'espace, vous devez initialiser votre compte une première fois en suivant <a href="{{user.url}}" title="Lien pour initialiser votre compte sur le Bnum">[ce lien]</a></p>
-</div>
 <br>
-<p style="margin-bottom: 5px;"><strong>{{user.name}}</strong> ({{user.email}}) vous a invité à collaborer au sein de l'espace de travail <strong>{{wsp.name}}</strong></p>
-<div style="background-color: #f0f0f0;width:100%;text-align: center;border-radius: 5px;    padding: 15px 0;margin-bottom: 10px;">
-    <h2>{{wsp.name}}</h2>
-    <div style="padding-top: 5px;padding-bottom: 15px;">
-        <a href="{{wsp.url}}" title="Rejoindre l'espace de travail {{wsp.name}}" target="_blank" class="mel-button">Rejoindre maintenant</a>
-    </div>
-    <div>
-        <!-- <div style="display:inline-block;vertical-align: bottom;">
-            {{wsp.shares.rounded}}
-        </div> -->
-        <div style="display:inline-block">
-            Crée par {{wsp.creator}}
-            <br/>
-            {{wsp.last_action.text}} : {{wsp.last_action.date}}
-        </div>
-    </div>
-</div>
-
-<p>
-    Une fois que vous aurez rejoint cet espace de travail, vous pourrez également y accéder directement depuis <a href="{{wsp.url}}" title="Rejoindre l'espace de travail {{wsp.name}}" target="_blank">[cette adresse]</a>
-</p>
-<br/>
-<h2>Qu'est ce que le Bnum ?</h2>
-
-<p>Le Bnum est une application qui rassemble simplement, et sur une seule page web les outils que vous utilisez au quotidien : mails, agenda, listes de tâches etc...</p>
-
-<p>Nous vous conseillons <a href="https://aide.din.developpement-durable.gouv.fr/bnum_tutoriels-apprendre_14_inviter_externes/#mise-en-place-de-la-double-authentification"  target="_blank">[d'activer l'authentification à double facteur]</a> pour une meilleure sécurité de votre compte de manière générale, et surtout parce que sans cette méthode d'authentification vous ne pourrez pas accéder aux documents partagés dans l'espace de travail.</p>
-
-Pour plus d'informations sur le fonctionnement du Bnum, nous vous invitons à consulter <a href="https://aide.din.developpement-durable.gouv.fr/bnum_tutoriels-apprendre_14_inviter_externes/#cest-quoi-le-bnum"  target="_blank">[notre article dédié.]</a>
+<h2 style="text-align:center;">Vous êtes invité(e) à collaborer sur l'espace de travail «&nbsp;{{wsp.name}}&nbsp;»</h2>
+<p style="text-align:center;margin-bottom:5px;"><strong>{{user.name}}</strong> ({{user.email}}) vous a invité(e) à rejoindre cet espace sur le <a href="{{bnum.base_url}}" title="Adresse du bureau numérique" target="_blank" rel="noopener noreferrer">Bnum</a>.</p>
 <br>
-<h4>Bienvenue sur le Bnum !</h4>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fdf0dc;border-left:6px solid #e08a00;border-radius:6px;margin-bottom:12px;">
+    <tbody><tr>
+        <td valign="top" width="40" style="padding:12px 0 12px 14px;font-size:24px;font-weight:bold;color:#d27d00;">①</td>
+        <td style="padding:12px 16px 12px 6px;">
+            <p style="margin:0 0 4px 0;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:bold;">Étape 1 sur 2 · Indispensable</p>
+            <h3 style="margin:0 0 8px 0;">Activez votre accès au Bnum</h3>
+            <p style="margin:0;">Pour accéder à l'espace de travail, vous devez d'abord initialiser votre compte Bnum. Cela ne prend que quelques minutes et ne se fait qu'une seule fois.</p>
+            <p style="text-align:center;margin:16px 0;"><a href="{{user.url}}" target="_blank" title="Lien pour initialiser votre compte sur le Bnum" style="display:inline-block;background-color:#363a5b;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 32px;border-radius:50px;border:2px solid #363a5b;" rel="noopener noreferrer">Activer mon accès au Bnum</a></p>
+            <p style="font-size:12px;color:#666666;text-align:center;margin:0;">Le bouton ne fonctionne pas&nbsp;? Copiez ce lien dans votre navigateur&nbsp;:<br><a href="{{user.url}}" target="_blank" style="word-break:break-all;" rel="noopener noreferrer">{{user.url}}</a></p>
+        </td>
+    </tr>
+</tbody></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e1ebf4;border-left:6px solid #0b4f8a;border-radius:6px;margin-bottom:12px;">
+    <tbody><tr>
+        <td valign="top" width="40" style="padding:12px 0 12px 14px;font-size:24px;font-weight:bold;color:#0b4f8a;">②</td>
+        <td style="padding:12px 16px 12px 6px;">
+            <p style="margin:0 0 4px 0;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:bold;">Étape 2 sur 2 · Une fois votre compte activé</p>
+            <h3 style="margin:0 0 8px 0;">Rejoignez l'espace «&nbsp;{{wsp.name}}&nbsp;»</h3>
+            <p style="margin:0;">Créé par {{wsp.creator}} · {{wsp.last_action.text}}&nbsp;: {{wsp.last_action.date}}</p>
+            
+            <p style="text-align:center;margin:16px 0;"><a href="{{wsp.url}}" title="Rejoindre l'espace de travail {{wsp.name}}" target="_blank" style="display:inline-block;background-color:#ffffff;color:#0b4f8a;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 32px;border-radius:50px;border:2px solid #0b4f8a;" rel="noopener noreferrer">Rejoindre l'espace de travail</a></p>
+            <p style="font-size:12px;color:#666666;text-align:center;margin:0;">Ce lien ne fonctionnera qu'après l'étape 1. Vous pourrez ensuite l'utiliser pour accéder directement à l'espace.</p>
+        </td>
+    </tr>
+</tbody></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e1ebf4;border-left:6px solid #0b4f8a;border-radius:6px;margin-bottom:12px;">
+    <tbody><tr>
+        <td valign="top" width="40" style="padding:12px 0 12px 14px;font-size:20px;">🔒</td>
+        <td style="padding:12px 16px 12px 6px;">
+            <p style="margin:0;"><strong>À ne pas oublier&nbsp;:</strong> activez la <a href="https://aide.din.developpement-durable.gouv.fr/bnum_tutoriels-apprendre_14_inviter_externes/#mise-en-place-de-la-double-authentification" target="_blank" rel="noopener noreferrer">double authentification</a>. Elle renforce la sécurité de votre compte et, sans elle, vous ne pourrez pas accéder aux documents partagés dans l'espace de travail.</p>
+        </td>
+    </tr>
+</tbody></table><br>
+<h2>Qu'est-ce que le Bnum&nbsp;?</h2><p>Le Bnum réunit simplement, sur une seule page web, les outils que vous utilisez au quotidien&nbsp;: mails, agenda, listes de tâches, documents partagés…</p><p>Pour en savoir plus sur son fonctionnement, consultez <a href="https://aide.din.developpement-durable.gouv.fr/bnum_tutoriels-apprendre_14_inviter_externes/#cest-quoi-le-bnum" target="_blank" rel="noopener noreferrer">notre article dédié</a>.</p>
+<br>
+<h4>Bienvenue sur le Bnum&nbsp;!</h4>

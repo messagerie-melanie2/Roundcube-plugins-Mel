@@ -799,7 +799,8 @@ class mel_workspace extends bnum_plugin
             exit;
         } else {
             $this->_add_users($workspace, mel_helper::Enumerable($users['existing_users'])->select(function ($k, $v) use ($workspace) {
-                $this->_notify_user($v['user'], $workspace->get(), $v['user']);
+                // Un externe tout juste créé a déjà reçu le mail de bienvenue (avec le lien vers l'espace)
+                if (!$v['just_created']) $this->_notify_user($v['user'], $workspace->get(), $v['user']);
                 return driver_mel::gi()->getUser($v['user']);
             })->toArray(), null, $noNotifUsers);
             //save

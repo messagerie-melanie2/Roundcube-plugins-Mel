@@ -8,4 +8,4 @@
 *.min.js
 **/*.min.js
 **/**/*.min.js
-
+**/mel_elastic/design-system/ds-module-bnum.js

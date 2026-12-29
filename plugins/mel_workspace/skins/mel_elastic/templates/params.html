@@ -151,45 +151,9 @@
       </div>
     </div>
   </div>
-  <!-- <div class="row" style="margin-bottom: 15px">
-    <div class="col-md-4 datetime">
-      <label for="new-end-date">Nouvelle date de fin : </label>
-      <div class="input-mel-datetime">
-        <input
-          class="form-control input-mel mel-input"
-          name="new-end-date"
-          id="new-end-date"
-          type="text"
-          value=""
-          placeholder="<<end_date/>>"
-        />
-      </div>
-      <button
-        id="wsp-param-chg-button-enddate"
-        class="mel-button btn btn-secondary"
-        onclick="rcmail.command('workspace.update_end_date', $('#new-end-date'))"
-      >
-        Modifier la date de fin<span class="plus icon-mel-pencil"></span>
-      </button>
-    </div>
-    <div class="col-md-2"
-      <-- <button style="margin-top:0" title="<bar_color_title/>" class="btn btn-secondary mel-button" onclick="rcmail.command('workspace.toggle_bar_color')"><
-    </div>
-    <- <div class="col-md-6" style="align-items: end; display: flex">
-      <button
-        style="<<bar_color_visibility/>>"
-        title="<<bar_color_title/>>"
-        class="btn btn-secondary mel-button"
-        onclick="rcmail.command('workspace.toggle_bar_color')"
-      
-        <<bar_color_text />>
-      </button>
-    </div> --
-  </div> -->
 
   <bnum-separate class="from-params-page"></bnum-separate>
-  <!-- <div class='row' style="margin-top:5px">
-        <div class="col-6"> -->
+
   <button
     style="margin-top: 5px"
     class="btn btn-secondary mel-button"
@@ -197,21 +161,17 @@
   >
     <roundcube:label name="mel_workspace.add_user" /><span class="plus icon-mel-plus"></span>
   </button>
-  <!-- </div>
-        <div class="col-6">
-            <button class="btn btn-warning btn-block">Supprimer un utilisateur</button>
-        </div>
-    </div> -->
   <div style="margin-top: 5px"><<users-rights />></div>
   <div class="" style="margin-top: 5px"><<applications />></div>
 
-  <button
+<button
     id="param-visibility"
     class="mel-button"
     onclick="rcmail.command('workspace.change_visibility')"
-  >
-  <roundcube:label name="mel_workspace.change_to" /><<visibility />>
-  </button>
+>
+    <roundcube:label name="mel_workspace.change_to" /><<visibility />>
+</button>
+
   <br />
   <<button-leave />>
   <bnum-separate class="from-params-page"></bnum-separate>

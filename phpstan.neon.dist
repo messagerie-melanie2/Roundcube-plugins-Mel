@@ -1,0 +1,29 @@
+# Configuration PHPStan (exécuté uniquement en CI, voir .github/workflows/ci.yml).
+#
+# RCUBE_CORE_DIR : dossier du core Roundcube-Mel, fourni par la CI. Il ne sert qu'à
+# la résolution des classes (rcube_plugin, rcmail…), le core n'est jamais analysé.
+includes:
+	- phpstan-baseline.neon
+
+parameters:
+	# Niveau de départ volontairement bas : à relever (3 puis 5) une fois la CI stable.
+	level: 1
+	paths:
+		- plugins
+	scanDirectories:
+		- plugins
+		- %env.RCUBE_CORE_DIR%/program
+		- %env.RCUBE_CORE_DIR%/plugins
+	excludePaths:
+		analyse:
+			# Librairies PHP externes et dépendances
+			- plugins/*/vendor/*
+			- plugins/*/lib/*
+			# Plugins tiers, non maintenus par l'équipe
+			- plugins/calendar/*
+			- plugins/libcalendaring/*
+			- plugins/libkolab/*
+			- plugins/contextmenu/*
+			- plugins/csv_export/*
+	treatPhpDocTypesAsCertain: false
+	reportUnmatchedIgnoredErrors: false

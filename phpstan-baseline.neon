@@ -1,0 +1,4 @@
+# Baseline PHPStan : erreurs existantes tolérées, seules les nouvelles comptent.
+# Régénérer via le workflow CI (déclenchement manuel, artifact « phpstan-baseline »).
+parameters:
+	ignoreErrors: []

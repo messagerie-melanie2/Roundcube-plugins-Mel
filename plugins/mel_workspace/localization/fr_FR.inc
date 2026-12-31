@@ -18,3 +18,5 @@ $labels['expand_nav'] = 'Maximiser la barre de navigation de l\'espace.';
 
 $labels['participants_emails_copied'] = 'Les adresses des participants ont été copiées, collez-les dans le champ destinataire de votre messagerie.';
 $labels['participants_emails_copy_error'] = 'Impossible de copier les adresses des participants.';
+
+$labels['workspace_enter_fullscreen'] = 'Passer en plein écran en entrant dans un espace de travail';

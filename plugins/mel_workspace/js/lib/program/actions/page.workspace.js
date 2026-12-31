@@ -389,11 +389,14 @@ export class WorkspacePage extends WorkspaceObject {
   }
 
   /**
-   * Active le plein écran de l'espace (sans effet s'il est déjà actif).
+   * Active le plein écran de l'espace (sans effet s'il est déjà actif
+   * ou si l'utilisateur l'a désactivé dans ses préférences).
    * @private
    * @returns {void}
    */
   _enable_fullscreen() {
+    if (!this.get_env('workspace_enter_fullscreen')) return;
+
     WorkspacePage.#_fullscreen.enable((condition) =>
       this.wait_something(condition),
     );

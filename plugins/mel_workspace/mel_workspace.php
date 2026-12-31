@@ -59,6 +59,13 @@ use LibMelanie\Api\Defaut\Workspaces\Share;
                    plugin, plugin mel_workspace
 */
 
+/**
+ * Plugin des espaces de travail.
+ *
+ * Hooks utilisés pour les préférences utilisateur :
+ * - preferences_list : ajoute le réglage du plein écran à la section « Interface utilisateur »
+ * - preferences_save : enregistre ce réglage
+ */
 class mel_workspace extends bnum_plugin
 {
     public const PAGE_MAX = 16;
@@ -69,6 +76,9 @@ class mel_workspace extends bnum_plugin
     public const string TASK_NAME = 'workspace';
 
     private const int MAX_RECIPIENTS = 300;
+
+    /** @var string Préférence utilisateur : passer en plein écran en entrant dans un espace */
+    private const string PREF_ENTER_FULLSCREEN = 'workspace_enter_fullscreen';
 
     /**
      * @var string
@@ -114,6 +124,13 @@ class mel_workspace extends bnum_plugin
                 }
 
                 $this->_setup_external_actions();
+                break;
+
+            case 'settings':
+                $this->add_hooks([
+                    'preferences_list' => $this->preferences_list(...),
+                    'preferences_save' => $this->preferences_save(...),
+                ]);
                 break;
 
             case 'bnum':
@@ -198,6 +215,44 @@ class mel_workspace extends bnum_plugin
     }
 
     #region pages
+    /**
+     * Ajoute les préférences des espaces de travail à la section « Interface utilisateur » (hook preferences_list).
+     *
+     * @param array<string, mixed> $args Section demandée et blocs de préférences
+     *
+     * @return array<string, mixed> Arguments du hook, complétés pour la section « Interface utilisateur »
+     */
+    public function preferences_list(array $args): array
+    {
+        if ($args['section'] !== 'general') return $args;
+
+        $key = self::PREF_ENTER_FULLSCREEN;
+        $check = new html_checkbox(['name' => $key, 'id' => $key, 'value' => 1]);
+
+        $args['blocks']['main']['options'][$key] = [
+            'title'   => html::label($key, rcube::Q($this->gettext($key))),
+            'content' => $check->show($this->get_config($key, true) ? 1 : 0),
+        ];
+
+        return $args;
+    }
+
+    /**
+     * Enregistre les préférences des espaces de travail (hook preferences_save).
+     *
+     * @param array<string, mixed> $args Section enregistrée et préférences
+     *
+     * @return array<string, mixed> Arguments du hook, complétés pour la section « Interface utilisateur »
+     */
+    public function preferences_save(array $args): array
+    {
+        if ($args['section'] !== 'general') return $args;
+
+        $args['prefs'][self::PREF_ENTER_FULLSCREEN] = $this->get_input_post(self::PREF_ENTER_FULLSCREEN) === '1';
+
+        return $args;
+    }
+
     public function show_workspaces()
     {
         $this->add_texts('localization/index', true);
@@ -337,6 +392,8 @@ class mel_workspace extends bnum_plugin
             $this->set_env('navbar', $navbar->get($this->workspace));
 
             self::IncludeNavBarComponent();
+
+            $this->set_env(self::PREF_ENTER_FULLSCREEN, (bool) $this->get_config(self::PREF_ENTER_FULLSCREEN, true));
 
             // Permet de récupérer la page en cours pour l'ouvrir directement
             if ($this->get_input('_page')) {
@@ -1170,22 +1227,13 @@ class mel_workspace extends bnum_plugin
     function setup_params_page()
     {
         $workspace = $this->workspace;
-        $uid = $workspace->uid();
         $user_rights = $workspace->share()->rights;
-        $shares = $workspace->users();
 
         $html = mel_helper::Parse('mel_workspace.params');
 
         if ($user_rights === "l") $html->set_other_variable('users-right', '');
         else  $html->set_other_variable('users-rights', $this->setup_params_rights());
 
-        //JJ/MM/YYYY HH:mm 
-        $endDate = $workspace->settings()->get('end_date') ?? 'JJ/MM/YYYY HH:mm ';
-
-        if ($endDate === '')
-            $endDate = "JJ/MM/YYYY HH:mm ";
-
-        $html->end_date = $endDate;
         $html->color = $workspace->color();
         $html->applications = $this->setup_params_apps();
 
@@ -1744,11 +1792,13 @@ class mel_workspace extends bnum_plugin
     #region private/hook_actions
     private function _hook_actions()
     {
-        $this->add_hook('webcomponents.scroll.count', [$this, 'webcomponentScrollCount']);
-        $this->add_hook('webcomponents.scroll.data', [$this, 'webcomponentScrollData']);
-        $this->add_hook('workspace.users.services.delete', [$this, 'workspace_users_services_delete']);
-        $this->add_hook('workspace.params.services.show', [$this, 'workspace_params_services_show']);
-        $this->add_hook('workspace.service.get', [$this, 'workspace_service_get']);
+        $this->add_hooks([
+            'webcomponents.scroll.count' => $this->webcomponentScrollCount(...),
+            'webcomponents.scroll.data' => $this->webcomponentScrollData(...),
+            'workspace.users.services.delete' => $this->workspace_users_services_delete(...),
+            'workspace.params.services.show' => $this->workspace_params_services_show(...),
+            'workspace.service.get' => $this->workspace_service_get(...)
+        ]);
     }
 
     /**
@@ -1780,7 +1830,7 @@ class mel_workspace extends bnum_plugin
         return $args;
     }
 
-    public function webcomponentScrollCount($args)
+    private function webcomponentScrollCount($args)
     {
         $namespace = $args['namespace'];
 
@@ -1797,7 +1847,7 @@ class mel_workspace extends bnum_plugin
         return $args;
     }
 
-    public function webcomponentScrollData($args)
+    private function webcomponentScrollData($args)
     {
         $page = $args['page'];
         $namespace = $args['namespace'];
@@ -1815,7 +1865,7 @@ class mel_workspace extends bnum_plugin
         return $args;
     }
 
-    public function workspace_service_get($args)
+    private function workspace_service_get($args)
     {
         if ($args['services'][self::KEY_AGENDA] === null) $args['services'][self::KEY_AGENDA] = false;
 
@@ -1824,7 +1874,7 @@ class mel_workspace extends bnum_plugin
         return $args;
     }
 
-    public function workspace_users_services_delete($args)
+    private function workspace_users_services_delete($args)
     {
         $user = $args['user'];
 
@@ -1866,7 +1916,7 @@ class mel_workspace extends bnum_plugin
         }
     }
 
-    public function workspace_params_services_show($args)
+    private function workspace_params_services_show($args)
     {
         if ($args['app'] === self::KEY_TASK) $args['continue'] = false;
 
